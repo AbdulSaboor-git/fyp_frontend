@@ -12,7 +12,7 @@ export default function SignupPage() {
     setLoading(true);
     setMessage("Signing up...");
     try {
-      const res = await apiFetch("/signup", {
+      const res = await apiFetch("/auth/signup", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),

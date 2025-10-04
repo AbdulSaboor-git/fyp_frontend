@@ -8,7 +8,7 @@ export async function logoutUser() {
     const refreshToken = localStorage.getItem("refreshToken");
 
     if (accessToken) {
-      await apiFetch("/logout", {
+      await apiFetch("/auth/logout", {
         method: "POST",
         body: JSON.stringify({ refreshToken: refreshToken }),
       });
@@ -41,7 +41,7 @@ export async function getUserProfile() {
   try {
     const accessToken = localStorage.getItem("accessToken");
     if (accessToken) {
-      const res = await apiFetch("/me", {
+      const res = await apiFetch("/auth/me", {
         method: "GET",
       });
       if (res.ok) {

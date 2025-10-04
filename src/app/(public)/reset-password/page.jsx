@@ -17,7 +17,7 @@ export default function ResetPasswordPage() {
     setLoading(true);
     setMessage("resetting password...");
     try {
-      const res = await apiFetch("/reset-password", {
+      const res = await apiFetch("/auth/reset-password", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ token, newPassword }),

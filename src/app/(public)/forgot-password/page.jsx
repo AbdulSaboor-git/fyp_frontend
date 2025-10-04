@@ -13,7 +13,7 @@ export default function ForgotPasswordPage() {
     setMessage("");
 
     try {
-      const res = await apiFetch("/forgot-password", {
+      const res = await apiFetch("/auth/forgot-password", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email }),

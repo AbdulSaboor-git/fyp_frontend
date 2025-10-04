@@ -16,7 +16,7 @@ export default function LoginPage() {
     setLoading(true);
     setMessage("Logging in...");
     try {
-      const res = await apiFetch("/login", {
+      const res = await apiFetch("/auth/login", {
         method: "POST",
         body: JSON.stringify(form),
       });
@@ -53,7 +53,7 @@ export default function LoginPage() {
     setLoading(true);
     setMessage("Sending verification email...");
     try {
-      const res = await apiFetch("/resend-verification", {
+      const res = await apiFetch("/auth/resend-verification", {
         method: "POST",
         body: JSON.stringify({ email: form.email }),
       });

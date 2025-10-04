@@ -1,65 +1,83 @@
 import { logoutUser } from "./auth";
 
 const API_BASE = process.env.NEXT_PUBLIC_BACKEND_URL;
-// e.g. http://localhost:4000
+
+let refreshPromise = null;
 
 export async function apiFetch(path, options = {}) {
-  const accessToken = localStorage.getItem("accessToken");
+  let accessToken = localStorage.getItem("accessToken");
 
-  const headers = {
-    "Content-Type": "application/json",
-    ...(options.headers || {}),
-    Authorization: accessToken ? `Bearer ${accessToken}` : "",
+  const buildHeaders = (token) => {
+    const base = { ...(options.headers || {}) };
+
+    if (!(options.body instanceof FormData)) {
+      base["Content-Type"] = "application/json";
+    }
+
+    if (token) {
+      base["Authorization"] = `Bearer ${token}`;
+    }
+
+    return base;
   };
 
-  // First attempt
-  let res = await fetch(`${API_BASE}/api/auth${path}`, {
+  // First request with current access token
+  let res = await fetch(`${API_BASE}/api${path}`, {
     ...options,
-    headers,
+    headers: buildHeaders(accessToken),
   });
 
-  // If session not found → force logout
-  if (res.status === 418) {
-    await logoutUser();
-    return res;
-  }
-
-  // If access token expired → try refreshing
+  // 🔹 If access token expired → try refreshing
   if (res.status === 419) {
     const refreshToken = localStorage.getItem("refreshToken");
-
-    if (refreshToken) {
-      const refreshRes = await fetch(`${API_BASE}/api/auth/refresh-token`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token: refreshToken }),
-      });
-
-      if (refreshRes.ok) {
-        const data = await refreshRes.json();
-        // Save new tokens
-
-        localStorage.setItem("accessToken", data.accessToken);
-        localStorage.setItem("refreshToken", data.refreshToken);
-
-        // Retry original request with new token
-        res = await fetch(`${API_BASE}/api/auth${path}`, {
-          ...options,
-          headers: {
-            ...headers,
-            Authorization: `Bearer ${data.accessToken}`,
-          },
-        });
-      } else {
-        // Refresh failed or session expired → force logout
-        await logoutUser();
-        return refreshRes;
-      }
-    } else {
-      // No refresh token → logout
+    if (!refreshToken) {
       await logoutUser();
       return res;
     }
+
+    // If no refresh in progress → create one
+    if (!refreshPromise) {
+      refreshPromise = fetch(`${API_BASE}/api/auth/refresh-token`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token: refreshToken }),
+      })
+        .then(async (r) => {
+          if (!r.ok) throw new Error("Refresh failed");
+          const data = await r.json();
+
+          // Save new tokens
+          localStorage.setItem("accessToken", data.accessToken);
+          localStorage.setItem("refreshToken", data.refreshToken);
+
+          return data.accessToken;
+        })
+        .catch(async () => {
+          await logoutUser();
+          throw new Error("Session expired");
+        })
+        .finally(() => {
+          refreshPromise = null; // release lock
+        });
+    }
+
+    try {
+      // Wait for refresh to complete
+      const newAccessToken = await refreshPromise;
+
+      // Retry original request with new token
+      res = await fetch(`${API_BASE}/api${path}`, {
+        ...options,
+        headers: buildHeaders(newAccessToken),
+      });
+    } catch {
+      return res; // already logged out in catch
+    }
+  }
+
+  // 🔹 If session not found (418) → logout
+  if (res.status === 418) {
+    await logoutUser();
   }
 
   return res;
