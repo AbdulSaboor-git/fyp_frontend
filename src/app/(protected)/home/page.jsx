@@ -40,6 +40,7 @@ export default function HomePage() {
 
   async function handleUpload(e) {
     e.preventDefault();
+    setMessage("uploading...");
     if (!selectedFile) {
       setMessage("Please select a PDF or DOCX file to upload");
       return;
@@ -70,6 +71,7 @@ export default function HomePage() {
 
   async function handleDelete(id) {
     try {
+      setMessage("deleting...");
       const res = await apiFetch(`/resume/${id}`, { method: "DELETE" });
       const data = await res.json();
       if (res.ok) {
@@ -85,6 +87,7 @@ export default function HomePage() {
 
   async function handleDownload(id) {
     try {
+      setMessage("downloading...");
       const res = await apiFetch(`/resume/download/${id}`, { method: "GET" });
       if (!res.ok) throw new Error("Download failed");
 
@@ -124,6 +127,7 @@ export default function HomePage() {
 
   // ===== Profile =====
   async function updateProfile(e) {
+    setMessage("updating...");
     e.preventDefault();
     if (!newName.trim()) {
       setMessage("Name cannot be empty");
@@ -148,6 +152,7 @@ export default function HomePage() {
   }
 
   async function changePassword(e) {
+    setMessage("processing...");
     e.preventDefault();
     if (!oldPassword || !newPassword || !confirmNewPassword) {
       setMessage("All password fields are required");
