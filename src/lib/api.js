@@ -18,6 +18,12 @@ export async function apiFetch(path, options = {}) {
     headers,
   });
 
+  // If session not found → force logout
+  if (res.status === 418) {
+    await logoutUser();
+    return res;
+  }
+
   // If access token expired → try refreshing
   if (res.status === 419) {
     const refreshToken = localStorage.getItem("refreshToken");

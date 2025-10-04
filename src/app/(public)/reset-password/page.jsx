@@ -8,11 +8,14 @@ export default function ResetPasswordPage() {
   const [message, setMessage] = useState("");
   const searchParams = useSearchParams();
   const [isReset, setIsReset] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   const token = searchParams.get("token");
 
   async function handleSubmit(e) {
     e.preventDefault();
+    setLoading(true);
+    setMessage("resetting password...");
     try {
       const res = await apiFetch("/reset-password", {
         method: "POST",
@@ -24,6 +27,8 @@ export default function ResetPasswordPage() {
       setMessage(res.ok ? data.message : data.error || "Something went wrong");
     } catch {
       setMessage("Something went wrong");
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -44,21 +49,24 @@ export default function ResetPasswordPage() {
         <input
           type="password"
           placeholder="New Password"
-          disabled={isReset || !token}
+          disabled={isReset || !token || loading}
           value={newPassword}
           onChange={(e) => setNewPassword(e.target.value)}
           className="w-full p-2 border rounded"
         />
         <button
           type="submit"
-          disabled={isReset || !token}
+          disabled={isReset || !token || loading}
           className="w-full bg-blue-600 text-white p-2 rounded"
         >
           Reset Password
         </button>
         {message && <p className="text-sm mt-2">{message}</p>}
         {isReset && (
-          <button className="w-full bg-green-600 text-white p-2 rounded mt-4">
+          <button
+            className="w-full bg-green-600 text-white p-2 rounded mt-4"
+            onClick={() => (window.location.href = "/login")}
+          >
             Login
           </button>
         )}

@@ -5,9 +5,12 @@ import { useState } from "react";
 export default function SignupPage() {
   const [form, setForm] = useState({ name: "", email: "", password: "" });
   const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(false);
 
   async function handleSubmit(e) {
     e.preventDefault();
+    setLoading(true);
+    setMessage("Signing up...");
     try {
       const res = await apiFetch("/signup", {
         method: "POST",
@@ -18,6 +21,8 @@ export default function SignupPage() {
       setMessage(data.message || data.error);
     } catch (err) {
       setMessage("Error connecting to server");
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -51,6 +56,7 @@ export default function SignupPage() {
         />
         <button
           type="submit"
+          disabled={loading}
           className="w-full bg-blue-600 text-white p-2 rounded"
         >
           Sign Up

@@ -13,6 +13,8 @@ export default function LoginPage() {
 
   async function handleSubmit(e) {
     e.preventDefault();
+    setLoading(true);
+    setMessage("Logging in...");
     try {
       const res = await apiFetch("/login", {
         method: "POST",
@@ -42,6 +44,8 @@ export default function LoginPage() {
       }
     } catch (err) {
       setMessage("Error connecting to server");
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -94,6 +98,7 @@ export default function LoginPage() {
 
         <button
           type="submit"
+          disabled={loading}
           className="w-full bg-green-600 text-white p-2 rounded"
         >
           Login
