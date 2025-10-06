@@ -84,12 +84,15 @@ export default function LoginPage() {
         <input
           type="email"
           placeholder="Email"
+          id="email"
+          autoComplete="email"
           value={form.email}
           onChange={(e) => setForm({ ...form, email: e.target.value })}
           className="w-full p-2 border rounded"
         />
         <input
           type="password"
+          id="password"
           placeholder="Password"
           value={form.password}
           onChange={(e) => setForm({ ...form, password: e.target.value })}
