@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { apiFetch } from "@/lib/api";
@@ -9,7 +9,53 @@ export default function LoginPage() {
   const [message, setMessage] = useState("");
   const [verifyEmail, setVerifyEmail] = useState(false);
   const [loading, setLoading] = useState(false);
+  const googleButtonRef = useRef(null);
   const router = useRouter();
+
+  // ✅ Initialize Google Sign-In once
+  useEffect(() => {
+    /* global google */
+    if (window.google && googleButtonRef.current) {
+      google.accounts.id.initialize({
+        client_id: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID,
+        callback: handleGoogleResponse,
+      });
+
+      google.accounts.id.renderButton(googleButtonRef.current, {
+        theme: "outline",
+        size: "large",
+        width: 320,
+      });
+    }
+  }, []);
+
+  // ✅ Handle Google login success
+  async function handleGoogleResponse(response) {
+    try {
+      setLoading(true);
+      setMessage("Signing in with Google...");
+
+      const res = await apiFetch("/auth/google-login", {
+        method: "POST",
+        body: JSON.stringify({ credential: response.credential }),
+      });
+
+      const data = await res.json();
+
+      if (res.ok) {
+        localStorage.setItem("accessToken", data.accessToken);
+        localStorage.setItem("refreshToken", data.refreshToken);
+        router.push("/");
+      } else {
+        setMessage(data.message || "Google login failed");
+      }
+    } catch (err) {
+      console.error("Google login error:", err);
+      setMessage("Google login failed");
+    } finally {
+      setLoading(false);
+    }
+  }
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -23,9 +69,7 @@ export default function LoginPage() {
       const data = await res.json();
 
       if (res.status === 403) {
-        setMessage(
-          "Email not verified! Please verify your email before logging in."
-        );
+        setMessage("Email not verified! Please verify your email first.");
         setVerifyEmail(true);
         return;
       }
@@ -102,10 +146,19 @@ export default function LoginPage() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full bg-green-600 text-white p-2 rounded"
+          className="w-full bg-green-600 text-white p-2 rounded hover:bg-green-700 transition"
         >
-          Login
+          {loading ? "Please wait..." : "Login"}
         </button>
+
+        <div className="my-2 text-center text-gray-500 text-sm">or</div>
+
+        {/* ✅ Google Sign-In Button */}
+        <div
+          ref={googleButtonRef}
+          className="flex justify-center"
+          id="google-signin-button"
+        ></div>
 
         {message && <p className="text-sm mt-2 text-center">{message}</p>}
 
@@ -121,6 +174,7 @@ export default function LoginPage() {
           </Link>
         </div>
       </form>
+
       {verifyEmail && (
         <div>
           <button
