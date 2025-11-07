@@ -17,7 +17,7 @@ export default function LoginPage() {
   const googleButtonRef = useRef(null);
   const router = useRouter();
 
-  // Google Sign-In init
+  // Google Sign-In
   useEffect(() => {
     if (window.google && googleButtonRef.current) {
       google.accounts.id.initialize({
