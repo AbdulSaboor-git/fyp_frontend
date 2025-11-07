@@ -116,11 +116,9 @@ export default function LoginPage() {
 
   return (
     <div
-      className="min-h-screen flex items-center justify-center p-4 sm:p-6 lg:p-8 "
+      className="min-h-screen flex items-center justify-center p-4 sm:p-6 lg:p-8 bg-fixed bg-cover bg-center "
       style={{
         backgroundImage: "url('/images/bg.jpg')",
-        backgroundSize: "cover",
-        backgroundPosition: "center",
       }}
     >
       <Motion.div
@@ -222,7 +220,7 @@ export default function LoginPage() {
           {/* Google Button */}
           <div ref={googleButtonRef} className="w-full flex justify-center" />
           {/* Links */}
-          <div className="text-center text-gray-600 text-sm mt-6 space-y-2">
+          <div className="text-center text-gray-600 text-sm mt-4 sm:mt-6 space-y-2">
             <p>
               Don’t have an account?{" "}
               <a
