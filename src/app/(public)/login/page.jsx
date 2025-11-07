@@ -17,7 +17,7 @@ export default function LoginPage() {
   const googleButtonRef = useRef(null);
   const router = useRouter();
 
-  // Google Sign-In
+  // Google Sign-In init
   useEffect(() => {
     if (window.google && googleButtonRef.current) {
       google.accounts.id.initialize({
@@ -218,7 +218,7 @@ export default function LoginPage() {
             <div className="flex-1 border-t border-gray-300" />
           </div>
           {/* Google Button */}
-          <div ref={googleButtonRef} className="" />
+          <div ref={googleButtonRef} className="w-full min-h-[40px]" />
           {/* Links */}
           <div className="text-center text-gray-600 text-sm mt-4 sm:mt-6 space-y-2">
             <p>
