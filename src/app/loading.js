@@ -15,7 +15,7 @@ export default function LoadingPage() {
 
   return (
     <div
-      className="min-h-screen flex flex-col items-center justify-center bg-cover bg-center px-4"
+      className="min-h-screen flex flex-col items-center justify-center bg-fixed bg-contain sm:bg-cover sm:bg-center px-4"
       style={{
         backgroundImage: "url('/images/bg.jpg')",
       }}
