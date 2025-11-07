@@ -31,6 +31,7 @@ export default function LoginPage() {
         text: "continue_with",
         logo_alignment: "center",
         shape: "pill",
+        width: "320px",
       });
     }
   }, []);
@@ -218,7 +219,9 @@ export default function LoginPage() {
             <div className="flex-1 border-t border-gray-300" />
           </div>
           {/* Google Button */}
-          <div ref={googleButtonRef} className="w-full min-h-[40px]" />
+          {window.google && (
+            <div ref={googleButtonRef} className="flex justify-center" />
+          )}
           {/* Links */}
           <div className="text-center text-gray-600 text-sm mt-4 sm:mt-6 space-y-2">
             <p>
