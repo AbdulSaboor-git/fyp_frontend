@@ -1,20 +1,24 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import { apiFetch } from "@/lib/api";
+import { ToastContainer, toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
+import { motion as Motion } from "framer-motion";
+import { IoEye, IoEyeOff } from "react-icons/io5";
 
 export default function LoginPage() {
   const [form, setForm] = useState({ email: "", password: "" });
-  const [message, setMessage] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [verifyEmail, setVerifyEmail] = useState(false);
+  const [sendingEmail, setSendingEmail] = useState(false);
+  const [signedIn, setSignedIn] = useState(false);
   const [loading, setLoading] = useState(false);
   const googleButtonRef = useRef(null);
   const router = useRouter();
 
-  // ✅ Initialize Google Sign-In once
+  // Google Sign-In init
   useEffect(() => {
-    /* global google */
     if (window.google && googleButtonRef.current) {
       google.accounts.id.initialize({
         client_id: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID,
@@ -24,34 +28,31 @@ export default function LoginPage() {
       google.accounts.id.renderButton(googleButtonRef.current, {
         theme: "outline",
         size: "large",
-        width: 320,
+        text: "continue_with",
+        logo_alignment: "center",
+        shape: "pill",
       });
     }
   }, []);
 
-  // ✅ Handle Google login success
   async function handleGoogleResponse(response) {
     try {
       setLoading(true);
-      setMessage("Signing in with Google...");
-
+      toast.info("Signing in with Google...");
       const res = await apiFetch("/auth/google-login", {
         method: "POST",
         body: JSON.stringify({ credential: response.credential }),
       });
-
       const data = await res.json();
-
       if (res.ok) {
         localStorage.setItem("accessToken", data.accessToken);
         localStorage.setItem("refreshToken", data.refreshToken);
         router.push("/");
       } else {
-        setMessage(data.message || "Google login failed");
+        toast.error(data.message || "Google login failed");
       }
     } catch (err) {
-      console.error("Google login error:", err);
-      setMessage("Google login failed");
+      toast.error("Google login failed");
     } finally {
       setLoading(false);
     }
@@ -59,8 +60,11 @@ export default function LoginPage() {
 
   async function handleSubmit(e) {
     e.preventDefault();
+    if (!form.email || !form.password) {
+      toast.error("Please fill in all fields");
+      return;
+    }
     setLoading(true);
-    setMessage("Logging in...");
     try {
       const res = await apiFetch("/auth/login", {
         method: "POST",
@@ -69,123 +73,178 @@ export default function LoginPage() {
       const data = await res.json();
 
       if (res.status === 403) {
-        setMessage("Email not verified! Please verify your email first.");
+        toast.error("Email not verified. Please verify first.");
         setVerifyEmail(true);
         return;
       }
-
       if (res.status === 401) {
-        setMessage("Invalid email or password");
+        toast.error("Invalid email or password");
         return;
       }
-
       if (res.ok) {
         localStorage.setItem("accessToken", data.accessToken);
         localStorage.setItem("refreshToken", data.refreshToken);
+        // toast.success("Login successful!");
+        setSignedIn(true);
         router.push("/");
       } else {
-        setMessage(data.error);
+        console.log(data.error);
       }
-    } catch (err) {
-      setMessage("Error connecting to server");
+    } catch {
+      toast.error("Something went wrong!");
     } finally {
       setLoading(false);
     }
   }
 
   async function resendEmail() {
-    setLoading(true);
-    setMessage("Sending verification email...");
+    setSendingEmail(true);
     try {
       const res = await apiFetch("/auth/resend-verification", {
         method: "POST",
         body: JSON.stringify({ email: form.email }),
       });
-
       const data = await res.json();
-
-      if (res.ok) {
-        setMessage("✅ Verification email sent. Check your inbox!");
-      } else {
-        setMessage(data.error || "Failed to send email");
-      }
-    } catch (err) {
-      console.error("Resend error:", err);
-      setMessage("Error connecting to server");
+      if (res.ok) toast.success("Verification email sent!");
+      else toast.error(data.error || "Failed to send email");
+    } catch {
+      toast.error("Error connecting to server");
     } finally {
-      setLoading(false);
+      setSendingEmail(false);
     }
   }
 
   return (
-    <div className="flex flex-col justify-center items-center min-h-screen">
-      <form
-        onSubmit={handleSubmit}
-        className="p-6 border rounded-md shadow-md w-96 space-y-4"
+    <div
+      className="min-h-screen flex items-center justify-center p-4 sm:p-6 lg:p-8 "
+      style={{
+        backgroundImage: "url('/images/bg.jpg')",
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+      }}
+    >
+      <Motion.div
+        initial={{ opacity: 0, y: 40 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6 }}
+        className="bg-white/90 backdrop-blur-xl rounded-3xl w-full max-w-md p-8 sm:p-10 shadow shadow-purple-300 "
       >
-        <h2 className="text-2xl font-bold text-center">Login</h2>
+        <h2 className="text-3xl font-extrabold text-center text-gray-900 mb-2">
+          Welcome Back 👋
+        </h2>
+        <p className="text-center text-gray-500 mb-8 text-sm sm:text-base">
+          Sign in to continue
+        </p>
 
-        <input
-          type="email"
-          placeholder="Email"
-          id="email"
-          autoComplete="email"
-          value={form.email}
-          onChange={(e) => setForm({ ...form, email: e.target.value })}
-          className="w-full p-2 border rounded"
-        />
-        <input
-          type="password"
-          id="password"
-          placeholder="Password"
-          value={form.password}
-          onChange={(e) => setForm({ ...form, password: e.target.value })}
-          className="w-full p-2 border rounded"
-        />
+        <form onSubmit={handleSubmit} className="space-y-3">
+          {/* Email */}
+          <div>
+            <label className="block text-gray-700 font-semibold mb-2 text-sm">
+              Email Address
+            </label>
+            <input
+              type="email"
+              required
+              placeholder="you@example.com"
+              id="email"
+              value={form.email}
+              spellCheck="false"
+              autoComplete="email"
+              disabled={loading || signedIn || sendingEmail}
+              onChange={(e) =>
+                setForm({ ...form, email: e.target.value.trim() })
+              }
+              className="w-full px-4 py-3 text-sm rounded-xl border border-gray-300 focus:border-purple-600 focus:ring-2 focus:ring-purple-200 transition outline-none"
+            />
+          </div>
+          {/* Password */}
+          <div>
+            <label className="block text-gray-700 font-semibold mb-2 text-sm">
+              Password
+            </label>
+            <div className="relative">
+              <input
+                type={showPassword ? "text" : "password"}
+                placeholder="Enter your password"
+                value={form.password}
+                disabled={loading || signedIn || sendingEmail}
+                id="password"
+                spellCheck="false"
+                required
+                onChange={(e) => setForm({ ...form, password: e.target.value })}
+                className="w-full px-4 py-3 text-sm rounded-xl border border-gray-300 focus:border-purple-600 focus:ring-2 focus:ring-purple-200 transition outline-none pr-10"
+              />
+              {form.password && (
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute top-1/2 right-3 -translate-y-1/2 text-gray-500 hover:text-gray-700"
+                >
+                  {showPassword ? <IoEyeOff size={18} /> : <IoEye size={18} />}
+                </button>
+              )}
+            </div>
+          </div>
+          {/* Submit Button */}
+          <div>
+            <Motion.button
+              whileHover={{ scale: loading ? 1 : 1.02 }}
+              whileTap={{ scale: loading ? 1 : 0.98 }}
+              type="submit"
+              disabled={loading || signedIn || sendingEmail}
+              className={`w-full py-3 mt-3 rounded-xl font-semibold text-white text-sm sm:text-base transition ${
+                loading
+                  ? "bg-purple-400 cursor-not-allowed"
+                  : "bg-purple-700 hover:bg-purple-800 shadow-md hover:shadow-lg"
+              }`}
+            >
+              {loading ? "Signing in..." : "Sign In"}
+            </Motion.button>
 
-        <button
-          type="submit"
-          disabled={loading}
-          className="w-full bg-green-600 text-white p-2 rounded hover:bg-green-700 transition"
-        >
-          {loading ? "Please wait..." : "Login"}
-        </button>
-
-        <div className="my-2 text-center text-gray-500 text-sm">or</div>
-
-        {/* ✅ Google Sign-In Button */}
-        <div
-          ref={googleButtonRef}
-          className="flex justify-center"
-          id="google-signin-button"
-        ></div>
-
-        {message && <p className="text-sm mt-2 text-center">{message}</p>}
-
-        <div className="flex justify-between text-sm mt-4">
-          <Link
-            href="/forgot-password"
-            className="text-blue-600 hover:underline"
-          >
-            Forgot Password?
-          </Link>
-          <Link href="/sign-up" className="text-blue-600 hover:underline">
-            Create Account
-          </Link>
-        </div>
-      </form>
-
-      {verifyEmail && (
-        <div>
-          <button
-            disabled={loading}
-            className="ml-4 mt-4 p-2 bg-blue-600 text-white rounded"
-            onClick={resendEmail}
-          >
-            Verify Email
-          </button>
-        </div>
-      )}
+            {/* Resend Email */}
+            {verifyEmail && (
+              <Motion.button
+                whileHover={{ scale: 1.03 }}
+                onClick={resendEmail}
+                disabled={loading || sendingEmail || signedIn}
+                className="w-full mt-4 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl transition"
+              >
+                {sendingEmail ? "Sending..." : "Send Verification Email"}
+              </Motion.button>
+            )}
+          </div>
+          {/* Divider */}
+          <div className="flex items-center justify-center my-3">
+            <div className="flex-1 border-t border-gray-300" />
+            <span className="px-4 text-gray-400 text-sm">or</span>
+            <div className="flex-1 border-t border-gray-300" />
+          </div>
+          {/* Google Button */}
+          <div ref={googleButtonRef} className="w-full flex justify-center" />
+          {/* Links */}
+          <div className="text-center text-gray-600 text-sm mt-6 space-y-2">
+            <p>
+              Don’t have an account?{" "}
+              <a
+                type="button"
+                href="/sign-up"
+                className="text-purple-700 font-semibold hover:underline"
+              >
+                Register here
+              </a>
+            </p>
+            <p>
+              <a
+                type="button"
+                href="/forgot-password"
+                className="text-purple-700 font-semibold hover:underline"
+              >
+                Forgot Password?
+              </a>
+            </p>
+          </div>
+        </form>
+      </Motion.div>
     </div>
   );
 }

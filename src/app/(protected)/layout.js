@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { getCurrentUser, logoutUser } from "@/lib/auth";
+import LoadingPage from "../loading";
 
 export default function ProtectedLayout({ children }) {
   const [user, setUser] = useState(null);
@@ -19,11 +20,7 @@ export default function ProtectedLayout({ children }) {
   }, []);
 
   if (loading && !user) {
-    return (
-      <div className="flex justify-center items-center min-h-screen">
-        <p>Loading...</p>
-      </div>
-    );
+    return <LoadingPage />;
   }
 
   return <main className="p-6">{children}</main>;

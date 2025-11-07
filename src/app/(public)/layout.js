@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { getCurrentUser, logoutUser } from "@/lib/auth";
 import { redirect } from "next/navigation";
+import LoadingPage from "../loading";
 
 export default function PublicLayout({ children }) {
   const [user, setUser] = useState(null);
@@ -17,12 +18,8 @@ export default function PublicLayout({ children }) {
   }, []);
 
   if (loading) {
-    return (
-      <div className="flex justify-center items-center min-h-screen">
-        <p>Loading...</p>
-      </div>
-    );
+    return <LoadingPage />;
   }
 
-  return <main className="p-6">{children}</main>;
+  return <main className="">{children}</main>;
 }
