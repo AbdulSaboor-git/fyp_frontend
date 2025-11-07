@@ -187,7 +187,7 @@ export default function SignupPage() {
           </Motion.button>
         </form>
 
-        <p className="text-center text-gray-600 text-xs sm:text-sm mt-4 sm:mt-6">
+        <p className="text-center text-gray-600 text-sm mt-4 sm:mt-6">
           Already have an account?{" "}
           <a
             href="/login"
