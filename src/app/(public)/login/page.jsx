@@ -218,7 +218,17 @@ export default function LoginPage() {
             <div className="flex-1 border-t border-gray-300" />
           </div>
           {/* Google Button */}
-          <div ref={googleButtonRef} className="w-full flex justify-center" />
+          <div className="w-full flex justify-center mt-4">
+            <div
+              ref={googleButtonRef}
+              className="min-h-[40px] w-full flex justify-center items-center"
+            >
+              {typeof window !== "undefined" && !window.google && (
+                <span className="text-gray-400 text-sm">Loading Google...</span>
+              )}
+            </div>
+          </div>
+
           {/* Links */}
           <div className="text-center text-gray-600 text-sm mt-4 sm:mt-6 space-y-2">
             <p>
