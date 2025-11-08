@@ -1,30 +1,46 @@
 "use client";
 
 import { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { motion as Motion } from "framer-motion";
-import { CircleCheckBig, Smile } from "lucide-react";
+import { CircleCheckBig, LogIn } from "lucide-react";
+import LoadingPage from "@/app/loading";
 
 export default function VerifiedEmail() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const verified = searchParams.get("verified");
 
   useEffect(() => {
-    const timer = setTimeout(() => router.push("/login"), 4000);
+    // Redirect instantly if accessed manually (without verified param)
+    if (!verified) {
+      router.replace("/login");
+      return;
+    }
+
+    // Redirect to login after 6 seconds if verified
+    const timer = setTimeout(() => {
+      router.replace("/login");
+    }, 6000);
+
     return () => clearTimeout(timer);
-  }, [router]);
+  }, [router, verified]);
+
+  // Hide content if not verified yet to prevent flicker
+  if (!verified) return <LoadingPage />;
 
   return (
     <div
-      className="min-h-screen bg-cover bg-center bg-gradient-to-br from-blue-50 via-white to-blue-100 flex items-center justify-center px-4"
+      className="min-h-screen flex items-center justify-center p-4 sm:p-6 lg:p-8 bg-fixed bg-contain sm:bg-cover sm:bg-center "
       style={{
-        backgroundImage: `url("/images/bg.jpg")`,
+        backgroundImage: "url('/images/bg.jpg')",
       }}
     >
       <Motion.div
         initial={{ opacity: 0, y: 40 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6 }}
-        className="bg-white p-10 rounded-3xl shadow-2xl text-center max-w-md w-full"
+        className="relative bg-white/90 backdrop-blur-xl rounded-3xl w-full max-w-md p-8 sm:p-10 text-center shadow shadow-purple-300"
       >
         {/* ✅ Animated check icon */}
         <Motion.div
@@ -41,10 +57,9 @@ export default function VerifiedEmail() {
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
-          className="text-3xl font-bold text-gray-800 mb-3 flex justify-center items-center gap-2"
+          className="text-3xl font-bold text-gray-800 mb-3"
         >
-          Email Verified
-          <Smile className="w-9 h-8 text-purple-800" />
+          Email Verified Successfully
         </Motion.h2>
 
         <p className="text-gray-600 text-sm mb-8">
@@ -57,13 +72,14 @@ export default function VerifiedEmail() {
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
           onClick={() => router.push("/login")}
-          className="w-full py-3 bg-blue-600 text-white font-semibold rounded-lg shadow-md hover:bg-blue-700 transition duration-300 cursor-pointer"
+          className="w-full py-3 mt-3 text-white rounded-lg cursor-pointer font-semibold  shadow-md hover:shadow-lg bg-purple-600 hover:bg-purple-700 transition-all flex items-center justify-center gap-2"
         >
-          Go to Login Now
+          <LogIn className="w-5 h-5" />
+          Return to Login
         </Motion.button>
 
         <p className="text-xs text-gray-400 mt-4">
-          Redirecting to Login automatically in a few seconds...
+          Redirecting automatically in a few seconds...
         </p>
       </Motion.div>
     </div>
