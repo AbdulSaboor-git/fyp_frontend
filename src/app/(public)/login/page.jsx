@@ -31,8 +31,6 @@ export default function LoginPage() {
         text: "continue_with",
         logo_alignment: "center",
         shape: "pill",
-        width: "320px",
-        height: "50px",
       });
     }
   }, []);
