@@ -4,8 +4,10 @@ import { useState } from "react";
 import { motion as Motion } from "framer-motion";
 import { toast } from "react-toastify";
 import { IoEye, IoEyeOff } from "react-icons/io5";
+import { useRouter } from "next/navigation";
 
 export default function SignupPage() {
+  const router = useRouter();
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -38,10 +40,10 @@ export default function SignupPage() {
       const data = await res.json();
 
       if (res.ok) {
-        toast.success(
-          "Account created successfully! Please verify your email."
-        );
         setForm({ name: "", email: "", password: "", confirmPassword: "" });
+        setTimeout(() => {
+          router.replace("/account-created?success=true");
+        }, 50);
       } else {
         toast.error(data.message || data.error || "Failed to sign up.");
       }

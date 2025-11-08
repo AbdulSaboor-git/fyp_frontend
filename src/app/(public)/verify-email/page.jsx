@@ -6,6 +6,8 @@ import "react-toastify/dist/ReactToastify.css";
 import { useRouter, useSearchParams } from "next/navigation";
 import { motion as Motion } from "framer-motion";
 import { apiFetch } from "@/lib/api";
+import { MailCheck, RefreshCcw, LogIn } from "lucide-react";
+import LoadingPage from "@/app/loading";
 
 export default function VerifyEmailPage() {
   const [loading, setLoading] = useState(false);
@@ -14,13 +16,26 @@ export default function VerifyEmailPage() {
   const [token, setToken] = useState("");
   const router = useRouter();
   const searchParams = useSearchParams();
+  const [allowed, setAllowed] = useState(false);
 
   useEffect(() => {
     const emailParam = searchParams.get("email");
     const tokenParam = searchParams.get("token");
-    setEmail(emailParam || "");
-    setToken(tokenParam || "");
-  }, [searchParams]);
+
+    if (!emailParam && !tokenParam) {
+      // Redirect instantly if params are missing
+      router.replace("/login");
+      return;
+    }
+
+    setEmail(emailParam);
+    setToken(tokenParam);
+    setAllowed(true);
+  }, [searchParams, router]);
+
+  if (!allowed) {
+    return <LoadingPage />;
+  }
 
   const handleVerify = async () => {
     if (!token || !email) {
@@ -37,19 +52,21 @@ export default function VerifyEmailPage() {
       });
       const data = await response.json();
 
-      toast.success(data.message, {
-        position: "top-center",
-        autoClose: 2000,
-      });
-
+      if (!response.ok) {
+        toast.error(
+          data.message ||
+            data.error ||
+            "Email verification failed. Please try again.",
+          { position: "top-center" }
+        );
+        return;
+      }
+      // Redirect with verification flag
       setTimeout(() => {
-        router.push("/verified-email");
-      }, 2000);
+        router.push("/verified-email?verified=true");
+      }, 50);
     } catch (error) {
-      toast.error(
-        error.response?.data?.message || "Verification failed. Try again.",
-        { position: "top-center", autoClose: 1000 }
-      );
+      console.error("Email verification error:", error);
     } finally {
       setLoading(false);
     }
@@ -57,7 +74,7 @@ export default function VerifyEmailPage() {
 
   const handleResendVerification = async () => {
     if (!email) {
-      toast.error("Email is missing. Please sign up again.", {
+      toast.error("Missing email address.", {
         position: "top-center",
       });
       return;
@@ -65,27 +82,19 @@ export default function VerifyEmailPage() {
 
     setResending(true);
     try {
-      const response = await apiFetch("/auth/resend-verification", {
+      const res = await apiFetch("/auth/resend-verification", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email }),
       });
-      const data = await response.json();
-
-      toast.success(data.message, {
-        position: "top-center",
-        autoClose: 2000,
-      });
-
-      setTimeout(() => {
-        router.push("/login");
-      }, 3000);
-    } catch (error) {
-      toast.error(
-        error.response?.data?.message ||
-          "Failed to resend verification. Try again.",
-        { position: "top-center", autoClose: 1000 }
-      );
+      const data = await res.json();
+      if (res.ok)
+        toast.success("Verification email sent!", { position: "top-center" });
+      else
+        toast.error(data.error || "Failed to send email", {
+          position: "top-center",
+        });
+    } catch {
+      toast.error("Error connecting to server");
     } finally {
       setResending(false);
     }
@@ -93,74 +102,101 @@ export default function VerifyEmailPage() {
 
   return (
     <div
-      className="min-h-screen bg-cover bg-center flex items-center justify-center px-4"
+      className="min-h-screen flex items-center justify-center p-4 sm:p-6 lg:p-8 bg-fixed bg-contain sm:bg-cover sm:bg-center "
       style={{
-        backgroundImage: `url("/images/bg.jpg")`,
+        backgroundImage: "url('/images/bg.jpg')",
       }}
     >
       <Motion.div
-        initial={{ opacity: 0, y: 50 }}
+        initial={{ opacity: 0, y: 40 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6 }}
-        className="bg-white/90 backdrop-blur-lg p-10 rounded-2xl shadow-2xl w-full max-w-md text-center"
+        className="relative bg-white/90 backdrop-blur-xl rounded-3xl w-full max-w-md p-8 sm:p-10 text-center shadow shadow-purple-300"
       >
-        <Motion.h2
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-          className="text-3xl font-bold text-gray-800 mb-4"
+        {/* Header */}
+        <Motion.div
+          initial={{ scale: 0.9, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ delay: 0.2, type: "spring" }}
+          className="flex flex-col items-center mb-6"
         >
-          Verify Your Email 📧
-        </Motion.h2>
+          <MailCheck className="w-16 h-16 text-purple-600 mb-3" />
+          <h2 className="text-3xl font-bold text-gray-800 mb-2">
+            Verify Your Email
+          </h2>
+          <p className="text-gray-600 text-sm max-w-sm">
+            Please click below to verify your email address and activate your
+            account.{" "}
+            {email && token && (
+              <span>
+                If the verification link has expired, you can also resend the
+                verification.
+              </span>
+            )}
+          </p>
+        </Motion.div>
 
-        <p className="text-gray-600 mb-8 text-sm">
-          Please click the button below to verify your email address and
-          activate your account. If you don’t see the email, check your spam
-          folder.
-        </p>
+        {email && !token && (
+          <Motion.button
+            whileHover={!resending ? { scale: 1.05 } : {}}
+            whileTap={!resending ? { scale: 0.95 } : {}}
+            onClick={handleResendVerification}
+            disabled={loading || resending}
+            className={`w-full py-3 rounded-lg font-semibold text-white transition-all duration-300 ${
+              resending
+                ? "bg-purple-400 cursor-not-allowed"
+                : "bg-purple-600 hover:bg-purple-700 cursor-pointer shadow-md hover:shadow-lg"
+            }`}
+          >
+            {resending ? "Sending..." : "Send Verification Email"}
+          </Motion.button>
+        )}
 
-        {/* ✅ Verify Email Button */}
-        <Motion.button
-          whileHover={!loading ? { scale: 1.05 } : {}}
-          whileTap={!loading ? { scale: 0.95 } : {}}
-          onClick={handleVerify}
-          disabled={loading}
-          className={`w-full py-3 rounded-lg font-semibold transition-all duration-300 ${
-            loading
-              ? "bg-blue-400 cursor-not-allowed"
-              : "bg-blue-600 hover:bg-blue-700 text-white cursor-pointer"
-          }`}
-        >
-          {loading ? "Verifying..." : "Verify Email"}
-        </Motion.button>
+        {/* ✅ Verify Button */}
+        {token && email && (
+          <Motion.button
+            whileHover={!loading ? { scale: 1.05 } : {}}
+            whileTap={!loading ? { scale: 0.95 } : {}}
+            onClick={handleVerify}
+            disabled={loading || resending}
+            className={`w-full py-3 rounded-lg font-semibold text-white transition-all duration-300 ${
+              loading
+                ? "bg-purple-400 cursor-not-allowed"
+                : "bg-purple-600 hover:bg-purple-700 cursor-pointer shadow-md hover:shadow-lg"
+            }`}
+          >
+            {loading ? "Verifying..." : "Verify Email"}
+          </Motion.button>
+        )}
 
         {/* ✅ Resend Verification Button */}
-        <Motion.button
-          whileHover={!resending ? { scale: 1.05 } : {}}
-          whileTap={!resending ? { scale: 0.95 } : {}}
-          onClick={handleResendVerification}
-          disabled={resending}
-          className={`w-full py-3 mt-4 rounded-lg font-semibold transition-all ${
-            resending
-              ? "bg-yellow-300 cursor-not-allowed"
-              : "bg-yellow-400 hover:bg-yellow-500 text-gray-900 cursor-pointer"
-          }`}
-        >
-          {resending ? "Resending..." : "Resend Verification Email"}
-        </Motion.button>
-
-        {/* ✅ Back to Login Button */}
+        {token && email && (
+          <Motion.button
+            whileHover={!resending ? { scale: 1.05 } : {}}
+            whileTap={!resending ? { scale: 0.95 } : {}}
+            onClick={handleResendVerification}
+            disabled={resending || loading}
+            className={`w-full py-3 mt-3 rounded-lg font-semibold transition-all ${
+              resending
+                ? "bg-yellow-300 cursor-not-allowed"
+                : "bg-yellow-400 hover:bg-yellow-500 text-gray-900 cursor-pointer shadow-md hover:shadow-lg"
+            } flex items-center justify-center gap-2`}
+          >
+            <RefreshCcw className="w-5 h-5" />
+            {resending ? "Resending..." : "Resend Verification Email"}
+          </Motion.button>
+        )}
+        {/* ✅ Back to Login */}
         <Motion.button
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
           onClick={() => router.push("/login")}
-          className="w-full py-3 mt-4 rounded-lg cursor-pointer font-semibold border border-gray-300 text-gray-700 bg-white hover:bg-gray-100 transition-all"
+          className="w-full py-3 mt-3 rounded-lg cursor-pointer font-semibold border shadow-md hover:shadow-lg border-gray-300 text-gray-700 bg-white hover:bg-gray-100 transition-all flex items-center justify-center gap-2"
         >
+          <LogIn className="w-5 h-5" />
           Return to Login
         </Motion.button>
       </Motion.div>
-
-      <ToastContainer closeButton={false} />
     </div>
   );
 }

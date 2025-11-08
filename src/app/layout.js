@@ -14,13 +14,11 @@ export default function RootLayout({ children }) {
       <body>
         {children}
         <ToastContainer
-          position="top-right"
+          position="top-center"
           autoClose={4000}
           hideProgressBar={false}
           newestOnTop
           closeOnClick
-          pauseOnFocusLoss
-          draggable
           pauseOnHover
           // theme="colored"
           closeButton={false}
