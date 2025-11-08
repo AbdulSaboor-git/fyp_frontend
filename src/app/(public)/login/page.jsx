@@ -17,7 +17,7 @@ export default function LoginPage() {
   const googleButtonRef = useRef(null);
   const router = useRouter();
 
-  // Google Sign-In
+  // Google Sign-In init
   useEffect(() => {
     if (window.google && googleButtonRef.current) {
       google.accounts.id.initialize({
@@ -116,11 +116,9 @@ export default function LoginPage() {
 
   return (
     <div
-      className="min-h-screen flex items-center justify-center p-4 sm:p-6 lg:p-8 "
+      className="min-h-screen flex items-center justify-center p-4 sm:p-6 lg:p-8 bg-fixed bg-contain sm:bg-cover sm:bg-center "
       style={{
         backgroundImage: "url('/images/bg.jpg')",
-        backgroundSize: "cover",
-        backgroundPosition: "center",
       }}
     >
       <Motion.div
@@ -220,9 +218,13 @@ export default function LoginPage() {
             <div className="flex-1 border-t border-gray-300" />
           </div>
           {/* Google Button */}
-          <div ref={googleButtonRef} className="w-full flex justify-center" />
+          {window.google && (
+            <div className="w-full flex justify-center min-h-[50px]">
+              <div ref={googleButtonRef} />
+            </div>
+          )}
           {/* Links */}
-          <div className="text-center text-gray-600 text-sm mt-6 space-y-2">
+          <div className="text-center text-gray-600 text-sm mt-4 sm:mt-6 space-y-2">
             <p>
               Don’t have an account?{" "}
               <a

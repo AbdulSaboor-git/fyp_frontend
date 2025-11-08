@@ -2,20 +2,20 @@
 
 import { useEffect, useState } from "react";
 import { getCurrentUser, logoutUser } from "@/lib/auth";
-import { redirect } from "next/navigation";
 import LoadingPage from "../loading";
+import { useRouter } from "next/navigation";
 
 export default function PublicLayout({ children }) {
-  const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const router = useRouter();
 
   useEffect(() => {
     const u = getCurrentUser();
     setLoading(false);
     if (u) {
-      redirect("home");
+      router.replace("home");
     }
-  }, []);
+  }, [router]);
 
   if (loading) {
     return <LoadingPage />;
