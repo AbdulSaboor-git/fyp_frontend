@@ -6,17 +6,21 @@ import { motion as Motion } from "framer-motion";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { useRouter } from "next/navigation";
+import { IoMail } from "react-icons/io5";
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState("");
+  const [emailSent, setEmailSent] = useState(false);
   const [loading, setLoading] = useState(false);
   const router = useRouter();
 
   const handleForgotPassword = async (e) => {
     e.preventDefault();
 
-    if (!email) {
-      toast.error("⚠️ Please enter your email.", { position: "top-center" });
+    if (!email.trim()) {
+      toast.warning("Please enter your email address.", {
+        position: "top-center",
+      });
       return;
     }
 
@@ -28,24 +32,28 @@ export default function ForgotPassword() {
         body: JSON.stringify({ email }),
       });
       const data = await response.json();
-      console.log(data);
-      toast.success(data.message, {
+
+      if (!response.ok) {
+        if (response.status === 404)
+          toast.error("Email not found. Please try again.", {
+            position: "top-center",
+          });
+        else
+          toast.error(data.error || "Failed to send reset link.", {
+            position: "top-center",
+          });
+        return;
+      }
+
+      toast.success("Password reset link sent!", {
         position: "top-center",
-        autoClose: 2000,
       });
-
       setEmail("");
-
-      // Optional: Navigate to login after email sent
-      setTimeout(() => router.push("/login"), 2000);
-    } catch (error) {
-      console.log(error);
-      const errorMessage =
-        error.response?.data?.error ||
-        error.response?.data?.message ||
-        "❌ Something went wrong, try again";
-
-      toast.error(errorMessage, { position: "top-center", autoClose: 1000 });
+      setEmailSent(true);
+    } catch {
+      toast.error("Unable to connect to the server. Please try again later.", {
+        position: "top-center",
+      });
     } finally {
       setLoading(false);
     }
@@ -53,56 +61,55 @@ export default function ForgotPassword() {
 
   return (
     <div
-      className="min-h-screen bg-cover bg-center flex items-center justify-center px-4"
+      className="min-h-screen flex items-center justify-center p-4 sm:p-6 lg:p-8"
       style={{
-        backgroundImage: `url("/images/bg.jpg")`,
+        backgroundImage: "url('/images/bg.jpg')",
+        backgroundSize: "cover",
+        backgroundPosition: "center",
       }}
     >
       <Motion.div
         initial={{ opacity: 0, y: 40 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6 }}
-        className="bg-white/90 backdrop-blur-lg p-10 rounded-2xl shadow-2xl w-full max-w-md text-center"
+        className="bg-white/90 backdrop-blur-xl rounded-3xl w-full text-center max-w-md p-8 sm:p-10 shadow shadow-purple-300 "
       >
-        <Motion.h2
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-          className="text-3xl font-bold text-gray-800 mb-4"
-        >
-          Forgot Password 🔑
-        </Motion.h2>
-
-        <p className="text-gray-600 mb-6 text-sm">
-          Enter your email address below. We’ll send you a link to reset your
-          password.
+        <h2 className="text-2xl font-bold text-gray-900 mb-2">
+          Reset Your Password 🔑
+        </h2>
+        <p className="text-gray-500 mb-8 text-sm ">
+          Enter your registered email address, and we’ll send you a secure link
+          to reset your password.
         </p>
 
         <form onSubmit={handleForgotPassword} className="space-y-5">
           <div className="text-left">
-            <label className="block text-gray-700 font-semibold mb-2">
+            <label className="block text-gray-700 font-semibold mb-2 text-sm">
               Email Address
             </label>
             <input
               type="email"
-              className="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:outline-none"
-              placeholder="Enter your email"
+              id="email"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              autoComplete="email"
+              spellCheck="false"
+              onChange={(e) => setEmail(e.target.value.trim())}
               disabled={loading}
+              placeholder="you@example.com"
               required
+              className="w-full px-4 py-3 text-sm sm:text-base rounded-xl border border-gray-300 focus:border-purple-600 focus:ring-2 focus:ring-purple-200 transition outline-none"
             />
           </div>
 
           <Motion.button
-            whileHover={!loading ? { scale: 1.03 } : {}}
-            whileTap={!loading ? { scale: 0.97 } : {}}
+            whileHover={!loading ? { scale: 1.02 } : {}}
+            whileTap={!loading ? { scale: 0.98 } : {}}
             type="submit"
             disabled={loading}
-            className={`w-full py-3 rounded-lg text-white font-semibold transition-all duration-300 ${
+            className={`w-full py-3 rounded-xl font-semibold text-white text-sm sm:text-base transition ${
               loading
-                ? "bg-blue-400 cursor-not-allowed"
-                : "bg-blue-600 hover:bg-blue-700 cursor-pointer"
+                ? "bg-purple-400 cursor-not-allowed"
+                : "bg-purple-700 hover:bg-purple-800 shadow-md hover:shadow-lg"
             }`}
           >
             {loading ? "Sending..." : "Send Reset Link"}
@@ -113,13 +120,18 @@ export default function ForgotPassword() {
           whileHover={{ scale: 1.03 }}
           whileTap={{ scale: 0.97 }}
           onClick={() => router.push("/login")}
-          className="w-full py-3 mt-4 rounded-lg border border-gray-300 text-gray-700 bg-white hover:bg-gray-100 transition-all cursor-pointer font-semibold"
+          className="w-full mt-3 py-3 bg-white border border-gray-300 text-gray-700 hover:bg-gray-100 rounded-xl font-semibold transition-all shadow-md hover:shadow-lg text-sm sm:text-base"
         >
           Back to Login
         </Motion.button>
-      </Motion.div>
 
-      <ToastContainer closeButton={false} />
+        {emailSent && (
+          <div className="mt-5 flex items-center justify-center gap-2 text-green-600 text-sm">
+            <IoMail size={18} />
+            <span>Check your inbox for the reset link.</span>
+          </div>
+        )}
+      </Motion.div>
     </div>
   );
 }

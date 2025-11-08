@@ -97,22 +97,26 @@ export default function LoginPage() {
     }
   }
 
-  async function resendEmail() {
-    setSendingEmail(true);
-    try {
-      const res = await apiFetch("/auth/resend-verification", {
-        method: "POST",
-        body: JSON.stringify({ email: form.email }),
-      });
-      const data = await res.json();
-      if (res.ok) toast.success("Verification email sent!");
-      else toast.error(data.error || "Failed to send email");
-    } catch {
-      toast.error("Error connecting to server");
-    } finally {
-      setSendingEmail(false);
-    }
+  function verifAccount() {
+    router.push(`/verify-email?email=${encodeURIComponent(form.email)}`);
   }
+
+  // async function resendEmail() {
+  //   setSendingEmail(true);
+  //   try {
+  //     const res = await apiFetch("/auth/resend-verification", {
+  //       method: "POST",
+  //       body: JSON.stringify({ email: form.email }),
+  //     });
+  //     const data = await res.json();
+  //     if (res.ok) toast.success("Verification email sent!");
+  //     else toast.error(data.error || "Failed to send email");
+  //   } catch {
+  //     toast.error("Error connecting to server");
+  //   } finally {
+  //     setSendingEmail(false);
+  //   }
+  // }
 
   return (
     <div
@@ -203,11 +207,14 @@ export default function LoginPage() {
             {verifyEmail && (
               <Motion.button
                 whileHover={{ scale: 1.03 }}
-                onClick={resendEmail}
+                onClick={(e) => {
+                  e.preventDefault();
+                  verifAccount();
+                }}
                 disabled={loading || sendingEmail || signedIn}
-                className="w-full mt-4 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl transition"
+                className="w-full mt-3 py-3 bg-yellow-400 hover:bg-yellow-500 text-gray-900 font-semibold rounded-xl transition"
               >
-                {sendingEmail ? "Sending..." : "Send Verification Email"}
+                {sendingEmail ? "Sending..." : "Verify Account"}
               </Motion.button>
             )}
           </div>
