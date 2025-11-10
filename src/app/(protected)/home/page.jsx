@@ -69,23 +69,16 @@ export default function HomePage() {
         },
       });
 
-      const data = await res.json();
-      if (!res.ok) throw new Error(data?.message || "Failed to load resumes");
-
-      setResumes(data.resumes || []);
-
-      // Show success toast only once per mount
-      if (!didFetchRef.current) {
-        toast.success("✅ Resumes loaded successfully!", {
-          position: "top-center",
-          autoClose: 800,
-        });
-        didFetchRef.current = true;
+      if (res.ok) {
+        setResumes(Array.isArray(data.resumes) ? data.resumes : []);
       }
     } catch (err) {
-      toast.error(err?.message || "❌ Failed to load resumes.", {
-        position: "top-center",
-      });
+      if (err.name === "AbortError") {
+        console.debug("fetchResumes aborted");
+      } else {
+        console.error("Fetch resumes failed:", err);
+        toastError(err || "Could not load resumes");
+      }
     } finally {
       setFetching(false);
     }
@@ -354,7 +347,7 @@ export default function HomePage() {
               <Motion.div
                 initial={{ opacity: 0, y: -8 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="absolute right-0 mt-2 w-56 bg-white border rounded-xl shadow-lg py-2 z-50"
+                className="absolute right-0 mt-2 w-56 bg-white border border-black/20  rounded-xl shadow-lg py-2 z-50"
               >
                 <button
                   onClick={goToProfile}
@@ -377,7 +370,7 @@ export default function HomePage() {
                   <Settings className="w-4 h-4" /> Change Password
                 </button>
 
-                <div className="border-t my-1" />
+                <div className="border-t border-black/20 my-1" />
 
                 <button
                   onClick={handleLogout}
