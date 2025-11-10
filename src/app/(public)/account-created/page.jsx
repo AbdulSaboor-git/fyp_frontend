@@ -83,9 +83,9 @@ export default function AccountCreated() {
           Return to Login
         </Motion.button>
 
-        <p className="text-xs text-gray-400 mt-4">
+        {/* <p className="text-xs text-gray-400 mt-4">
           Redirecting to login automatically in a few seconds...
-        </p>
+        </p> */}
       </Motion.div>
     </div>
   );

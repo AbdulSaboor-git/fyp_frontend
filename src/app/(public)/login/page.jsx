@@ -212,7 +212,7 @@ export default function LoginPage() {
                   verifAccount();
                 }}
                 disabled={loading || sendingEmail || signedIn}
-                className="w-full mt-3 py-3 bg-yellow-400 hover:bg-yellow-500 text-gray-900 font-semibold rounded-xl transition"
+                className="w-full mt-3 py-3 bg-yellow-400 hover:bg-yellow-500 text-gray-900 font-semibold rounded-xl transition shadow-md hover:shadow-lg"
               >
                 {sendingEmail ? "Sending..." : "Verify Account"}
               </Motion.button>
