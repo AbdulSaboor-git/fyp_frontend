@@ -12,6 +12,7 @@ import {
   CalendarDays,
   RefreshCcw,
 } from "lucide-react";
+import { getUserProfile } from "@/lib/auth";
 
 export default function ProfilePage() {
   const [user, setUser] = useState(null);
@@ -24,24 +25,20 @@ export default function ProfilePage() {
 
   const fetchUserData = async () => {
     try {
-      const token = localStorage.getItem("accessToken");
+      // const token = localStorage.getItem("accessToken");
 
-      const res = await fetch(`${BACKEND_URL}/api/auth/me`, {
-        method: "GET",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
-        credentials: "include",
-      });
+      // const res = await fetch(`${BACKEND_URL}/api/auth/me`, {
+      //   method: "GET",
+      //   headers: {
+      //     Authorization: `Bearer ${token}`,
+      //     "Content-Type": "application/json",
+      //   },
+      //   credentials: "include",
+      // });
 
-      const data = await res.json();
+      const data = await getUserProfile();
 
-      if (!res.ok) {
-        throw new Error(data.message || "Failed to load profile");
-      }
-
-      setUser(data.user);
+      if (data) setUser(data.user);
 
       // ✅ show toast only once
       if (!toastShown.current) {
@@ -64,7 +61,7 @@ export default function ProfilePage() {
     fetchUserData();
   }, []);
 
-  if (loading) {
+  if (loading || !user) {
     return (
       <div className="flex items-center justify-center h-screen bg-gradient-to-b from-[#f8f5ff] to-[#f0ebff]">
         <Motion.div
