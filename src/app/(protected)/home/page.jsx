@@ -97,18 +97,13 @@ export default function HomePage() {
 
       if (res.ok) {
         setResumes(Array.isArray(data.resumes) ? data.resumes : []);
-      } else {
-        // Show backend message if available, otherwise generic
-        toastError(
-          (data && (data.error || data.message)) || "Failed to load resumes"
-        );
       }
     } catch (err) {
       if (err.name === "AbortError") {
         console.debug("fetchResumes aborted");
       } else {
         console.error("Fetch resumes failed:", err);
-        toastError("Could not load resumes");
+        toastError(err || "Could not load resumes");
       }
     } finally {
       setLoadingResumes(false);
@@ -407,7 +402,7 @@ export default function HomePage() {
               <Motion.div
                 initial={{ opacity: 0, y: -8 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="absolute right-0 mt-2 w-56 bg-white border rounded-xl shadow-lg py-2 z-50"
+                className="absolute right-0 mt-2 w-56 bg-white border border-black/20  rounded-xl shadow-lg py-2 z-50"
               >
                 <button
                   onClick={goToProfile}
@@ -430,7 +425,7 @@ export default function HomePage() {
                   <Settings className="w-4 h-4" /> Change Password
                 </button>
 
-                <div className="border-t my-1" />
+                <div className="border-t border-black/20 my-1" />
 
                 <button
                   onClick={handleLogout}
