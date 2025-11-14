@@ -30,6 +30,8 @@ export default function HomePage() {
   const router = useRouter();
   const fileInputRef = useRef(null);
 
+  // User & UI state
+  const [user, setUser] = useState(null);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [loading, setLoading] = useState(false); // for logout or delete
   const [uploading, setUploading] = useState(false);
@@ -41,7 +43,20 @@ export default function HomePage() {
   // keep track so toasts fire once
   const didFetchRef = useRef(false);
 
-  //  Close dropdown when clicking outside
+  // ********** Unified toast helpers **********
+  const toastSuccess = (msg) => toast.success(msg || "Success");
+  const toastError = (msg) => toast.error(msg || "Something went wrong");
+  const toastLoading = (msg) => toast.info(msg || "Processing...");
+
+  // ********** Utility: safe JSON parse of response **********
+  async function safeJson(res) {
+    try {
+      return await res.json();
+    } catch {
+      return null;
+    }
+  }
+
   useEffect(() => {
     function handleClick(e) {
       if (!e.target.closest?.(".profile-dropdown") && dropdownOpen) {
@@ -122,6 +137,7 @@ export default function HomePage() {
       const res = await apiFetch("/resume/upload", {
         method: "POST",
         body: formData,
+        signal,
       });
 
       const data = await res.json();
@@ -148,7 +164,10 @@ export default function HomePage() {
     } catch (error) {
       toast.error(error?.message || "Upload failed.");
     } finally {
+      clearInput();
       setUploading(false);
+      // clear possibility of leaving dangling event (not strictly needed here but nice)
+      onUnmount();
     }
   };
 
@@ -275,9 +294,6 @@ export default function HomePage() {
     } catch (err) {
       toast.error(err?.message || "Logout failed.");
     } finally {
-      localStorage.removeItem("accessToken");
-      localStorage.removeItem("refreshToken");
-      setDropdownOpen(false);
       setLoading(false);
     }
   };
@@ -322,9 +338,14 @@ export default function HomePage() {
             Pricing
           </button>
 
+          {/* Upload Button (Navbar) */}
           <button
             onClick={openFilePicker}
-            className="hidden md:inline-flex items-center gap-2 bg-purple-600 text-white px-4 py-2 rounded-lg font-semibold shadow hover:bg-purple-700"
+            disabled={uploading}
+            className={`hidden md:inline-flex items-center gap-2 bg-purple-600 text-white px-4 py-2 rounded-lg font-semibold shadow hover:bg-purple-700 ${
+              uploading ? "opacity-70 cursor-not-allowed" : ""
+            }`}
+            title={uploading ? "Upload in progress" : "Upload Resume"}
           >
             <UploadCloud className="w-4 h-4" />
             Upload Resume
@@ -339,12 +360,12 @@ export default function HomePage() {
               }}
               className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-gray-100"
             >
-              <div className="w-9 h-9 rounded-full bg-black/90 flex items-center justify-center text-white font-semibold">
-                S
+              <div className="w-9 h-9 overflow-hidden rounded-full bg-black/90 flex items-center justify-center text-white font-semibold">
+                <img src={user.avatarUrl} alt="profile picture" />
               </div>
               <div className="hidden sm:flex flex-col text-left">
-                <span className="text-sm font-medium">Syed</span>
-                <span className="text-xs text-gray-500">syed@example.com</span>
+                <span className="text-sm font-medium">{user.name}</span>
+                <span className="text-xs text-gray-500">{user.email}</span>
               </div>
             </button>
 
@@ -404,14 +425,18 @@ export default function HomePage() {
               faster.
             </h2>
             <p className="text-gray-600 max-w-xl">
-              Resume AI analyzes your resume, suggests precise improvements, and
-              finds job opportunities tailored to your skills.
+              Resume AI analyzes your resume, suggests improvements, and matches
+              you with jobs.
             </p>
 
             <div className="flex flex-wrap gap-4 mt-6">
+              {/* Hero CTA Upload Button */}
               <button
                 onClick={openFilePicker}
-                className="inline-flex items-center gap-3 bg-black text-white px-5 py-3 rounded-lg font-semibold shadow hover:opacity-95"
+                disabled={uploading}
+                className={`inline-flex items-center gap-3 bg-black text-white px-5 py-3 rounded-lg font-semibold shadow hover:opacity-95 ${
+                  uploading ? "opacity-70 cursor-not-allowed" : ""
+                }`}
               >
                 <UploadCloud className="w-5 h-5" /> Upload Resume
               </button>
@@ -453,7 +478,7 @@ export default function HomePage() {
                 <div className="text-center">
                   <CheckCircle2 className="w-12 h-12 mx-auto text-white/90" />
                   <p className="mt-3 text-white/90">
-                    No recent uploads yet — upload your resume first.
+                    No recent uploads yet — upload your resume.
                   </p>
                 </div>
               </div>
@@ -510,7 +535,7 @@ export default function HomePage() {
             {/* upload progress preview */}
             {selectedFileName && (
               <div className="mt-6 bg-white/10 p-3 rounded">
-                <div className="text-sm mb-1">{selectedFileName}</div>
+                <div className="text-sm mb-1 truncate">{selectedFileName}</div>
                 <div className="w-full bg-white/20 h-2 rounded">
                   <div
                     className="h-2 rounded bg-white"
@@ -526,13 +551,13 @@ export default function HomePage() {
         </div>
       </header>
 
-      {/* Hidden file input */}
+      {/* Hidden File Input */}
       <input
         ref={fileInputRef}
         type="file"
         accept=".pdf,.doc,.docx"
         className="hidden"
-        onChange={handleFileChange}
+        onChange={handleUpload}
       />
 
       <footer className="py-8 text-center text-sm text-gray-500">
