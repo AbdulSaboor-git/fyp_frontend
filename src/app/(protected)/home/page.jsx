@@ -24,6 +24,8 @@ import { useRouter } from "next/navigation";
  * - Uploads via apiFetch("/resume/upload", { method: "POST", body: formData })
  * - View/Download: GET /resume/download/:id  (expects backend endpoint to stream file)
  * - Delete: DELETE /resume/:id
+ *
+ * If your backend endpoints differ, change the paths in the code below.
  */
 
 export default function HomePage() {

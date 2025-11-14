@@ -11,7 +11,7 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <script src="https://accounts.google.com/gsi/client" async defer></script>
-      <body>
+      <body suppressHydrationWarning>
         {children}
         <ToastContainer
           position="top-center"
