@@ -11,21 +11,35 @@ import {
   FileText,
   CheckCircle2,
   UserRoundPen,
+  Download,
+  Eye,
+  Trash2,
 } from "lucide-react";
-
-import { apiFetch } from "@/lib/api";
+import { apiFetch } from "@/lib/api"; // your helper
 import { useRouter } from "next/navigation";
+
+/**
+ * Home.jsx - Next.js client component
+ * - Fetches GET /resume  (authenticated)
+ * - Uploads via apiFetch("/resume/upload", { method: "POST", body: formData })
+ * - View/Download: GET /resume/download/:id  (expects backend endpoint to stream file)
+ * - Delete: DELETE /resume/:id
+ */
 
 export default function HomePage() {
   const router = useRouter();
   const fileInputRef = useRef(null);
 
   const [dropdownOpen, setDropdownOpen] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(false); // for logout or delete
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [selectedFileName, setSelectedFileName] = useState("");
-  const [recentUploads, setRecentUploads] = useState([]);
+  const [resumes, setResumes] = useState([]); // real resumes from backend
+  const [fetching, setFetching] = useState(true); // skeleton while fetching
+
+  // keep track so toasts fire once
+  const didFetchRef = useRef(false);
 
   //  Close dropdown when clicking outside
   useEffect(() => {
@@ -38,10 +52,50 @@ export default function HomePage() {
     return () => document.removeEventListener("click", handleClick);
   }, [dropdownOpen]);
 
-  //  Open File Picker
+  // Open File Picker
   const openFilePicker = () => fileInputRef.current?.click();
 
-  //  File Upload using apiFetch()
+  // Helper to refresh resumes list
+  const loadResumes = async () => {
+    setFetching(true);
+    try {
+      const token = localStorage.getItem("accessToken");
+      const res = await apiFetch("/resume", {
+        method: "GET",
+        headers: {
+          Authorization: token ? `Bearer ${token}` : "",
+        },
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.message || "Failed to load resumes");
+
+      setResumes(data.resumes || []);
+
+      // Show success toast only once per mount
+      if (!didFetchRef.current) {
+        toast.success("✅ Resumes loaded successfully!", {
+          position: "top-center",
+          autoClose: 800,
+        });
+        didFetchRef.current = true;
+      }
+    } catch (err) {
+      toast.error(err?.message || "❌ Failed to load resumes.", {
+        position: "top-center",
+      });
+    } finally {
+      setFetching(false);
+    }
+  };
+
+  // Fetch resumes once on mount
+  useEffect(() => {
+    loadResumes();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // File Upload using apiFetch()
   const handleFileChange = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -64,44 +118,132 @@ export default function HomePage() {
     formData.append("resume", file);
 
     try {
-      //  fetch upload with progress is tricky — we fake the progress bar
+      // apiFetch likely uses fetch under the hood
       const res = await apiFetch("/resume/upload", {
         method: "POST",
         body: formData,
       });
 
       const data = await res.json();
-
       if (!res.ok) throw new Error(data?.message || "Upload failed.");
 
       toast.success(data.message || "Resume uploaded successfully!");
 
-      // ✅ Add to recent uploads
-      setRecentUploads((prev) =>
-        [{ name: file.name, time: Date.now() }, ...prev].slice(0, 5)
-      );
+      // Prepend to list
+      setResumes((prev) => [{ ...data.resume }, ...prev]);
 
-      // Fake progress animation
+      // fake progress animation
       let progress = 0;
       const interval = setInterval(() => {
-        progress += 10;
-        setUploadProgress(progress);
+        progress += 12;
+        setUploadProgress(Math.min(progress, 100));
         if (progress >= 100) {
           clearInterval(interval);
           setTimeout(() => {
             setUploadProgress(0);
             setSelectedFileName("");
-          }, 800);
+          }, 700);
         }
-      }, 80);
+      }, 90);
     } catch (error) {
-      toast.error(error.message || "Upload failed.");
+      toast.error(error?.message || "Upload failed.");
     } finally {
       setUploading(false);
     }
   };
 
-  //  Profile Navigation
+  // View resume: open download endpoint in new tab
+  const handleView = async (resumeId) => {
+    try {
+      // Build URL (backend should stream file at this route)
+      const url = `/api/resume/download/${resumeId}`;
+      // If your backend is on a different origin, build full URL: `${BACKEND_URL}/resume/download/${resumeId}`
+      // We call apiFetch to get a signed or proxied URL maybe; here attempt to open it directly
+      const token = localStorage.getItem("accessToken");
+      const res = await apiFetch(`/resume/download/${resumeId}`, {
+        method: "GET",
+        headers: {
+          Authorization: token ? `Bearer ${token}` : "",
+        },
+      });
+
+      // If backend returns a redirect URL or blob
+      if (!res.ok) {
+        const data = await res.json();
+        throw new Error(data?.message || "Failed to fetch resume");
+      }
+
+      // Try to get blob and open
+      const blob = await res.blob();
+      const blobUrl = URL.createObjectURL(blob);
+      window.open(blobUrl, "_blank");
+      // release object URL after some time
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 60_000);
+    } catch (err) {
+      toast.error(err?.message || "Unable to open resume.");
+    }
+  };
+
+  // Download resume
+  const handleDownload = async (resumeId, filename = "resume.pdf") => {
+    try {
+      const token = localStorage.getItem("accessToken");
+      const res = await apiFetch(`/resume/download/${resumeId}`, {
+        method: "GET",
+        headers: { Authorization: token ? `Bearer ${token}` : "" },
+      });
+
+      if (!res.ok) {
+        const data = await res.json();
+        throw new Error(data?.message || "Download failed");
+      }
+
+      const blob = await res.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      toast.success("Downloaded ✅");
+    } catch (err) {
+      toast.error(err?.message || "Download failed.");
+    }
+  };
+
+  // Delete resume
+  const handleDelete = async (resumeId) => {
+    if (
+      !confirm(
+        "Are you sure you want to delete this resume? This cannot be undone."
+      )
+    )
+      return;
+
+    try {
+      const token = localStorage.getItem("accessToken");
+      const res = await apiFetch(`/resume/${resumeId}`, {
+        method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: token ? `Bearer ${token}` : "",
+        },
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.message || "Delete failed");
+
+      // Optimistic UI update
+      setResumes((prev) => prev.filter((r) => r.id !== resumeId));
+      toast.success("Resume deleted");
+    } catch (err) {
+      toast.error(err?.message || "Failed to delete resume");
+    }
+  };
+
+  // Profile navigation helpers
   const goToProfile = () => {
     setDropdownOpen(false);
     router.push("/profile");
@@ -115,36 +257,37 @@ export default function HomePage() {
     router.push("/change-password");
   };
 
-  //  Logout using apiFetch
+  // Logout using apiFetch
   const handleLogout = async () => {
     setLoading(true);
-
     try {
       const refreshToken = localStorage.getItem("refreshToken");
-
       const res = await apiFetch("/auth/logout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ refreshToken }),
       });
-
       const data = await res.json();
-
-      if (!res.ok) throw new Error(data.message || "Logout failed.");
+      if (!res.ok) throw new Error(data.message || "Logout failed");
 
       toast.success(data.message, { position: "top-center" });
-
-      setTimeout(() => {
-        router.push("/login");
-      }, 1000);
+      setTimeout(() => router.push("/login"), 900);
     } catch (err) {
-      toast.error(err.message || "Logout failed.");
+      toast.error(err?.message || "Logout failed.");
     } finally {
       localStorage.removeItem("accessToken");
       localStorage.removeItem("refreshToken");
       setDropdownOpen(false);
       setLoading(false);
     }
+  };
+
+  // small helper to format bytes
+  const fmtBytes = (n) => {
+    if (!n && n !== 0) return "-";
+    if (n < 1024) return `${n} B`;
+    if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
+    return `${(n / 1024 / 1024).toFixed(2)} MB`;
   };
 
   return (
@@ -247,7 +390,7 @@ export default function HomePage() {
         </div>
       </nav>
 
-      {/* HERO SECTION */}
+      {/* HERO */}
       <header className="px-6 py-16 lg:py-24">
         <div className="max-w-7xl mx-auto grid lg:grid-cols-2 gap-12 items-center">
           <Motion.div
@@ -260,7 +403,6 @@ export default function HomePage() {
               Optimize your resume with AI — get matched to the best jobs,
               faster.
             </h2>
-
             <p className="text-gray-600 max-w-xl">
               Resume AI analyzes your resume, suggests precise improvements, and
               finds job opportunities tailored to your skills.
@@ -287,7 +429,7 @@ export default function HomePage() {
             </div>
           </Motion.div>
 
-          {/* RIGHT: Recent Uploads */}
+          {/* RIGHT: Recent Uploads -> uses resumes from DB */}
           <Motion.div
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
@@ -296,7 +438,17 @@ export default function HomePage() {
           >
             <h3 className="text-lg font-semibold mb-4">Recent Uploads</h3>
 
-            {recentUploads.length === 0 ? (
+            {fetching ? (
+              // Skeleton while fetching
+              <div className="space-y-3">
+                {[1, 2, 3].map((n) => (
+                  <div key={n} className="bg-white/6 rounded-lg p-4">
+                    <div className="h-4 bg-white/10 rounded w-3/4 mb-2 animate-pulse" />
+                    <div className="h-3 bg-white/6 rounded w-1/3 animate-pulse" />
+                  </div>
+                ))}
+              </div>
+            ) : resumes.length === 0 ? (
               <div className="flex items-center justify-center py-12 opacity-90">
                 <div className="text-center">
                   <CheckCircle2 className="w-12 h-12 mx-auto text-white/90" />
@@ -307,26 +459,55 @@ export default function HomePage() {
               </div>
             ) : (
               <ul className="space-y-3">
-                {recentUploads.map((r, idx) => (
+                {resumes.map((r) => (
                   <li
-                    key={idx}
+                    key={r.id}
                     className="bg-white/10 rounded-lg p-3 flex items-center justify-between"
                   >
-                    <div>
-                      <div className="font-medium">{r.name}</div>
-                      <div className="text-xs text-white/80">
-                        {new Date(r.time).toLocaleString()}
+                    <div className="flex items-start gap-3">
+                      <div>
+                        <div className="font-medium">
+                          {r.originalName || r.originalname || "Resume"}
+                        </div>
+                        <div className="text-xs text-white/80 mt-1">
+                          {r.uploadedAt
+                            ? new Date(r.uploadedAt).toLocaleString()
+                            : "—"}{" "}
+                          • {fmtBytes(r.size)} • {r.mimeType || r.mimetype}
+                        </div>
                       </div>
                     </div>
-                    <div className="text-xs bg-white/20 px-2 py-1 rounded">
-                      Uploaded
+
+                    <div className="flex flex-wrap gap-2 mt-3">
+                      <button
+                        onClick={() => handleView(r.id)}
+                        className="flex items-center gap-2 bg-white/10 hover:bg-white/20 px-4 py-1.5 rounded-lg text-white text-xs font-medium"
+                      >
+                        <Eye className="w-4 h-4" />
+                      </button>
+
+                      <button
+                        onClick={() =>
+                          handleDownload(r.id, r.originalName || "resume.pdf")
+                        }
+                        className="flex items-center gap-2 bg-white/10 hover:bg-white/20 px-4 py-1.5 rounded-lg text-white text-xs font-medium"
+                      >
+                        <Download className="w-4 h-4" />
+                      </button>
+
+                      <button
+                        onClick={() => handleDelete(r.id)}
+                        className="flex items-center gap-2 bg-white/10 hover:bg-red-600 px-4 py-1.5 rounded-lg text-white text-xs font-medium"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
                     </div>
                   </li>
                 ))}
               </ul>
             )}
 
-            {/* Upload Progress */}
+            {/* upload progress preview */}
             {selectedFileName && (
               <div className="mt-6 bg-white/10 p-3 rounded">
                 <div className="text-sm mb-1">{selectedFileName}</div>
