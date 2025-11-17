@@ -80,10 +80,15 @@ export default function UpdateProfile() {
         }),
       });
 
-      toast.success(response.message || "Profile updated successfully!", {
-        position: "top-center",
-        autoClose: 500,
-      });
+      if (response.ok) {
+        const data = await response.json();
+        localStorage.setItem("userProfile", JSON.stringify(data.user));
+
+        toast.success(data.message || "Profile updated successfully!", {
+          position: "top-center",
+          autoClose: 500,
+        });
+      }
 
       setTimeout(() => router.push("/home"), 1000);
     } catch (error) {
