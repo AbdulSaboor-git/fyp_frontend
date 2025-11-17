@@ -38,7 +38,7 @@ export default function ProfilePage() {
 
       const data = await getUserProfile();
 
-      if (data) setUser(data.user);
+      if (data) setUser(data);
 
       // ✅ show toast only once
       if (!toastShown.current) {

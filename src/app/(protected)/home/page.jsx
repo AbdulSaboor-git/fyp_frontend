@@ -17,7 +17,12 @@ import {
 } from "lucide-react";
 import { apiFetch } from "@/lib/api"; // your helper
 import { useRouter } from "next/navigation";
-import { getCurrentUser, logoutUser } from "@/lib/auth";
+import {
+  getCurrentUser,
+  getUserProfile,
+  getUserProfileFromLocalStorage,
+  logoutUser,
+} from "@/lib/auth";
 import LoadingPage from "@/app/loading";
 
 /**
@@ -35,7 +40,7 @@ export default function HomePage() {
   const fileInputRef = useRef(null);
 
   // User & UI state
-  const user = getCurrentUser();
+  const [user, setUser] = useState(getCurrentUser());
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [loading, setLoading] = useState(false); // for logout or delete
   const [uploading, setUploading] = useState(false);
@@ -112,6 +117,15 @@ export default function HomePage() {
       setFetching(false);
     }
   };
+
+  useEffect(() => {
+    const u = getUserProfileFromLocalStorage();
+    u.then((profile) => {
+      if (profile) {
+        setUser(profile);
+      }
+    });
+  }, []);
 
   // Fetch resumes and user once on mount
   useEffect(() => {
@@ -336,7 +350,6 @@ export default function HomePage() {
   const handleLogout = async () => {
     setLoading(true);
     await logoutUser();
-    router.replace("/login");
   };
 
   if (loading) {
@@ -397,11 +410,15 @@ export default function HomePage() {
               }}
               className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-gray-100"
             >
-              <div className="w-9 h-9 overflow-hidden rounded-full bg-black/90 flex items-center justify-center text-white font-semibold">
+              <div className="w-9 h-9 aspect-square overflow-hidden rounded-full bg-black/90 flex items-center justify-center text-white font-semibold">
                 {/* guard user */}
                 {user?.avatarUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={user.avatarUrl} alt="profile picture" />
+                  <img
+                    src={user.avatarUrl}
+                    className=" w-full h-full object-cover"
+                    alt="profile picture"
+                  />
                 ) : (
                   <span className="text-sm">
                     {(user?.name || "U").charAt(0)}
