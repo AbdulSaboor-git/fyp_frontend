@@ -255,6 +255,7 @@ export default function HomePage() {
   // Logout using apiFetch
   const handleLogout = async () => {
     setLoading(true);
+
     try {
       const refreshToken = localStorage.getItem("refreshToken");
       const res = await apiFetch("/auth/logout", {
@@ -347,7 +348,7 @@ export default function HomePage() {
               <Motion.div
                 initial={{ opacity: 0, y: -8 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="absolute right-0 mt-2 w-56 bg-white border border-black/20  rounded-xl shadow-lg py-2 z-50"
+                className="absolute right-0 mt-2 w-56 bg-white border rounded-xl shadow-lg py-2 z-50"
               >
                 <button
                   onClick={goToProfile}
@@ -370,7 +371,7 @@ export default function HomePage() {
                   <Settings className="w-4 h-4" /> Change Password
                 </button>
 
-                <div className="border-t border-black/20 my-1" />
+                <div className="border-t my-1" />
 
                 <button
                   onClick={handleLogout}
