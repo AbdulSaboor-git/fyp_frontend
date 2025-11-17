@@ -10,18 +10,15 @@ export async function logoutUser() {
     if (accessToken) {
       await apiFetch("/auth/logout", {
         method: "POST",
-        body: JSON.stringify({ refreshToken: refreshToken }),
+        body: JSON.stringify({ refreshToken }),
+        headers: { "Content-Type": "application/json" },
       });
     }
   } catch (err) {
     console.error("Logout API error:", err);
   } finally {
-    // Always clear localStorage, even if API fails
     localStorage.removeItem("accessToken");
     localStorage.removeItem("refreshToken");
-
-    // Redirect to login
-    window.location.href = "/login";
   }
 }
 
