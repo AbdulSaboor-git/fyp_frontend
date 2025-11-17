@@ -42,10 +42,10 @@ export default function ProfilePage() {
 
       // ✅ show toast only once
       if (!toastShown.current) {
-        toast.success("✅ Profile loaded successfully!", {
-          position: "top-center",
-          autoClose: 600,
-        });
+        // toast.success("Profile loaded successfully!", {
+        //   position: "top-center",
+        //   autoClose: 600,
+        // });
         toastShown.current = true;
       }
     } catch (err) {
@@ -77,7 +77,7 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-purple-700 via-purple-800 to-purple-900 flex items-center justify-center px-4">
+    <div className="min-h-screen bg-gradient-to-b from-purple-700 via-purple-800 to-purple-900 flex items-center justify-center px-4 py-6">
       <Motion.div
         initial={{ opacity: 0, y: 40 }}
         animate={{ opacity: 1, y: 0 }}
