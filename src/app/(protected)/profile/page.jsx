@@ -37,11 +37,15 @@ export default function ProfilePage() {
 
       const data = await res.json();
 
+<<<<<<< HEAD
       if (!res.ok) {
         throw new Error(data.message || "Failed to load profile");
       }
 
       setUser(data.user);
+=======
+      if (data) setUser(data);
+>>>>>>> f6512a2 (Enhance user profile handling by adding getUserProfileFromLocalStorage and updating state management in HomePage and ProfilePage)
 
       // ✅ show toast only once
       if (!toastShown.current) {

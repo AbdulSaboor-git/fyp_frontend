@@ -19,6 +19,8 @@ export async function logoutUser() {
   } finally {
     localStorage.removeItem("accessToken");
     localStorage.removeItem("refreshToken");
+    localStorage.removeItem("userProfile");
+    window.location.href = "/login";
   }
 }
 
@@ -43,8 +45,43 @@ export async function getUserProfile() {
       });
       if (res.ok) {
         const data = await res.json();
-        return data;
+        return data.user;
       }
+    }
+  } catch (err) {
+    console.error("Failed to fetch user profile:", err);
+    return null;
+  }
+}
+
+export async function getUserProfileFromLocalStorage() {
+  try {
+    const cached = localStorage.getItem("userProfile");
+    if (cached) {
+      try {
+        return JSON.parse(cached);
+      } catch {
+        localStorage.removeItem("userProfile");
+      }
+    }
+  } catch (e) {
+    console.error("Failed reading localStorage:", e);
+  }
+
+  try {
+    const accessToken = localStorage.getItem("accessToken");
+    if (!accessToken) return null;
+
+    const res = await apiFetch("/auth/me", {
+      method: "GET",
+    });
+    if (res.ok) {
+      const data = await res.json();
+      const user = data?.user || null;
+      if (user) {
+        localStorage.setItem("userProfile", JSON.stringify(user));
+      }
+      return user;
     }
   } catch (err) {
     console.error("Failed to fetch user profile:", err);
