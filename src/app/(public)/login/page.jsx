@@ -89,6 +89,7 @@ export default function LoginPage() {
         router.push("/");
       } else {
         console.log(data.error);
+        toast.error(data.error || "Login failed");
       }
     } catch {
       toast.error("Something went wrong!");
