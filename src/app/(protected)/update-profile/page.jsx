@@ -80,10 +80,15 @@ export default function UpdateProfile() {
         }),
       });
 
-      toast.success(response.message || "Profile updated successfully!", {
-        position: "top-center",
-        autoClose: 500,
-      });
+      if (response.ok) {
+        const data = await response.json();
+        localStorage.setItem("userProfile", JSON.stringify(data.user));
+
+        toast.success(data.message || "Profile updated successfully!", {
+          position: "top-center",
+          autoClose: 500,
+        });
+      }
 
       setTimeout(() => router.push("/home"), 1000);
     } catch (error) {
@@ -112,7 +117,7 @@ export default function UpdateProfile() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-purple-700 via-purple-800 to-purple-900 flex items-center justify-center px-4">
+    <div className="min-h-screen bg-gradient-to-b from-purple-700 via-purple-800 to-purple-900 flex items-center justify-center px-4 py-6">
       <Motion.div
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}

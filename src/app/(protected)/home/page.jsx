@@ -17,13 +17,22 @@ import {
 } from "lucide-react";
 import { apiFetch } from "@/lib/api"; // your helper
 import { useRouter } from "next/navigation";
+import {
+  getCurrentUser,
+  getUserProfile,
+  getUserProfileFromLocalStorage,
+  logoutUser,
+} from "@/lib/auth";
+import LoadingPage from "@/app/loading";
 
 /**
- * Home.jsx - Next.js client component
- * - Fetches GET /resume  (authenticated)
- * - Uploads via apiFetch("/resume/upload", { method: "POST", body: formData })
- * - View/Download: GET /resume/download/:id  (expects backend endpoint to stream file)
- * - Delete: DELETE /resume/:id
+ * Minimal, consistent fixes:
+ * - use handleFileChange (per your choice)
+ * - remove undefined onUnmount()
+ * - add AbortController for upload
+ * - clear input properly
+ * - guard against null `user`
+ * - sanitize filenames for download
  */
 
 export default function HomePage() {
@@ -31,7 +40,7 @@ export default function HomePage() {
   const fileInputRef = useRef(null);
 
   // User & UI state
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState(getCurrentUser());
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [loading, setLoading] = useState(false); // for logout or delete
   const [uploading, setUploading] = useState(false);
@@ -39,28 +48,18 @@ export default function HomePage() {
   const [selectedFileName, setSelectedFileName] = useState("");
   const [resumes, setResumes] = useState([]); // real resumes from backend
   const [fetching, setFetching] = useState(true); // skeleton while fetching
-
+  const [deleting, setDeleting] = useState(false);
   // keep track so toasts fire once
   const didFetchRef = useRef(false);
 
-  // ********** Unified toast helpers **********
-  const toastSuccess = (msg) => toast.success(msg || "Success");
-  const toastError = (msg) => toast.error(msg || "Something went wrong");
-  const toastLoading = (msg) => toast.info(msg || "Processing...");
-
-  // ********** Utility: safe JSON parse of response **********
-  async function safeJson(res) {
-    try {
-      return await res.json();
-    } catch {
-      return null;
-    }
-  }
+  // keep a ref to the current upload controller so we can cleanup on unmount
+  const uploadControllerRef = useRef(null);
 
   useEffect(() => {
     function handleClick(e) {
-      if (!e.target.closest?.(".profile-dropdown") && dropdownOpen) {
-        setDropdownOpen(false);
+      // safer check for closest
+      if (!e.target.closest || !e.target.closest(".profile-dropdown")) {
+        if (dropdownOpen) setDropdownOpen(false);
       }
     }
     document.addEventListener("click", handleClick);
@@ -69,6 +68,14 @@ export default function HomePage() {
 
   // Open File Picker
   const openFilePicker = () => fileInputRef.current?.click();
+
+  // small helper to format bytes
+  const fmtBytes = (n) => {
+    if (!n && n !== 0) return "-";
+    if (n < 1024) return `${n} B`;
+    if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
+    return `${(n / 1024 / 1024).toFixed(2)} MB`;
+  };
 
   // Helper to refresh resumes list
   const loadResumes = async () => {
@@ -85,18 +92,25 @@ export default function HomePage() {
       const data = await res.json();
       if (!res.ok) throw new Error(data?.message || "Failed to load resumes");
 
-      setResumes(data.resumes || []);
+      // normalize resume structure a little: prefer camelCase keys, but leave object intact
+      const normalized = (data.resumes || []).map((r) => ({
+        id: r.id ?? r._id ?? r.resumeId,
+        originalName: r.originalName ?? r.originalname ?? r.name ?? "Resume",
+        uploadedAt: r.uploadedAt ?? r.createdAt ?? r.uploaded_at ?? null,
+        size: r.size ?? r.fileSize ?? 0,
+        mimeType:
+          r.mimeType ?? r.mimetype ?? r.type ?? "application/octet-stream",
+        raw: r,
+      }));
+
+      setResumes(normalized);
 
       // Show success toast only once per mount
       if (!didFetchRef.current) {
-        toast.success("✅ Resumes loaded successfully!", {
-          position: "top-center",
-          autoClose: 800,
-        });
         didFetchRef.current = true;
       }
     } catch (err) {
-      toast.error(err?.message || "❌ Failed to load resumes.", {
+      toast.error(err?.message || "Failed to load resumes.", {
         position: "top-center",
       });
     } finally {
@@ -104,11 +118,48 @@ export default function HomePage() {
     }
   };
 
-  // Fetch resumes once on mount
+  useEffect(() => {
+    const u = getUserProfileFromLocalStorage();
+    u.then((profile) => {
+      if (profile) {
+        setUser(profile);
+      }
+    });
+  }, []);
+
+  // Fetch resumes and user once on mount
   useEffect(() => {
     loadResumes();
+
+    // cleanup: abort any pending upload when unmounting
+    return () => {
+      if (uploadControllerRef.current) {
+        try {
+          uploadControllerRef.current.abort();
+        } catch (e) {
+          /* ignore */
+        }
+        uploadControllerRef.current = null;
+      }
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // small helper to clear file input
+  const clearInput = () => {
+    try {
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
+    } catch (e) {
+      /* ignore */
+    }
+    setSelectedFileName("");
+  };
+
+  // sanitize filename client-side before using it as a download filename
+  const sanitizeFileName = (name) =>
+    (name || "resume").replace(/[^\w\d\-_.() ]+/g, "_").slice(0, 200);
 
   // File Upload using apiFetch()
   const handleFileChange = async (e) => {
@@ -122,6 +173,7 @@ export default function HomePage() {
     ];
     if (!allowed.includes(file.type)) {
       toast.error("Only PDF, DOC, and DOCX files are allowed.");
+      clearInput();
       return;
     }
 
@@ -132,23 +184,33 @@ export default function HomePage() {
     const formData = new FormData();
     formData.append("resume", file);
 
+    // create an AbortController (to avoid signal being undefined)
+    const controller = new AbortController();
+    uploadControllerRef.current = controller;
+
     try {
-      // apiFetch likely uses fetch under the hood
       const res = await apiFetch("/resume/upload", {
         method: "POST",
         body: formData,
-        signal,
+        // pass signal in case apiFetch forwards it to fetch
+        signal: controller.signal,
       });
 
       const data = await res.json();
       if (!res.ok) throw new Error(data?.message || "Upload failed.");
 
-      toast.success(data.message || "Resume uploaded successfully!");
+      // Prepend to list (normalize like loadResumes)
+      const r = data.resume || data.data || {};
+      const normalized = {
+        id: r.id ?? r._id ?? r.resumeId,
+        originalName: r.originalName ?? r.originalname ?? r.name ?? file.name,
+        uploadedAt: r.uploadedAt ?? r.createdAt ?? new Date().toISOString(),
+        size: r.size ?? file.size,
+        mimeType: r.mimeType ?? r.mimetype ?? file.type,
+        raw: r,
+      };
 
-      // Prepend to list
-      setResumes((prev) => [{ ...data.resume }, ...prev]);
-
-      // fake progress animation
+      // fake progress animation (keeps UX similar)
       let progress = 0;
       const interval = setInterval(() => {
         progress += 12;
@@ -157,27 +219,28 @@ export default function HomePage() {
           clearInterval(interval);
           setTimeout(() => {
             setUploadProgress(0);
-            setSelectedFileName("");
+            clearInput();
+            toast.success(data.message || "Resume uploaded successfully!");
+            setResumes((prev) => [normalized, ...prev]);
           }, 700);
         }
       }, 90);
     } catch (error) {
-      toast.error(error?.message || "Upload failed.");
+      if (error.name === "AbortError") {
+        toast.info("Upload cancelled.");
+      } else {
+        toast.error(error?.message || "Upload failed.");
+      }
     } finally {
-      clearInput();
       setUploading(false);
-      // clear possibility of leaving dangling event (not strictly needed here but nice)
-      onUnmount();
+      // clear controller ref
+      uploadControllerRef.current = null;
     }
   };
 
-  // View resume: open download endpoint in new tab
+  // View resume: open download endpoint in new tab (get blob)
   const handleView = async (resumeId) => {
     try {
-      // Build URL (backend should stream file at this route)
-      const url = `/api/resume/download/${resumeId}`;
-      // If your backend is on a different origin, build full URL: `${BACKEND_URL}/resume/download/${resumeId}`
-      // We call apiFetch to get a signed or proxied URL maybe; here attempt to open it directly
       const token = localStorage.getItem("accessToken");
       const res = await apiFetch(`/resume/download/${resumeId}`, {
         method: "GET",
@@ -186,18 +249,22 @@ export default function HomePage() {
         },
       });
 
-      // If backend returns a redirect URL or blob
       if (!res.ok) {
         const data = await res.json();
         throw new Error(data?.message || "Failed to fetch resume");
       }
 
-      // Try to get blob and open
       const blob = await res.blob();
       const blobUrl = URL.createObjectURL(blob);
       window.open(blobUrl, "_blank");
-      // release object URL after some time
-      setTimeout(() => URL.revokeObjectURL(blobUrl), 60_000);
+      // release object URL after reasonable time
+      setTimeout(() => {
+        try {
+          URL.revokeObjectURL(blobUrl);
+        } catch (e) {
+          /* ignore */
+        }
+      }, 60_000);
     } catch (err) {
       toast.error(err?.message || "Unable to open resume.");
     }
@@ -221,7 +288,7 @@ export default function HomePage() {
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = filename;
+      a.download = sanitizeFileName(filename);
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -242,6 +309,7 @@ export default function HomePage() {
       return;
 
     try {
+      setDeleting(true);
       const token = localStorage.getItem("accessToken");
       const res = await apiFetch(`/resume/${resumeId}`, {
         method: "DELETE",
@@ -259,6 +327,8 @@ export default function HomePage() {
       toast.success("Resume deleted");
     } catch (err) {
       toast.error(err?.message || "Failed to delete resume");
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -279,32 +349,12 @@ export default function HomePage() {
   // Logout using apiFetch
   const handleLogout = async () => {
     setLoading(true);
-    try {
-      const refreshToken = localStorage.getItem("refreshToken");
-      const res = await apiFetch("/auth/logout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ refreshToken }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.message || "Logout failed");
-
-      toast.success(data.message, { position: "top-center" });
-      setTimeout(() => router.push("/login"), 900);
-    } catch (err) {
-      toast.error(err?.message || "Logout failed.");
-    } finally {
-      setLoading(false);
-    }
+    await logoutUser();
   };
 
-  // small helper to format bytes
-  const fmtBytes = (n) => {
-    if (!n && n !== 0) return "-";
-    if (n < 1024) return `${n} B`;
-    if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
-    return `${(n / 1024 / 1024).toFixed(2)} MB`;
-  };
+  if (loading) {
+    return <LoadingPage />;
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-purple-50 via-white to-gray-50">
@@ -360,12 +410,28 @@ export default function HomePage() {
               }}
               className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-gray-100"
             >
-              <div className="w-9 h-9 overflow-hidden rounded-full bg-black/90 flex items-center justify-center text-white font-semibold">
-                <img src={user.avatarUrl} alt="profile picture" />
+              <div className="w-9 h-9 aspect-square overflow-hidden rounded-full bg-black/90 flex items-center justify-center text-white font-semibold">
+                {/* guard user */}
+                {user?.avatarUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={user.avatarUrl}
+                    className=" w-full h-full object-cover"
+                    alt="profile picture"
+                  />
+                ) : (
+                  <span className="text-sm">
+                    {(user?.name || "U").charAt(0)}
+                  </span>
+                )}
               </div>
               <div className="hidden sm:flex flex-col text-left">
-                <span className="text-sm font-medium">{user.name}</span>
-                <span className="text-xs text-gray-500">{user.email}</span>
+                <span className="text-sm font-medium">
+                  {user?.name ?? "User"}
+                </span>
+                <span className="text-xs text-gray-500">
+                  {user?.email ?? ""}
+                </span>
               </div>
             </button>
 
@@ -463,7 +529,7 @@ export default function HomePage() {
           >
             <h3 className="text-lg font-semibold mb-4">Recent Uploads</h3>
 
-            {fetching ? (
+            {fetching || deleting ? (
               // Skeleton while fetching
               <div className="space-y-3">
                 {[1, 2, 3].map((n) => (
@@ -492,13 +558,13 @@ export default function HomePage() {
                     <div className="flex items-start gap-3">
                       <div>
                         <div className="font-medium">
-                          {r.originalName || r.originalname || "Resume"}
+                          {r.originalName || "Resume"}
                         </div>
                         <div className="text-xs text-white/80 mt-1">
                           {r.uploadedAt
                             ? new Date(r.uploadedAt).toLocaleString()
                             : "—"}{" "}
-                          • {fmtBytes(r.size)} • {r.mimeType || r.mimetype}
+                          • {fmtBytes(r.size)}
                         </div>
                       </div>
                     </div>
@@ -557,7 +623,7 @@ export default function HomePage() {
         type="file"
         accept=".pdf,.doc,.docx"
         className="hidden"
-        onChange={handleUpload}
+        onChange={handleFileChange}
       />
 
       <footer className="py-8 text-center text-sm text-gray-500">
