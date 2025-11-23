@@ -23,5 +23,5 @@ export default function ProtectedLayout({ children }) {
     return <LoadingPage />;
   }
 
-  return <main className="p-6">{children}</main>;
+  return <main className="">{children}</main>;
 }

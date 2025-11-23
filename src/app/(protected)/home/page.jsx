@@ -17,7 +17,12 @@ import {
 } from "lucide-react";
 import { apiFetch } from "@/lib/api"; // your helper
 import { useRouter } from "next/navigation";
-import { getCurrentUser, logoutUser } from "@/lib/auth";
+import {
+  getCurrentUser,
+  getUserProfile,
+  getUserProfileFromLocalStorage,
+  logoutUser,
+} from "@/lib/auth";
 import LoadingPage from "@/app/loading";
 
 /**
@@ -35,7 +40,7 @@ export default function HomePage() {
   const fileInputRef = useRef(null);
 
   // User & UI state
-  const user = getCurrentUser();
+  const [user, setUser] = useState(getCurrentUser());
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [loading, setLoading] = useState(false); // for logout or delete
   const [uploading, setUploading] = useState(false);
@@ -112,6 +117,15 @@ export default function HomePage() {
       setFetching(false);
     }
   };
+
+  useEffect(() => {
+    const u = getUserProfileFromLocalStorage();
+    u.then((profile) => {
+      if (profile) {
+        setUser(profile);
+      }
+    });
+  }, []);
 
   // Fetch resumes and user once on mount
   useEffect(() => {
@@ -336,7 +350,6 @@ export default function HomePage() {
   const handleLogout = async () => {
     setLoading(true);
     await logoutUser();
-    router.replace("/login");
   };
 
   if (loading) {
@@ -375,14 +388,9 @@ export default function HomePage() {
             Pricing
           </button>
 
-          {/* Upload Button (Navbar) */}
           <button
             onClick={openFilePicker}
-            disabled={uploading}
-            className={`hidden md:inline-flex items-center gap-2 bg-purple-600 text-white px-4 py-2 rounded-lg font-semibold shadow hover:bg-purple-700 ${
-              uploading ? "opacity-70 cursor-not-allowed" : ""
-            }`}
-            title={uploading ? "Upload in progress" : "Upload Resume"}
+            className="hidden md:inline-flex items-center gap-2 bg-purple-600 text-white px-4 py-2 rounded-lg font-semibold shadow hover:bg-purple-700"
           >
             <UploadCloud className="w-4 h-4" />
             Upload Resume
@@ -397,11 +405,15 @@ export default function HomePage() {
               }}
               className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-gray-100"
             >
-              <div className="w-9 h-9 overflow-hidden rounded-full bg-black/90 flex items-center justify-center text-white font-semibold">
+              <div className="w-9 h-9 aspect-square overflow-hidden rounded-full bg-black/90 flex items-center justify-center text-white font-semibold">
                 {/* guard user */}
                 {user?.avatarUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={user.avatarUrl} alt="profile picture" />
+                  <img
+                    src={user.avatarUrl}
+                    className=" w-full h-full object-cover"
+                    alt="profile picture"
+                  />
                 ) : (
                   <span className="text-sm">
                     {(user?.name || "U").charAt(0)}
@@ -474,18 +486,14 @@ export default function HomePage() {
               faster.
             </h2>
             <p className="text-gray-600 max-w-xl">
-              Resume AI analyzes your resume, suggests improvements, and matches
-              you with jobs.
+              Resume AI analyzes your resume, suggests precise improvements, and
+              finds job opportunities tailored to your skills.
             </p>
 
             <div className="flex flex-wrap gap-4 mt-6">
-              {/* Hero CTA Upload Button */}
               <button
                 onClick={openFilePicker}
-                disabled={uploading}
-                className={`inline-flex items-center gap-3 bg-black text-white px-5 py-3 rounded-lg font-semibold shadow hover:opacity-95 ${
-                  uploading ? "opacity-70 cursor-not-allowed" : ""
-                }`}
+                className="inline-flex items-center gap-3 bg-black text-white px-5 py-3 rounded-lg font-semibold shadow hover:opacity-95"
               >
                 <UploadCloud className="w-5 h-5" /> Upload Resume
               </button>
@@ -527,7 +535,7 @@ export default function HomePage() {
                 <div className="text-center">
                   <CheckCircle2 className="w-12 h-12 mx-auto text-white/90" />
                   <p className="mt-3 text-white/90">
-                    No recent uploads yet — upload your resume.
+                    No recent uploads yet — upload your resume first.
                   </p>
                 </div>
               </div>
@@ -584,7 +592,7 @@ export default function HomePage() {
             {/* upload progress preview */}
             {selectedFileName && (
               <div className="mt-6 bg-white/10 p-3 rounded">
-                <div className="text-sm mb-1 truncate">{selectedFileName}</div>
+                <div className="text-sm mb-1">{selectedFileName}</div>
                 <div className="w-full bg-white/20 h-2 rounded">
                   <div
                     className="h-2 rounded bg-white"
@@ -600,7 +608,7 @@ export default function HomePage() {
         </div>
       </header>
 
-      {/* Hidden File Input */}
+      {/* Hidden file input */}
       <input
         ref={fileInputRef}
         type="file"
