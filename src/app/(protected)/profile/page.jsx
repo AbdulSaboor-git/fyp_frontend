@@ -25,6 +25,30 @@ export default function ProfilePage() {
 
   const fetchUserData = async () => {
     try {
+<<<<<<< HEAD
+      const token = localStorage.getItem("accessToken");
+
+      const res = await fetch(`${BACKEND_URL}/api/auth/me`, {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+      });
+
+      const data = await res.json();
+
+<<<<<<< HEAD
+      if (!res.ok) {
+        throw new Error(data.message || "Failed to load profile");
+      }
+
+      setUser(data.user);
+=======
+      if (data) setUser(data);
+>>>>>>> f6512a2 (Enhance user profile handling by adding getUserProfileFromLocalStorage and updating state management in HomePage and ProfilePage)
+=======
       // const token = localStorage.getItem("accessToken");
 
       // const res = await fetch(`${BACKEND_URL}/api/auth/me`, {
@@ -39,6 +63,7 @@ export default function ProfilePage() {
       const data = await getUserProfile();
 
       if (data) setUser(data);
+>>>>>>> 8ee3b294790d46af17d17f2a628c3b7257e7f6e6
 
       // ✅ show toast only once
       if (!toastShown.current) {
@@ -61,7 +86,11 @@ export default function ProfilePage() {
     fetchUserData();
   }, []);
 
+<<<<<<< HEAD
+  if (loading) {
+=======
   if (loading || !user) {
+>>>>>>> 8ee3b294790d46af17d17f2a628c3b7257e7f6e6
     return (
       <div className="flex items-center justify-center h-screen bg-gradient-to-b from-[#f8f5ff] to-[#f0ebff]">
         <Motion.div
