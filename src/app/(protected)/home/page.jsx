@@ -303,7 +303,7 @@ export default function HomePage() {
   const handleDelete = async (resumeId) => {
     if (
       !confirm(
-        "Are you sure you want to delete this resume? This cannot be undone."
+        "Are you sure you want to delete this resume? This cannot be undone.",
       )
     )
       return;

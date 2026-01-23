@@ -23,7 +23,7 @@ export default function VerifyEmailPage() {
     const tokenParam = searchParams.get("token");
 
     if (!emailParam && !tokenParam) {
-      // Redirect instantly if params are
+      // Redirect instantly if params are no available
       router.replace("/login");
       return;
     }
