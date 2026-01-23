@@ -24,6 +24,7 @@ export default function ProfilePage() {
     async function fetchData() {
       const data = await getUserProfile();
       if (data) setUser(data.user);
+      setLoading(false);
       await fetchResumes();
     }
     fetchData();
