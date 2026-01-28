@@ -176,7 +176,7 @@ export function Header({ user }) {
           {/* Mobile Menu Button */}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="lg:hidden p-2 hover:bg-gray-100 rounded-lg"
+            className="lg:hidden text-gray-600 p-2 rounded-lg"
           >
             {mobileMenuOpen ? (
               <X className="w-6 h-6" />
