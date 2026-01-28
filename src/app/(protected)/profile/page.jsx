@@ -13,6 +13,8 @@ import {
   RefreshCcw,
 } from "lucide-react";
 import { getUserProfile } from "@/lib/auth";
+import LoadingPage from "@/app/loading";
+import Img_Bg from "@/components/img-bg";
 
 export default function ProfilePage() {
   const [user, setUser] = useState(null);
@@ -23,30 +25,20 @@ export default function ProfilePage() {
   useEffect(() => {
     async function fetchData() {
       const data = await getUserProfile();
-      if (data) setUser(data.user);
+      if (data) setUser(data);
       setLoading(false);
-      await fetchResumes();
     }
     fetchData();
-  }, []);
+  }, [loading]);
 
   if (loading || !user) {
-    return (
-      <div className="flex items-center justify-center h-screen bg-gradient-to-b from-[#f8f5ff] to-[#f0ebff]">
-        <Motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          className="flex flex-col items-center space-y-4"
-        >
-          <Loader2 className="w-10 h-10 text-purple-600 animate-spin" />
-          <p className="text-gray-700 font-medium">Loading your profile...</p>
-        </Motion.div>
-      </div>
-    );
+    return <LoadingPage />;
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-purple-700 via-purple-800 to-purple-900 flex items-center justify-center px-4 py-6">
+    <div className="min-h-screen flex items-center justify-center px-4 py-6">
+      <Img_Bg className={"-z-10"} />
+
       <Motion.div
         initial={{ opacity: 0, y: 40 }}
         animate={{ opacity: 1, y: 0 }}

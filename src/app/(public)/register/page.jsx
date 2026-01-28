@@ -185,7 +185,7 @@ export default function SignupPage() {
                 : "bg-purple-700 hover:bg-purple-800 shadow-md hover:shadow-lg"
             }`}
           >
-            {loading ? "Creating Account..." : "Sign Up"}
+            {loading ? "Creating Account..." : "Register"}
           </Motion.button>
         </form>
 

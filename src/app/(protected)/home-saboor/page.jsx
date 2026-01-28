@@ -27,7 +27,7 @@ export default function HomePage() {
   useEffect(() => {
     async function fetchData() {
       const data = await getUserProfile();
-      if (data) setUser(data.user);
+      if (data) setUser(data);
       await fetchResumes();
     }
     fetchData();

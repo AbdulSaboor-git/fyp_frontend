@@ -1,6 +1,7 @@
 import "./globals.css";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import Script from "next/script";
 
 export const metadata = {
   title: "Create Next App",
@@ -9,10 +10,18 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
-      <script src="https://accounts.google.com/gsi/client" async defer></script>
-      <body suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        {/* Google Identity Services */}
+        <Script
+          src="https://accounts.google.com/gsi/client"
+          strategy="afterInteractive"
+        />
+      </head>
+
+      <body>
         {children}
+
         <ToastContainer
           position="top-center"
           autoClose={4000}
@@ -20,7 +29,6 @@ export default function RootLayout({ children }) {
           newestOnTop
           closeOnClick
           pauseOnHover
-          // theme="colored"
           closeButton={false}
         />
       </body>

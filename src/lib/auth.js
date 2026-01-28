@@ -4,8 +4,8 @@ import { apiFetch } from "./api";
 
 export async function logoutUser() {
   try {
-    const accessToken = localStorage.getItem("accessToken");
-    const refreshToken = localStorage.getItem("refreshToken");
+    const accessToken = localStorage.getItem("resumeai-accessToken");
+    const refreshToken = localStorage.getItem("resumeai-refreshToken");
 
     if (accessToken) {
       await apiFetch("/auth/logout", {
@@ -17,16 +17,16 @@ export async function logoutUser() {
   } catch (err) {
     console.error("Logout API error:", err);
   } finally {
-    localStorage.removeItem("accessToken");
-    localStorage.removeItem("refreshToken");
-    localStorage.removeItem("userProfile");
-    window.location.href = "/login";
+    localStorage.removeItem("resumeai-accessToken");
+    localStorage.removeItem("resumeai-refreshToken");
+    localStorage.removeItem("resumeai-userProfile");
+    window.location.href = "/";
   }
 }
 
 export function getCurrentUser() {
   try {
-    const accessToken = localStorage.getItem("accessToken");
+    const accessToken = localStorage.getItem("resumeai-accessToken");
     if (!accessToken) return null;
     const decoded = jwtDecode(accessToken);
     return decoded;
@@ -38,7 +38,7 @@ export function getCurrentUser() {
 
 export async function getUserProfile() {
   try {
-    const accessToken = localStorage.getItem("accessToken");
+    const accessToken = localStorage.getItem("resumeai-accessToken");
     if (accessToken) {
       const res = await apiFetch("/auth/me", {
         method: "GET",
@@ -56,12 +56,12 @@ export async function getUserProfile() {
 
 export async function getUserProfileFromLocalStorage() {
   try {
-    const cached = localStorage.getItem("userProfile");
+    const cached = localStorage.getItem("resumeai-userProfile");
     if (cached) {
       try {
         return JSON.parse(cached);
       } catch {
-        localStorage.removeItem("userProfile");
+        localStorage.removeItem("resumeai-userProfile");
       }
     }
   } catch (e) {
@@ -69,7 +69,7 @@ export async function getUserProfileFromLocalStorage() {
   }
 
   try {
-    const accessToken = localStorage.getItem("accessToken");
+    const accessToken = localStorage.getItem("resumeai-accessToken");
     if (!accessToken) return null;
 
     const res = await apiFetch("/auth/me", {
@@ -79,7 +79,7 @@ export async function getUserProfileFromLocalStorage() {
       const data = await res.json();
       const user = data?.user || null;
       if (user) {
-        localStorage.setItem("userProfile", JSON.stringify(user));
+        localStorage.setItem("resumeai-userProfile", JSON.stringify(user));
       }
       return user;
     }

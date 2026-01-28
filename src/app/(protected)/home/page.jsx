@@ -40,7 +40,7 @@ export default function HomePage() {
   const fileInputRef = useRef(null);
 
   // User & UI state
-  const [user, setUser] = useState(getCurrentUser());
+  const [user, setUser] = useState(null);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [loading, setLoading] = useState(false); // for logout or delete
   const [uploading, setUploading] = useState(false);
@@ -352,7 +352,7 @@ export default function HomePage() {
     await logoutUser();
   };
 
-  if (loading) {
+  if (loading || !user) {
     return <LoadingPage />;
   }
 

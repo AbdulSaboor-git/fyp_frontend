@@ -12,7 +12,6 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [verifyEmail, setVerifyEmail] = useState(false);
   const [loading, setLoading] = useState(false);
-  
 
   const [googleReady, setGoogleReady] = useState(false);
   const googleButtonRef = useRef(null);
@@ -30,31 +29,26 @@ export default function LoginPage() {
       setGoogleReady(true);
     }
 
-    window.addEventListener("google-loaded", handleLoaded);
+    window.addEventListener("google-gsi-loaded", handleLoaded);
     return () => window.removeEventListener("google-loaded", handleLoaded);
   }, []);
 
-  // Initialize Google button
   useEffect(() => {
-    if (!googleReady || !googleButtonRef.current) return;
+    let interval;
 
-    try {
-      google.accounts.id.initialize({
-        client_id: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID,
-        callback: handleGoogleResponse,
-      });
-
-      google.accounts.id.renderButton(googleButtonRef.current, {
-        theme: "outline",
-        size: "large",
-        text: "continue_with",
-        logo_alignment: "center",
-        shape: "pill",
-      });
-    } catch (err) {
-      console.error("Google init failed:", err);
+    function checkGoogle() {
+      if (window.google?.accounts?.id) {
+        setGoogleReady(true);
+        clearInterval(interval);
+      }
     }
-  }, [googleReady]);
+
+    checkGoogle(); // immediate check
+
+    interval = setInterval(checkGoogle, 100);
+
+    return () => clearInterval(interval);
+  }, []);
 
   // Google Login Handler
   const handleGoogleResponse = useCallback(async (response) => {
@@ -91,6 +85,30 @@ export default function LoginPage() {
       setLoading(false);
     }
   }, []);
+
+  // Initialize Google button
+  useEffect(() => {
+    if (!googleReady || !googleButtonRef.current) return;
+
+    if (googleButtonRef.current.childNodes.length > 0) return;
+
+    try {
+      google.accounts.id.initialize({
+        client_id: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID,
+        callback: handleGoogleResponse,
+      });
+
+      google.accounts.id.renderButton(googleButtonRef.current, {
+        theme: "outline",
+        size: "large",
+        text: "continue_with",
+        logo_alignment: "center",
+        shape: "pill",
+      });
+    } catch (err) {
+      console.error("Google init failed:", err);
+    }
+  }, [googleReady, handleGoogleResponse]);
 
   // Standard login
   async function handleSubmit(e) {
@@ -135,8 +153,8 @@ export default function LoginPage() {
         return;
       }
 
-      localStorage.setItem("accessToken", data.accessToken);
-      localStorage.setItem("refreshToken", data.refreshToken);
+      localStorage.setItem("resumeai-accessToken", data.accessToken);
+      localStorage.setItem("resumeai-refreshToken", data.refreshToken);
 
       router.push("/");
     } catch {
@@ -269,7 +287,7 @@ export default function LoginPage() {
             <p>
               Don’t have an account?{" "}
               <a
-                href="/sign-up"
+                href="/register"
                 className="text-purple-700 font-semibold hover:underline"
               >
                 Register here

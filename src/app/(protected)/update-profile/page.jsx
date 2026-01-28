@@ -6,6 +6,8 @@ import { motion as Motion } from "framer-motion";
 import { toast } from "react-toastify";
 import { User, Image, Save, Loader2 } from "lucide-react";
 import { apiFetch } from "@/lib/api";
+import LoadingPage from "@/app/loading";
+import Img_Bg from "@/components/img-bg";
 
 export default function UpdateProfile() {
   const router = useRouter();
@@ -67,13 +69,8 @@ export default function UpdateProfile() {
     setUpdating(true);
 
     try {
-      const token = localStorage.getItem("accessToken");
-
       const response = await apiFetch("/auth/update-profile", {
         method: "PUT",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
         body: JSON.stringify({
           name: user.name,
           avatarUrl: user.avatarUrl,
@@ -102,22 +99,12 @@ export default function UpdateProfile() {
   };
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center h-screen bg-gradient-to-b from-[#f8f5ff] to-[#f0ebff]">
-        <Motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          className="flex flex-col items-center space-y-4"
-        >
-          <Loader2 className="w-10 h-10 text-purple-600 animate-spin" />
-          <p className="text-gray-700 font-medium">Loading your profile...</p>
-        </Motion.div>
-      </div>
-    );
+    return <LoadingPage />;
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-purple-700 via-purple-800 to-purple-900 flex items-center justify-center px-4 py-6">
+    <div className="min-h-screen flex items-center justify-center px-4 py-6">
+      <Img_Bg className={"-z-10"} />
       <Motion.div
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
@@ -154,13 +141,13 @@ export default function UpdateProfile() {
           {/* Email Field */}
           <div>
             <label className="block text-sm font-medium text-gray-900 mb-2">
-              Email (read-only)
+              Email
             </label>
             <input
               type="email"
               value={user.email}
               readOnly
-              className="w-full bg-gray-100 border border-purple-100 text-gray-800 rounded-xl py-2.5 px-3 cursor-not-allowed"
+              className="w-full bg-gray-100 border border-purple-200 text-gray-600 focus:outline-none focus:ring-2 focus:ring-purple-500 transition rounded-xl py-2.5 px-3 cursor-not-allowed"
             />
           </div>
 
@@ -197,7 +184,7 @@ export default function UpdateProfile() {
               <img
                 src={user.avatarUrl}
                 alt="Avatar Preview"
-                className="w-24 h-24 rounded-full border-4 border-purple-400 shadow-lg object-cover"
+                className="w-24 h-24 rounded-full border-3 border-purple-400 shadow-lg object-cover"
               />
             </Motion.div>
           )}
