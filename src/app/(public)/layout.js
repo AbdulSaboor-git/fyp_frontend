@@ -13,7 +13,7 @@ export default function PublicLayout({ children }) {
     const u = getCurrentUser();
     setLoading(false);
     if (u) {
-      router.replace("home");
+      router.replace("/");
     }
   }, [router]);
 

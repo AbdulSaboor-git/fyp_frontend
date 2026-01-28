@@ -1475,7 +1475,7 @@ export default function ResumeParserPage() {
 
             {/* Right Panel - Preview */}
             <div className="lg:col-span-1">
-              <div className="sticky top-12 bg-white rounded-2xl p-6 shadow-lg">
+              <div className="sticky top-14 bg-white rounded-2xl p-6 shadow-lg">
                 <h2 className="text-xl font-bold text-gray-800 mb-4">
                   Resume Preview
                 </h2>

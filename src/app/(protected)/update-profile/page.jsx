@@ -24,45 +24,44 @@ export default function UpdateProfile() {
   useEffect(() => {
     const fetchUserData = async () => {
       try {
-        const token = localStorage.getItem("accessToken");
-
-        if (!token) {
-          toast.error("Unauthorized! Please login.", {
-            position: "top-center",
-          });
-          router.push("/login");
-          return;
-        }
-
-        const response = await apiFetch("/auth/me", {
-          method: "GET",
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        });
-
-        const data = await response.json();
-        setUser(data.user);
-
-        // ✅ Show toast only the first time
-        if (!toastShown.current) {
-          toast.success("✅ Profile loaded successfully!", {
-            position: "top-center",
-            autoClose: 500,
-          });
-          toastShown.current = true;
-        }
+        const user = getUserProfileFromLocalStorage();
+        setUser(user);
+        setLoading(false);
       } catch (error) {
-        toast.error(error.message || "❌ Something went wrong, try again", {
+        //   try {
+
+        //     if (!token) {
+        //       toast.error("Unauthorized! Please login.", {
+        //         position: "top-center",
+        //       });
+        //       router.push("/login");
+        //       return;
+        //     }
+
+        //     const response = await apiFetch("/auth/me", {
+        //       method: "GET",
+        //     });
+
+        //     const data = await response.json();
+        //     setUser(data.user);
+
+        //     // ✅ Show toast only the first time
+        //     if (!toastShown.current) {
+        //       toast.success("✅ Profile loaded successfully!", {
+        //         position: "top-center",
+        //         autoClose: 500,
+        //       });
+        //       toastShown.current = true;
+        //     }
+        toast.error(error.message || "Something went wrong, try again", {
           position: "top-center",
         });
       } finally {
         setLoading(false);
       }
     };
-
     fetchUserData();
-  }, [router]);
+  }, []);
 
   const handleUpdate = async (e) => {
     e.preventDefault();

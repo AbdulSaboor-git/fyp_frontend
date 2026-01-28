@@ -5,7 +5,7 @@ const API_BASE = process.env.NEXT_PUBLIC_BACKEND_URL;
 let refreshPromise = null;
 
 export async function apiFetch(path, options = {}) {
-  let accessToken = localStorage.getItem("accessToken");
+  let accessToken = localStorage.getItem("resumeai-accessToken");
 
   const buildHeaders = (token) => {
     const base = { ...(options.headers || {}) };
@@ -29,7 +29,7 @@ export async function apiFetch(path, options = {}) {
 
   // 🔹 If access token expired → try refreshing
   if (res.status === 419) {
-    const refreshToken = localStorage.getItem("refreshToken");
+    const refreshToken = localStorage.getItem("resumeai-refreshToken");
     if (!refreshToken) {
       await logoutUser();
       return res;
@@ -47,8 +47,8 @@ export async function apiFetch(path, options = {}) {
           const data = await r.json();
 
           // Save new tokens
-          localStorage.setItem("accessToken", data.accessToken);
-          localStorage.setItem("refreshToken", data.refreshToken);
+          localStorage.setItem("resumeai-accessToken", data.accessToken);
+          localStorage.setItem("resumeai-refreshToken", data.refreshToken);
 
           return data.accessToken;
         })

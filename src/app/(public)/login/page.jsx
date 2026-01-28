@@ -75,8 +75,8 @@ export default function LoginPage() {
         return;
       }
 
-      localStorage.setItem("accessToken", data.accessToken);
-      localStorage.setItem("refreshToken", data.refreshToken);
+      localStorage.setItem("resumeai-accessToken", data.accessToken);
+      localStorage.setItem("resumeai-refreshToken", data.refreshToken);
 
       router.push("/");
     } catch (err) {

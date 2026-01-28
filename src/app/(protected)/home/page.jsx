@@ -81,12 +81,8 @@ export default function HomePage() {
   const loadResumes = async () => {
     setFetching(true);
     try {
-      const token = localStorage.getItem("accessToken");
       const res = await apiFetch("/resume", {
         method: "GET",
-        headers: {
-          Authorization: token ? `Bearer ${token}` : "",
-        },
       });
 
       const data = await res.json();
@@ -241,7 +237,7 @@ export default function HomePage() {
   // View resume: open download endpoint in new tab (get blob)
   const handleView = async (resumeId) => {
     try {
-      const token = localStorage.getItem("accessToken");
+      const token = localStorage.getItem("resumeai-accessToken");
       const res = await apiFetch(`/resume/download/${resumeId}`, {
         method: "GET",
         headers: {
@@ -273,7 +269,7 @@ export default function HomePage() {
   // Download resume
   const handleDownload = async (resumeId, filename = "resume.pdf") => {
     try {
-      const token = localStorage.getItem("accessToken");
+      const token = localStorage.getItem("resumeai-accessToken");
       const res = await apiFetch(`/resume/download/${resumeId}`, {
         method: "GET",
         headers: { Authorization: token ? `Bearer ${token}` : "" },
@@ -310,7 +306,7 @@ export default function HomePage() {
 
     try {
       setDeleting(true);
-      const token = localStorage.getItem("accessToken");
+      const token = localStorage.getItem("resumeai-accessToken");
       const res = await apiFetch(`/resume/${resumeId}`, {
         method: "DELETE",
         headers: {

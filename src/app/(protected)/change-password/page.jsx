@@ -6,6 +6,7 @@ import { motion as Motion } from "framer-motion";
 import { toast } from "react-toastify";
 import { Eye, EyeOff, LockKeyhole, KeyRound, Lock } from "lucide-react";
 import { apiFetch } from "@/lib/api";
+import { logoutUser } from "@/lib/auth";
 
 export default function ChangePassword() {
   const router = useRouter();
@@ -50,33 +51,6 @@ export default function ChangePassword() {
     setStrength(evaluateStrength(value));
   };
 
-  //  Logout
-  const handleLogout = async () => {
-    try {
-      const refreshToken = localStorage.getItem("refreshToken");
-
-      const res = await apiFetch("/auth/logout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ refreshToken }),
-      });
-
-      const data = await res.json();
-
-      if (!res.ok) throw new Error(data.message || "Logout failed.");
-
-      setTimeout(
-        () => router.push("/change-password-successful?status=success"),
-        2500
-      );
-    } catch (err) {
-      toast.error(err.message || "Logout failed.");
-    } finally {
-      localStorage.removeItem("accessToken");
-      localStorage.removeItem("refreshToken");
-    }
-  };
-
   const handleChangePassword = async (e) => {
     e.preventDefault();
 
@@ -95,13 +69,8 @@ export default function ChangePassword() {
     setLoading(true);
 
     try {
-      const token = localStorage.getItem("accessToken");
-
       const response = await apiFetch("/auth/change-password", {
         method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
         body: JSON.stringify({ oldPassword, newPassword }),
       });
 
@@ -114,7 +83,7 @@ export default function ChangePassword() {
       setNewPassword("");
       setStrength({ label: "", color: "bg-gray-300", width: "0%" });
 
-      handleLogout();
+      logoutUser();
       // setTimeout(
       //   () => router.push("/change-password-successful?status=success"),
       //   2500
@@ -204,7 +173,7 @@ export default function ChangePassword() {
                     animate={{ opacity: 1 }}
                     className={`font-medium ${strength.color.replace(
                       "bg-",
-                      "text-"
+                      "text-",
                     )}`}
                   >
                     {strength.label}
