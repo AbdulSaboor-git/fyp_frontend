@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion as Motion } from "framer-motion";
-import { FileText, X } from "lucide-react";
+import { ArrowLeft, FileText, X } from "lucide-react";
 import Loader from "../loader";
 
 // ==========================================
@@ -493,7 +493,7 @@ export function BrandLogo({
   theme = "light",
 }) {
   const sizes = {
-    xs: "w-6 h-6",
+    xs: "w-7 h-7",
     sm: "w-8 h-8",
     md: "w-10 h-10",
     lg: "w-12 h-12",
@@ -503,7 +503,7 @@ export function BrandLogo({
   var subtitleSize = "text-xs";
 
   if (size === "xs") {
-    titleSize = "text-md";
+    titleSize = "text-base";
     subtitleSize = "text-[8px]";
   } else if (size === "sm") {
     titleSize = "text-lg";
@@ -551,7 +551,7 @@ export function BrandLogo({
 }
 
 // Base Modal Component
-export default function Modal({ isOpen, onClose, title, children }) {
+export function Modal({ isOpen, onClose, title, children }) {
   return (
     <AnimatePresence>
       {isOpen && (
@@ -571,9 +571,9 @@ export default function Modal({ isOpen, onClose, title, children }) {
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="bg-white/75 backdrop-blur-sm rounded-2xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto"
+              className="bg-white/70 backdrop-blur-sm rounded-2xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto"
             >
-              <div className="sticky top-0 border-b border-gray-100 px-6 py-4 flex items-center justify-between">
+              <div className="sticky top-0 px-6 py-4 flex items-center justify-between">
                 <h3 className="text-xl font-bold text-gray-900">{title}</h3>
                 <button
                   onClick={onClose}
@@ -588,5 +588,205 @@ export default function Modal({ isOpen, onClose, title, children }) {
         </>
       )}
     </AnimatePresence>
+  );
+}
+
+export function BackButton({ onClick, className = "", returnTo = "Home" }) {
+  return (
+    <div className="mb-6 sm:mb-8 flex items-center justify-between">
+      <button
+        onClick={onClick}
+        className="flex items-center gap-2 text-gray-600 hover:text-purple-600 transition-colors text-sm sm:text-base"
+      >
+        <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5" />
+        <span className="font-medium">Back to {returnTo}</span>
+      </button>
+    </div>
+  );
+}
+
+export function Toggle({
+  checked = false,
+  onChange,
+  disabled = false,
+  size = "md",
+  label = "",
+  labelPosition = "right",
+  color = "purple",
+  width = "",
+  className = "",
+}) {
+  const sizes = {
+    sm: {
+      switch: "w-9 h-5",
+      circle: "w-4 h-4",
+      translateX: 16, // 4 units in pixels
+    },
+    md: {
+      switch: "w-11 h-6",
+      circle: "w-5 h-5",
+      translateX: 20, // 5 units in pixels
+    },
+    lg: {
+      switch: "w-14 h-7",
+      circle: "w-6 h-6",
+      translateX: 28, // 7 units in pixels
+    },
+  };
+
+  const colors = {
+    purple: "bg-purple-600",
+    blue: "bg-blue-600",
+    green: "bg-green-600",
+    pink: "bg-pink-600",
+    red: "bg-red-600",
+    indigo: "bg-indigo-600",
+  };
+
+  const sizeConfig = sizes[size] || sizes.md;
+  const activeColor = colors[color] || colors.purple;
+
+  return (
+    <div
+      className={`flex items-center gap-3  ${width === "full" && "justify-between"} ${
+        labelPosition === "left" ? "flex-row-reverse" : ""
+      } ${className}`}
+    >
+      {label && (
+        <label
+          className={`text-sm font-semibold ${
+            disabled ? "text-gray-400" : "text-gray-700"
+          } cursor-pointer select-none`}
+          onClick={() => !disabled && onChange(!checked)}
+        >
+          {label}
+        </label>
+      )}
+
+      <button
+        type="button"
+        role="switch"
+        aria-checked={checked}
+        disabled={disabled}
+        onClick={() => !disabled && onChange(!checked)}
+        className={`${sizeConfig.switch} relative rounded-full transition-colors duration-300 focus:outline-purple-400 focus:outline-offset-2 ${
+          disabled
+            ? "opacity-50 cursor-not-allowed"
+            : "cursor-pointer focus:outline-purple-400"
+        } ${checked ? activeColor : "bg-gray-300"}`}
+      >
+        <Motion.div
+          animate={{
+            x: checked ? sizeConfig.translateX : 2,
+          }}
+          transition={{
+            type: "spring",
+            stiffness: 500,
+            damping: 30,
+          }}
+          className={`${sizeConfig.circle} absolute top-0.5 bg-white rounded-full shadow-md`}
+        />
+      </button>
+    </div>
+  );
+}
+
+// Alternative: Toggle with Icon
+export function ToggleWithIcon({
+  checked = false,
+  onChange,
+  disabled = false,
+  size = "md",
+  label = "",
+  checkedIcon,
+  uncheckedIcon,
+  color = "purple",
+  width = "",
+  className = "",
+}) {
+  const sizes = {
+    sm: {
+      switch: "w-9 h-5",
+      circle: "w-4 h-4",
+      translateX: 16,
+      icon: "w-2.5 h-2.5",
+    },
+    md: {
+      switch: "w-11 h-6",
+      circle: "w-5 h-5",
+      translateX: 20,
+      icon: "w-3 h-3",
+    },
+    lg: {
+      switch: "w-14 h-7",
+      circle: "w-6 h-6",
+      translateX: 28,
+      icon: "w-3.5 h-3.5",
+    },
+  };
+
+  const colors = {
+    purple: "bg-purple-600",
+    blue: "bg-blue-600",
+    green: "bg-green-600",
+    pink: "bg-pink-600",
+    red: "bg-red-600",
+    indigo: "bg-indigo-600",
+  };
+
+  const sizeConfig = sizes[size] || sizes.md;
+  const activeColor = colors[color] || colors.purple;
+
+  return (
+    <div
+      className={`flex items-center gap-3 ${width === "full" && "justify-between"} ${className}`}
+    >
+      {label && (
+        <label
+          className={`text-sm font-semibold ${
+            disabled ? "text-gray-400" : "text-gray-700"
+          } cursor-pointer select-none`}
+          onClick={() => !disabled && onChange(!checked)}
+        >
+          {label}
+        </label>
+      )}
+
+      <button
+        type="button"
+        role="switch"
+        aria-checked={checked}
+        disabled={disabled}
+        onClick={() => !disabled && onChange(!checked)}
+        className={`${sizeConfig.switch} relative rounded-full transition-colors duration-300 focus:outline-purple-400 focus:outline-offset-2 ${
+          disabled
+            ? "opacity-50 cursor-not-allowed"
+            : "cursor-pointer focus:outline-purple-400"
+        } ${checked ? activeColor : "bg-gray-300"}`}
+      >
+        <Motion.div
+          animate={{
+            x: checked ? sizeConfig.translateX : 2,
+          }}
+          transition={{
+            type: "spring",
+            stiffness: 500,
+            damping: 30,
+          }}
+          className={`${sizeConfig.circle} absolute top-0.5 bg-white rounded-full shadow-md flex items-center justify-center`}
+        >
+          {checked && checkedIcon && (
+            <span className={`${sizeConfig.icon} text-gray-700`}>
+              {checkedIcon}
+            </span>
+          )}
+          {!checked && uncheckedIcon && (
+            <span className={`${sizeConfig.icon} text-gray-700`}>
+              {uncheckedIcon}
+            </span>
+          )}
+        </Motion.div>
+      </button>
+    </div>
   );
 }

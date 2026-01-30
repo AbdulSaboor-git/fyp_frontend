@@ -10,8 +10,10 @@ import {
   ActionButton,
   FileUploadButton,
 } from "@/components/ui/resume_editor_components";
-import { Header } from "@/components/ui/landing_components";
 import { getUserProfileFromLocalStorage } from "@/lib/auth";
+import Header from "@/components/layout/header";
+import { useRouter } from "next/navigation";
+import { BackButton } from "@/components/ui/components";
 
 // ---------------------------
 // UUID Generator (matches Python uuid4)
@@ -76,6 +78,7 @@ const initialResumeData = {
 // Main Component
 // ---------------------------
 export default function ResumeParserPage() {
+  const router = useRouter();
   const [user, setUser] = useState(null);
 
   useEffect(() => {
@@ -282,8 +285,9 @@ export default function ResumeParserPage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 via-blue-50 to-pink-50">
       <Header user={user} />
-      <div className="p-6">
+      <div className="p-4 md:p-6">
         <div className="max-w-7xl mx-auto">
+          <BackButton returnTo="Home" onClick={() => router.push("/")} />
           {/* Header */}
           <div className="text-center mb-8">
             <h1 className="text-4xl font-bold text-gray-900 mb-2">
@@ -1475,7 +1479,7 @@ export default function ResumeParserPage() {
 
             {/* Right Panel - Preview */}
             <div className="lg:col-span-1">
-              <div className="sticky top-14 bg-white rounded-2xl p-6 shadow-lg">
+              <div className="sticky top-22 bg-white rounded-2xl p-6 shadow-lg">
                 <h2 className="text-xl font-bold text-gray-800 mb-4">
                   Resume Preview
                 </h2>

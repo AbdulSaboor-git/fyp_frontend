@@ -23,20 +23,25 @@ import {
   Activity,
   Image,
   KeyIcon,
+  Sun,
+  Moon,
 } from "lucide-react";
 import { getUserProfile, logoutUser } from "@/lib/auth";
 import { apiFetch } from "@/lib/api";
 import { useRouter } from "next/navigation";
 import LoadingPage from "@/app/loading";
-import Loader from "@/components/loader";
-import Modal, {
-  AuthCard,
+import {
+  Modal,
+  BackButton,
   FormContainer,
   InputField,
   PasswordInput,
   PrimaryButton,
   SecondaryButton,
+  Toggle,
+  ToggleWithIcon,
 } from "@/components/ui/components";
+import Header from "@/components/layout/header";
 
 export default function ProfilePage() {
   const router = useRouter();
@@ -45,6 +50,7 @@ export default function ProfilePage() {
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [passwordModalOpen, setPasswordModalOpen] = useState(false);
   const [sessionsModalOpen, setSessionsModalOpen] = useState(false);
+
   useEffect(() => {
     async function fetchData() {
       const data = await getUserProfile();
@@ -61,26 +67,17 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-white to-pink-50 py-12 px-4">
-      <div className="max-w-6xl mx-auto">
-        {/* Header */}
-        <div className="mb-8 flex items-center justify-between">
-          <button
-            onClick={() => router.push("/")}
-            className="flex items-center gap-2 text-gray-600 hover:text-purple-600 transition-colors"
-          >
-            <ArrowLeft className="w-5 h-5" />
-            <span className="font-medium">Back to Home</span>
-          </button>
-        </div>
-
-        <div className="grid lg:grid-cols-3 gap-8">
+    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-white to-pink-50">
+      <Header user={user} />
+      <div className="max-w-7xl mx-auto py-4 sm:pb-12 sm:pt-6 px-4 sm:px-6">
+        <BackButton returnTo="Home" onClick={() => router.push("/")} />
+        <div className="grid lg:grid-cols-3 gap-6 sm:gap-8">
           {/* Left Column - Profile Card */}
           <div className="lg:col-span-1">
             <Motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="bg-white rounded-2xl shadow-lg border border-gray-100 p-8"
+              className="bg-white rounded-2xl shadow-lg border border-gray-100 p-6 sm:p-8"
             >
               {/* Avatar */}
               <div className="flex flex-col items-center">
@@ -91,33 +88,33 @@ export default function ProfilePage() {
                       `https://api.dicebear.com/7.x/avataaars/svg?seed=${user.name}`
                     }
                     alt="avatar"
-                    className="w-32 h-32 rounded-full shadow-xl border-4 border-purple-100"
+                    className="w-24 h-24 sm:w-32 sm:h-32 rounded-full shadow-xl border-4 border-purple-100"
                   />
                   <button
                     onClick={() => setEditModalOpen(true)}
-                    className="absolute bottom-0 right-0 bg-purple-600 text-white p-2.5 rounded-full shadow-lg hover:bg-purple-700 transition-all transform hover:scale-110"
+                    className="absolute bottom-0 right-0 bg-purple-600 text-white p-2 sm:p-2.5 rounded-full shadow-lg hover:bg-purple-700 transition-all transform hover:scale-110"
                   >
-                    <Camera className="w-4 h-4" />
+                    <Camera className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                   </button>
                 </div>
 
-                <h2 className="text-2xl font-bold text-gray-900 mt-4">
+                <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mt-4 text-center">
                   {user.name}
                 </h2>
-                <p className="text-gray-500 text-sm">
+                <p className="text-gray-500 text-xs sm:text-sm">
                   @{user.email.split("@")[0]}
                 </p>
 
                 {/* Status Badge */}
                 <div className="mt-4">
                   {user.verified ? (
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-green-50 text-green-700 rounded-full text-sm font-medium">
-                      <ShieldCheck className="w-4 h-4" />
+                    <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 sm:py-1.5 bg-green-50 text-green-700 rounded-full text-xs sm:text-sm font-medium">
+                      <ShieldCheck className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                       Verified Account
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-yellow-50 text-yellow-700 rounded-full text-sm font-medium">
-                      <ShieldCheck className="w-4 h-4" />
+                    <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 sm:py-1.5 bg-yellow-50 text-yellow-700 rounded-full text-xs sm:text-sm font-medium">
+                      <ShieldCheck className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                       Unverified
                     </span>
                   )}
@@ -125,7 +122,7 @@ export default function ProfilePage() {
               </div>
 
               {/* Quick Actions */}
-              <div className="mt-8 space-y-2">
+              <div className="mt-6 sm:mt-8 space-y-2">
                 <ActionButton
                   icon={Edit2}
                   label="Edit Profile"
@@ -161,26 +158,21 @@ export default function ProfilePage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1 }}
-              className="bg-white rounded-2xl shadow-lg border border-gray-100 p-8"
+              className="bg-white rounded-2xl shadow-lg border border-gray-100 p-6 sm:p-8"
             >
               <div className="flex items-center gap-3 mb-6">
-                <User className="w-6 h-6 text-purple-600" />
-                <h3 className="text-xl font-bold text-gray-900">
+                <User className="w-5 h-5 sm:w-6 sm:h-6 text-purple-600" />
+                <h3 className="text-lg sm:text-xl font-bold text-gray-900">
                   Account Information
                 </h3>
               </div>
 
-              <div className="grid md:grid-cols-2 gap-6">
+              <div className="grid sm:grid-cols-2 gap-4 sm:gap-6">
                 <InfoCard
                   icon={Mail}
                   label="Email Address"
                   value={user.email}
                 />
-                {/* <InfoCard
-                  icon={Shield}
-                  label="Auth Provider"
-                  value={user.authProvider || "Email"}
-                /> */}
                 <InfoCard
                   icon={Clock}
                   label="Last Login"
@@ -208,11 +200,11 @@ export default function ProfilePage() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.2 }}
-                className="bg-white rounded-2xl shadow-lg border border-gray-100 p-8"
+                className="bg-white rounded-2xl shadow-lg border border-gray-100 p-6 sm:p-8"
               >
                 <div className="flex items-center gap-3 mb-6">
-                  <Globe className="w-6 h-6 text-purple-600" />
-                  <h3 className="text-xl font-bold text-gray-900">
+                  <Globe className="w-5 h-5 sm:w-6 sm:h-6 text-purple-600" />
+                  <h3 className="text-lg sm:text-xl font-bold text-gray-900">
                     Linked Accounts
                   </h3>
                 </div>
@@ -221,22 +213,24 @@ export default function ProfilePage() {
                   {user.accounts.map((acc, i) => (
                     <div
                       key={i}
-                      className="flex items-center justify-between p-4 bg-gray-50 rounded-xl"
+                      className="flex items-center justify-between p-3 sm:p-4 bg-gray-50 rounded-xl gap-3"
                     >
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center">
-                          <Globe className="w-5 h-5 text-purple-600" />
+                      <div className="flex items-center gap-3 min-w-0 flex-1">
+                        <div className="w-8 h-8 sm:w-10 sm:h-10 bg-purple-100 rounded-full flex items-center justify-center flex-shrink-0">
+                          <Globe className="w-4 h-4 sm:w-5 sm:h-5 text-purple-600" />
                         </div>
-                        <div>
-                          <p className="font-semibold text-gray-900 capitalize">
+                        <div className="min-w-0 flex-1">
+                          <p className="font-semibold text-gray-900 capitalize text-sm sm:text-base truncate">
                             {acc.provider}
                           </p>
                           {acc.email && (
-                            <p className="text-sm text-gray-500">{acc.email}</p>
+                            <p className="text-xs sm:text-sm text-gray-500 truncate">
+                              {acc.email}
+                            </p>
                           )}
                         </div>
                       </div>
-                      <span className="text-xs text-green-600 bg-green-50 px-3 py-1 rounded-full font-medium">
+                      <span className="text-xs text-green-600 bg-green-50 px-2 sm:px-3 py-1 rounded-full font-medium whitespace-nowrap flex-shrink-0">
                         Connected
                       </span>
                     </div>
@@ -250,10 +244,12 @@ export default function ProfilePage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3 }}
-              className="bg-gradient-to-br from-purple-600 to-pink-600 rounded-2xl shadow-lg p-8 text-white"
+              className="bg-gradient-to-br from-purple-600 to-pink-600 rounded-2xl shadow-lg p-6 sm:p-8 text-white"
             >
-              <h3 className="text-xl font-bold mb-6">Account Statistics</h3>
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
+              <h3 className="text-lg sm:text-xl font-bold mb-4 sm:mb-6">
+                Account Statistics
+              </h3>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-6">
                 <StatCard label="Resumes Uploaded" value="0" />
                 <StatCard label="Jobs Matched" value="0" />
                 <StatCard
@@ -298,10 +294,10 @@ function ActionButton({ icon: Icon, label, onClick, variant = "default" }) {
   return (
     <button
       onClick={onClick}
-      className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all font-medium ${variants[variant]}`}
+      className={`w-full flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl transition-all font-medium text-sm sm:text-base ${variants[variant]}`}
     >
-      <Icon className="w-5 h-5" />
-      {label}
+      <Icon className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" />
+      <span className="truncate">{label}</span>
     </button>
   );
 }
@@ -309,12 +305,16 @@ function ActionButton({ icon: Icon, label, onClick, variant = "default" }) {
 // Info Card Component
 function InfoCard({ icon: Icon, label, value }) {
   return (
-    <div className="p-4 bg-gray-50 rounded-xl">
+    <div className="p-3 sm:p-4 bg-gray-50 rounded-xl">
       <div className="flex items-center gap-2 mb-2">
-        <Icon className="w-4 h-4 text-purple-600" />
-        <span className="text-sm text-gray-600 font-medium">{label}</span>
+        <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-purple-600 flex-shrink-0" />
+        <span className="text-xs sm:text-sm text-gray-600 font-medium">
+          {label}
+        </span>
       </div>
-      <p className="text-gray-900 font-semibold">{value}</p>
+      <p className="text-sm sm:text-base text-gray-900 font-semibold break-words">
+        {value}
+      </p>
     </div>
   );
 }
@@ -323,8 +323,8 @@ function InfoCard({ icon: Icon, label, value }) {
 function StatCard({ label, value }) {
   return (
     <div className="text-center">
-      <p className="text-3xl font-bold mb-1">{value}</p>
-      <p className="text-sm text-white/80">{label}</p>
+      <p className="text-2xl sm:text-3xl font-bold mb-1">{value}</p>
+      <p className="text-xs sm:text-sm text-white/80">{label}</p>
     </div>
   );
 }
@@ -408,7 +408,7 @@ function EditProfileModal({ isOpen, onClose, user, setUser }) {
               <img
                 src={formData.avatarUrl}
                 alt="Preview"
-                className="w-24 h-24 rounded-full border-4 border-purple-100"
+                className="w-20 h-20 sm:w-24 sm:h-24 rounded-full border-4 border-purple-100"
                 onError={(e) => {
                   e.target.src = `https://api.dicebear.com/7.x/avataaars/svg?seed=${formData.name}`;
                 }}
@@ -417,7 +417,7 @@ function EditProfileModal({ isOpen, onClose, user, setUser }) {
           )}
         </div>
 
-        <div className="flex flex-col-reverse md:flex-row gap-3 pt-4">
+        <div className="flex flex-col-reverse sm:flex-row gap-3 pt-4">
           <SecondaryButton onClick={onClose} disabled={saving}>
             Cancel
           </SecondaryButton>
@@ -492,7 +492,6 @@ function ChangePasswordModal({ isOpen, onClose }) {
 
       if (response.ok) {
         if (logoutAllDevices) {
-          // await logoutUser();
           toast.success("Password changed successfully! Login again");
           setTimeout(() => {
             logoutUser();
@@ -525,7 +524,7 @@ function ChangePasswordModal({ isOpen, onClose }) {
           onTogglePassword={() =>
             setShowPasswords({ ...showPasswords, old: !showPasswords.old })
           }
-          id="password"
+          id="old-password"
         />
 
         <PasswordInput
@@ -538,7 +537,7 @@ function ChangePasswordModal({ isOpen, onClose }) {
           onTogglePassword={() =>
             setShowPasswords({ ...showPasswords, new: !showPasswords.new })
           }
-          id="password"
+          id="new-password"
         />
 
         <PasswordInput
@@ -554,12 +553,12 @@ function ChangePasswordModal({ isOpen, onClose }) {
               confirm: !showPasswords.confirm,
             })
           }
-          id="password"
+          id="confirm-password"
         />
-        <div className="flex items-center justify-between gap-3 mt-2">
+        {/* <div className="flex items-center justify-between gap-3 mt-2">
           <label
             htmlFor="logoutAllDevices"
-            className="text-gray-700 select-none"
+            className="text-sm sm:text-base text-gray-700 select-none cursor-pointer"
           >
             Log out from all other devices
           </label>
@@ -568,10 +567,18 @@ function ChangePasswordModal({ isOpen, onClose }) {
             id="logoutAllDevices"
             checked={logoutAllDevices}
             onChange={() => setLogoutAllDevices(!logoutAllDevices)}
-            className="w-4 h-4 text-purple-600 border-gray-300 rounded focus:ring-purple-500"
+            className="w-4 h-4 text-purple-600 border-gray-300 rounded focus:ring-purple-500 mt-0.5 sm:mt-0 flex-shrink-0"
           />
-        </div>
-        <div className="flex flex-col-reverse md:flex-row gap-3 pt-4">
+        </div> */}
+        <Toggle
+          label="Log out from all other devices"
+          checked={logoutAllDevices}
+          onChange={() => setLogoutAllDevices(!logoutAllDevices)}
+          size="md"
+          width="full"
+        />
+
+        <div className="flex flex-col-reverse sm:flex-row gap-3 pt-4">
           <SecondaryButton onClick={handleClose} disabled={saving}>
             Cancel
           </SecondaryButton>
@@ -595,8 +602,10 @@ function SessionsModal({ isOpen, onClose }) {
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="Active Sessions">
       <div className="text-center py-8">
-        <Smartphone className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-        <p className="text-gray-600">Session management coming soon</p>
+        <Smartphone className="w-12 h-12 sm:w-16 sm:h-16 text-gray-300 mx-auto mb-4" />
+        <p className="text-sm sm:text-base text-gray-600">
+          Session management coming soon
+        </p>
       </div>
     </Modal>
   );

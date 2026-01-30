@@ -68,7 +68,7 @@ export default function LoginPage() {
     async (response) => {
       try {
         setLoading(true);
-        toast.info("Signing in with Google...");
+        // toast.info("Signing in with Google...");
 
         const res = await apiFetch("/auth/google-login", {
           method: "POST",
@@ -92,7 +92,7 @@ export default function LoginPage() {
         localStorage.setItem("resumeai-accessToken", data.accessToken);
         localStorage.setItem("resumeai-refreshToken", data.refreshToken);
 
-        toast.success("Welcome back!");
+        // toast.success("Welcome back!");
         router.push("/");
       } catch (err) {
         toast.error("Google login failed");
@@ -172,7 +172,7 @@ export default function LoginPage() {
       localStorage.setItem("resumeai-accessToken", data.accessToken);
       localStorage.setItem("resumeai-refreshToken", data.refreshToken);
 
-      toast.success("Welcome back!");
+      // toast.success("Welcome back!");
       router.push("/");
     } catch {
       toast.error("Something went wrong!");

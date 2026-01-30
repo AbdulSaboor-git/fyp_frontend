@@ -11,7 +11,6 @@ import {
   TestimonialCard,
   PricingCard,
   FAQItem,
-  Header,
   Footer,
 } from "@/components/ui/landing_components";
 import {
@@ -28,6 +27,7 @@ import {
 } from "lucide-react";
 import { getUserProfileFromLocalStorage } from "@/lib/auth";
 import LoadingPage from "./loading";
+import Header from "@/components/layout/header";
 
 export default function LandingPage() {
   const router = useRouter();

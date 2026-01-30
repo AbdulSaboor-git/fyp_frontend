@@ -94,7 +94,7 @@ export default function SignupPage() {
           <AuthHeader
             title="Create an Account"
             subtitle={
-              <div className="flex items-center justify-center gap-2">
+              <div className="">
                 Join thousands of job seekers using
                 <BrandLogo size="xs" titleOnly={true} showSubtitle={false} />
               </div>
