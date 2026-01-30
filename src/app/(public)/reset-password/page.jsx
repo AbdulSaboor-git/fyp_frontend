@@ -1,12 +1,21 @@
 "use client";
 
-import { use, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { apiFetch } from "@/lib/api";
 import { useSearchParams, useRouter } from "next/navigation";
-import { motion as Motion } from "framer-motion";
-import { toast, ToastContainer } from "react-toastify";
-import { Lock } from "lucide-react";
-import "react-toastify/dist/ReactToastify.css";
+import { toast } from "react-toastify";
+import { Lock, ArrowLeft, CheckCircle2 } from "lucide-react";
+import {
+  AuthLayout,
+  AuthCard,
+  AuthHeader,
+  PasswordInput,
+  PrimaryButton,
+  SecondaryButton,
+  CardSection,
+  IconWrapper,
+  Alert,
+} from "@/components/ui/components";
 import LoadingPage from "@/app/loading";
 
 export default function ResetPassword() {
@@ -18,24 +27,44 @@ export default function ResetPassword() {
 
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [allowed, setAllowed] = useState(false);
+  const [errors, setErrors] = useState({});
 
   useEffect(() => {
     if (!token || !email) {
       router.replace("/login");
-    } else setAllowed(true);
+    } else {
+      setAllowed(true);
+    }
   }, [token, email, router]);
 
   if (!allowed) {
     return <LoadingPage />;
   }
 
+  const validateForm = () => {
+    const newErrors = {};
+
+    if (newPassword.length < 8) {
+      newErrors.newPassword = "Password must be at least 8 characters";
+    }
+
+    if (newPassword !== confirmPassword) {
+      newErrors.confirmPassword = "Passwords do not match";
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
   const handleResetPassword = async (e) => {
     e.preventDefault();
 
-    if (newPassword !== confirmPassword) {
-      toast.error("Passwords do not match!", { position: "top-center" });
+    if (!validateForm()) {
+      toast.error("Please fix the errors before submitting");
       return;
     }
 
@@ -50,22 +79,19 @@ export default function ResetPassword() {
       const data = await response.json();
 
       if (!response.ok) {
-        toast.error(data.error || "Failed to reset password.", {
-          position: "top-center",
-        });
+        toast.error(data.message || "Failed to reset password.");
         return;
       }
 
-      // Clear form
+      toast.success("Password reset successful!");
       setConfirmPassword("");
       setNewPassword("");
+
       setTimeout(() => {
-        router.replace("/reset-password-successful?status=success");
-      }, 50);
+        router.push("/reset-password-successful?status=success");
+      }, 100);
     } catch (error) {
-      toast.error("Something went wrong. Please try again.", {
-        position: "top-center",
-      });
+      toast.error("Something went wrong. Please try again.");
       console.error("Reset password error:", error);
     } finally {
       setLoading(false);
@@ -73,91 +99,96 @@ export default function ResetPassword() {
   };
 
   return (
-    <div
-      className="min-h-screen flex items-center justify-center p-4 sm:p-6 lg:p-8 bg-fixed bg-contain sm:bg-cover sm:bg-center "
-      style={{
-        backgroundImage: "url('/images/bg.jpg')",
-      }}
-    >
-      {/* Card */}
-      <Motion.div
-        initial={{ opacity: 0, y: 40 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-        className="relative bg-white/90 backdrop-blur-xl rounded-3xl w-full max-w-md p-8 sm:p-10 text-center shadow shadow-purple-300"
-      >
-        {/* Icon */}
-        <div className="flex flex-col items-center mb-6">
-          <div className="p-4 rounded-full bg-purple-100">
-            <Lock className="w-10 h-10 text-purple-700" />
+    <AuthLayout>
+      <AuthCard>
+        <CardSection>
+          <div className="flex justify-center mb-4">
+            <IconWrapper color="purple" size="lg">
+              <Lock className="w-8 h-8" />
+            </IconWrapper>
           </div>
-          <h2 className="text-2xl font-bold text-gray-900 mt-4">
-            Reset Your Password
-          </h2>
-          <p className="text-gray-500 text-sm mt-1">
-            Enter a new password for{" "}
-            <span className="font-semibold">{email || "your account"}</span>
-          </p>
-        </div>
 
-        {/* Form */}
-        <form onSubmit={handleResetPassword} className="space-y-5 text-left">
-          <div>
-            <label className="block text-gray-700 font-semibold mb-2 text-sm">
-              New Password
-            </label>
-            <input
-              type="password"
+          <AuthHeader
+            title="Reset Your Password"
+            subtitle={
+              <>
+                Enter a new password for{" "}
+                <span className="font-semibold text-purple-600">{email}</span>
+              </>
+            }
+          />
+
+          <form onSubmit={handleResetPassword} className="space-y-5">
+            <PasswordInput
+              label="New Password"
               value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-              required
-              disabled={loading}
+              onChange={(e) => {
+                setNewPassword(e.target.value);
+                setErrors({ ...errors, newPassword: "" });
+              }}
               placeholder="Enter new password"
-              className="w-full px-4 py-3 text-sm sm:text-base rounded-xl border border-gray-300 focus:border-purple-600 focus:ring-2 focus:ring-purple-200 transition outline-none"
-            />
-          </div>
-
-          <div>
-            <label className="block text-gray-700 font-semibold mb-2 text-sm">
-              Confirm Password
-            </label>
-            <input
-              type="password"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
               required
               disabled={loading}
-              placeholder="Re-enter new password"
-              className="w-full px-4 py-3 text-sm sm:text-base rounded-xl border border-gray-300 focus:border-purple-600 focus:ring-2 focus:ring-purple-200 transition outline-none"
+              showPassword={showPassword}
+              onTogglePassword={() => setShowPassword(!showPassword)}
+              id="newPassword"
+              error={errors.newPassword}
             />
+
+            <PasswordInput
+              label="Confirm Password"
+              value={confirmPassword}
+              onChange={(e) => {
+                setConfirmPassword(e.target.value);
+                setErrors({ ...errors, confirmPassword: "" });
+              }}
+              placeholder="Re-enter new password"
+              required
+              disabled={loading}
+              showPassword={showConfirmPassword}
+              onTogglePassword={() =>
+                setShowConfirmPassword(!showConfirmPassword)
+              }
+              id="confirmPassword"
+              error={errors.confirmPassword}
+            />
+
+            {newPassword && newPassword.length < 8 && (
+              <Alert
+                type="info"
+                message="Password must be at least 8 characters long"
+              />
+            )}
+
+            {newPassword &&
+              confirmPassword &&
+              newPassword !== confirmPassword && (
+                <Alert type="error" message="Passwords do not match" />
+              )}
+
+            <PrimaryButton
+              type="submit"
+              loading={loading}
+              disabled={loading}
+              className="mt-6"
+            >
+              {loading ? "Resetting Password..." : "Reset Password"}
+            </PrimaryButton>
+          </form>
+
+          <div className="mt-6">
+            <SecondaryButton
+              onClick={() => router.push("/login")}
+              disabled={loading}
+            >
+              <div className="flex items-center justify-center gap-2">
+                <ArrowLeft className="w-4 h-4" />
+                Back to Login
+              </div>
+            </SecondaryButton>
           </div>
-
-          <Motion.button
-            whileHover={!loading ? { scale: 1.02 } : {}}
-            whileTap={!loading ? { scale: 0.98 } : {}}
-            type="submit"
-            disabled={loading}
-            className={`w-full py-3 rounded-xl font-semibold text-white text-sm sm:text-base transition ${
-              loading
-                ? "bg-purple-400 cursor-not-allowed"
-                : "bg-purple-700 hover:bg-purple-800 shadow-md hover:shadow-lg"
-            }`}
-          >
-            {loading ? "Resetting Password..." : "Reset Password"}
-          </Motion.button>
-        </form>
-
-        {/* Back to login */}
-        <Motion.button
-          whileHover={{ scale: 1.03 }}
-          whileTap={{ scale: 0.97 }}
-          onClick={() => router.push("/login")}
-          disabled={loading}
-          className="w-full mt-3 py-3 bg-white border border-gray-300 text-gray-700 hover:bg-gray-100 rounded-xl font-semibold transition-all shadow-md hover:shadow-lg text-sm sm:text-base"
-        >
-          Back to Login
-        </Motion.button>
-      </Motion.div>
-    </div>
+        </CardSection>
+      </AuthCard>
+    </AuthLayout>
   );
 }

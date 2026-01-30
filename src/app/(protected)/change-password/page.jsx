@@ -74,16 +74,17 @@ export default function ChangePassword() {
         body: JSON.stringify({ oldPassword, newPassword }),
       });
 
-      toast.success(response.message || "✅ Password changed successfully!", {
-        position: "top-center",
-        autoClose: 2000,
-      });
+      if (response.ok) {
+        toast.success(response.message || "✅ Password changed successfully!", {
+          position: "top-center",
+          autoClose: 2000,
+        });
+        setOldPassword("");
+        setNewPassword("");
+        setStrength({ label: "", color: "bg-gray-300", width: "0%" });
+      }
 
-      setOldPassword("");
-      setNewPassword("");
-      setStrength({ label: "", color: "bg-gray-300", width: "0%" });
-
-      logoutUser();
+      // logoutUser();
       // setTimeout(
       //   () => router.push("/change-password-successful?status=success"),
       //   2500

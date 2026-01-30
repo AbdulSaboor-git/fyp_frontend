@@ -1,12 +1,20 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ToastContainer, toast } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+import { toast } from "react-toastify";
 import { useRouter, useSearchParams } from "next/navigation";
-import { motion as Motion } from "framer-motion";
 import { apiFetch } from "@/lib/api";
-import { MailCheck, RefreshCcw, LogIn } from "lucide-react";
+import { MailCheck, RefreshCcw, ArrowLeft, Mail } from "lucide-react";
+import {
+  AuthLayout,
+  AuthCard,
+  AuthHeader,
+  PrimaryButton,
+  SecondaryButton,
+  CardSection,
+  IconWrapper,
+  Alert,
+} from "@/components/ui/components";
 import LoadingPage from "@/app/loading";
 
 export default function VerifyEmailPage() {
@@ -14,22 +22,22 @@ export default function VerifyEmailPage() {
   const [resending, setResending] = useState(false);
   const [email, setEmail] = useState("");
   const [token, setToken] = useState("");
+  const [allowed, setAllowed] = useState(false);
+
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [allowed, setAllowed] = useState(false);
 
   useEffect(() => {
     const emailParam = searchParams.get("email");
     const tokenParam = searchParams.get("token");
 
     if (!emailParam && !tokenParam) {
-      // Redirect instantly if params are no available
       router.replace("/login");
       return;
     }
 
-    setEmail(emailParam);
-    setToken(tokenParam);
+    setEmail(emailParam || "");
+    setToken(tokenParam || "");
     setAllowed(true);
   }, [searchParams, router]);
 
@@ -39,7 +47,7 @@ export default function VerifyEmailPage() {
 
   const handleVerify = async () => {
     if (!token || !email) {
-      toast.error("Invalid verification link!", { position: "top-center" });
+      toast.error("Invalid verification link!");
       return;
     }
 
@@ -54,18 +62,17 @@ export default function VerifyEmailPage() {
 
       if (!response.ok) {
         toast.error(
-          data.message ||
-            data.error ||
-            "Email verification failed. Please try again.",
-          { position: "top-center" }
+          data.message || "Email verification failed. Please try again.",
         );
         return;
       }
-      // Redirect with verification flag
+
+      toast.success("Email verified successfully!");
       setTimeout(() => {
         router.push("/verified-email?verified=true");
-      }, 50);
+      }, 100);
     } catch (error) {
+      toast.error("Something went wrong. Please try again.");
       console.error("Email verification error:", error);
     } finally {
       setLoading(false);
@@ -74,9 +81,7 @@ export default function VerifyEmailPage() {
 
   const handleResendVerification = async () => {
     if (!email) {
-      toast.error("Missing email address.", {
-        position: "top-center",
-      });
+      toast.error("Missing email address.");
       return;
     }
 
@@ -87,116 +92,108 @@ export default function VerifyEmailPage() {
         body: JSON.stringify({ email }),
       });
       const data = await res.json();
-      if (res.ok)
-        toast.success("Verification email sent!", { position: "top-center" });
-      else
-        toast.error(data.error || "Failed to send email", {
-          position: "top-center",
-        });
-    } catch {
+
+      if (res.ok) {
+        toast.success("Verification email sent!");
+      } else {
+        toast.error(data.message || "Failed to send email");
+      }
+    } catch (error) {
       toast.error("Error connecting to server");
+      console.error("Resend verification error:", error);
     } finally {
       setResending(false);
     }
   };
 
   return (
-    <div
-      className="min-h-screen flex items-center justify-center p-4 sm:p-6 lg:p-8 bg-fixed bg-contain sm:bg-cover sm:bg-center "
-      style={{
-        backgroundImage: "url('/images/bg.jpg')",
-      }}
-    >
-      <Motion.div
-        initial={{ opacity: 0, y: 40 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-        className="relative bg-white/90 backdrop-blur-xl rounded-3xl w-full max-w-md p-8 sm:p-10 text-center shadow shadow-purple-300"
-      >
-        {/* Header */}
-        <Motion.div
-          initial={{ scale: 0.9, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ delay: 0.2, type: "spring" }}
-          className="flex flex-col items-center mb-6"
-        >
-          <MailCheck className="w-16 h-16 text-purple-600 mb-3" />
-          <h2 className="text-3xl font-bold text-gray-800 mb-2">
-            Verify Your Email
-          </h2>
-          <p className="text-gray-600 text-sm max-w-sm">
-            Please click below to verify your email address and activate your
-            account.{" "}
-            {email && token && (
-              <span>
-                If the verification link has expired, you can also resend the
-                verification.
-              </span>
+    <AuthLayout>
+      <AuthCard>
+        <CardSection>
+          <div className="flex justify-center mb-4">
+            <IconWrapper color="purple" size="lg">
+              <MailCheck className="w-8 h-8" />
+            </IconWrapper>
+          </div>
+
+          <AuthHeader
+            title="Verify Your Email"
+            subtitle={
+              email && !token
+                ? "We'll send you a verification link to activate your account."
+                : "Click the button below to verify your email address and activate your account."
+            }
+          />
+
+          {email && (
+            <div className="mb-6">
+              <Alert
+                type="info"
+                message={
+                  <>
+                    Verification email will be sent to{" "}
+                    <span className="font-semibold">{email}</span>
+                  </>
+                }
+                icon={<Mail className="w-5 h-5" />}
+              />
+            </div>
+          )}
+
+          <div className="space-y-3">
+            {/* Send/Resend Verification */}
+            {email && (
+              <PrimaryButton
+                onClick={token ? handleVerify : handleResendVerification}
+                loading={token ? loading : resending}
+                disabled={loading || resending}
+              >
+                {token
+                  ? loading
+                    ? "Verifying..."
+                    : "Verify Email"
+                  : resending
+                    ? "Sending..."
+                    : "Send Verification Email"}
+              </PrimaryButton>
             )}
-          </p>
-        </Motion.div>
 
-        {email && !token && (
-          <Motion.button
-            whileHover={!resending ? { scale: 1.05 } : {}}
-            whileTap={!resending ? { scale: 0.95 } : {}}
-            onClick={handleResendVerification}
-            disabled={loading || resending}
-            className={`w-full py-3 rounded-lg font-semibold text-white transition-all duration-300 ${
-              resending
-                ? "bg-purple-400 cursor-not-allowed"
-                : "bg-purple-600 hover:bg-purple-700 cursor-pointer shadow-md hover:shadow-lg"
-            }`}
-          >
-            {resending ? "Sending..." : "Send Verification Email"}
-          </Motion.button>
-        )}
+            {/* Resend if token exists */}
+            {token && email && (
+              <SecondaryButton
+                onClick={handleResendVerification}
+                disabled={resending || loading}
+                className="bg-yellow-50 border-yellow-300 text-yellow-700 hover:bg-yellow-100"
+              >
+                <div className="flex items-center justify-center gap-2">
+                  <RefreshCcw
+                    className={`w-5 h-5 ${resending ? "animate-spin" : ""}`}
+                  />
+                  {resending ? "Resending..." : "Resend Verification Email"}
+                </div>
+              </SecondaryButton>
+            )}
 
-        {/* ✅ Verify Button */}
-        {token && email && (
-          <Motion.button
-            whileHover={!loading ? { scale: 1.05 } : {}}
-            whileTap={!loading ? { scale: 0.95 } : {}}
-            onClick={handleVerify}
-            disabled={loading || resending}
-            className={`w-full py-3 rounded-lg font-semibold text-white transition-all duration-300 ${
-              loading
-                ? "bg-purple-400 cursor-not-allowed"
-                : "bg-purple-600 hover:bg-purple-700 cursor-pointer shadow-md hover:shadow-lg"
-            }`}
-          >
-            {loading ? "Verifying..." : "Verify Email"}
-          </Motion.button>
-        )}
+            {/* Back to Login */}
+            <SecondaryButton
+              onClick={() => router.push("/login")}
+              disabled={loading || resending}
+            >
+              <div className="flex items-center justify-center gap-2">
+                <ArrowLeft className="w-4 h-4" />
+                Return to Login
+              </div>
+            </SecondaryButton>
+          </div>
 
-        {/* ✅ Resend Verification Button */}
-        {token && email && (
-          <Motion.button
-            whileHover={!resending ? { scale: 1.05 } : {}}
-            whileTap={!resending ? { scale: 0.95 } : {}}
-            onClick={handleResendVerification}
-            disabled={resending || loading}
-            className={`w-full py-3 mt-3 rounded-lg font-semibold transition-all ${
-              resending
-                ? "bg-yellow-300 cursor-not-allowed"
-                : "bg-yellow-400 hover:bg-yellow-500 text-gray-900 cursor-pointer shadow-md hover:shadow-lg"
-            } flex items-center justify-center gap-2`}
-          >
-            <RefreshCcw className="w-5 h-5" />
-            {resending ? "Resending..." : "Resend Verification Email"}
-          </Motion.button>
-        )}
-        {/* ✅ Back to Login */}
-        <Motion.button
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-          onClick={() => router.push("/login")}
-          className="w-full py-3 mt-3 rounded-lg cursor-pointer font-semibold border shadow-md hover:shadow-lg border-gray-300 text-gray-700 bg-white hover:bg-gray-100 transition-all flex items-center justify-center gap-2"
-        >
-          <LogIn className="w-5 h-5" />
-          Return to Login
-        </Motion.button>
-      </Motion.div>
-    </div>
+          <div className="mt-6 text-center text-sm text-gray-600">
+            <p>
+              Make sure to check your spam folder if you don't receive the email
+              within a few minutes.
+            </p>
+          </div>
+        </CardSection>
+      </AuthCard>
+    </AuthLayout>
   );
 }
