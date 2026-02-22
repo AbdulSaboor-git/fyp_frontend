@@ -1,47 +1,34 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { motion as Motion, AnimatePresence } from "framer-motion";
-import { toast } from "react-toastify";
+import { motion as Motion } from "framer-motion";
 import {
   User,
   Mail,
   ShieldCheck,
   Clock,
   CalendarDays,
-  Settings,
   Key,
   LogOut,
   Edit2,
-  X,
   Camera,
-  Save,
-  ArrowLeft,
-  Shield,
-  Smartphone,
   Globe,
   Activity,
-  Image,
-  KeyIcon,
-  Sun,
-  Moon,
 } from "lucide-react";
 import { getUserProfile, logoutUser } from "@/lib/auth";
-import { apiFetch } from "@/lib/api";
 import { useRouter } from "next/navigation";
 import LoadingPage from "@/app/loading";
-import {
-  Modal,
-  BackButton,
-  FormContainer,
-  InputField,
-  PasswordInput,
-  PrimaryButton,
-  SecondaryButton,
-  Toggle,
-  ToggleWithIcon,
-} from "@/components/ui/components";
+import { ActionButton, BackButton } from "@/components/ui/components";
 import Header from "@/components/layout/header";
+import {
+  ChangePasswordModal,
+  EditProfileModal,
+  getAccountAge,
+  InfoCard,
+  InformationPanel,
+  SessionsModal,
+  StatCard,
+} from "./components/components";
 
 export default function ProfilePage() {
   const router = useRouter();
@@ -77,7 +64,7 @@ export default function ProfilePage() {
             <Motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="bg-white rounded-2xl shadow-lg border border-gray-100 p-6 sm:p-8"
+              className="bg-white rounded-2xl  p-6 sm:p-8"
             >
               {/* Avatar */}
               <div className="flex flex-col items-center">
@@ -154,19 +141,7 @@ export default function ProfilePage() {
           {/* Right Column - Details */}
           <div className="lg:col-span-2 space-y-6">
             {/* Account Information */}
-            <Motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 }}
-              className="bg-white rounded-2xl shadow-lg border border-gray-100 p-6 sm:p-8"
-            >
-              <div className="flex items-center gap-3 mb-6">
-                <User className="w-5 h-5 sm:w-6 sm:h-6 text-purple-600" />
-                <h3 className="text-lg sm:text-xl font-bold text-gray-900">
-                  Account Information
-                </h3>
-              </div>
-
+            <InformationPanel icon={User} title={"Account Information"}>
               <div className="grid sm:grid-cols-2 gap-4 sm:gap-6">
                 <InfoCard
                   icon={Mail}
@@ -192,28 +167,16 @@ export default function ProfilePage() {
                   })}
                 />
               </div>
-            </Motion.div>
+            </InformationPanel>
 
             {/* Linked Accounts */}
             {user.accounts && user.accounts.length > 0 && (
-              <Motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.2 }}
-                className="bg-white rounded-2xl shadow-lg border border-gray-100 p-6 sm:p-8"
-              >
-                <div className="flex items-center gap-3 mb-6">
-                  <Globe className="w-5 h-5 sm:w-6 sm:h-6 text-purple-600" />
-                  <h3 className="text-lg sm:text-xl font-bold text-gray-900">
-                    Linked Accounts
-                  </h3>
-                </div>
-
+              <InformationPanel icon={Globe} title={"Linked Accounts"}>
                 <div className="space-y-3">
                   {user.accounts.map((acc, i) => (
                     <div
                       key={i}
-                      className="flex items-center justify-between p-3 sm:p-4 bg-gray-50 rounded-xl gap-3"
+                      className="flex items-center justify-between p-3 sm:p-4 bg-white rounded-xl gap-3"
                     >
                       <div className="flex items-center gap-3 min-w-0 flex-1">
                         <div className="w-8 h-8 sm:w-10 sm:h-10 bg-purple-100 rounded-full flex items-center justify-center flex-shrink-0">
@@ -236,7 +199,7 @@ export default function ProfilePage() {
                     </div>
                   ))}
                 </div>
-              </Motion.div>
+              </InformationPanel>
             )}
 
             {/* Account Stats */}
@@ -244,7 +207,7 @@ export default function ProfilePage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3 }}
-              className="bg-gradient-to-br from-purple-600 to-pink-600 rounded-2xl shadow-lg p-6 sm:p-8 text-white"
+              className="bg-gradient-to-br from-purple-600 to-pink-600 rounded-2xl shadow-black/20 shadow-lg p-6 sm:p-8 text-white"
             >
               <h3 className="text-lg sm:text-xl font-bold mb-4 sm:mb-6">
                 Account Statistics
@@ -281,346 +244,4 @@ export default function ProfilePage() {
       />
     </div>
   );
-}
-
-// Action Button Component
-function ActionButton({ icon: Icon, label, onClick, variant = "default" }) {
-  const variants = {
-    default:
-      "bg-gray-50 hover:bg-purple-50 text-gray-700 hover:text-purple-600",
-    danger: "bg-red-50 hover:bg-red-100 text-red-600 hover:text-red-700",
-  };
-
-  return (
-    <button
-      onClick={onClick}
-      className={`w-full flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl transition-all font-medium text-sm sm:text-base ${variants[variant]}`}
-    >
-      <Icon className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" />
-      <span className="truncate">{label}</span>
-    </button>
-  );
-}
-
-// Info Card Component
-function InfoCard({ icon: Icon, label, value }) {
-  return (
-    <div className="p-3 sm:p-4 bg-gray-50 rounded-xl">
-      <div className="flex items-center gap-2 mb-2">
-        <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-purple-600 flex-shrink-0" />
-        <span className="text-xs sm:text-sm text-gray-600 font-medium">
-          {label}
-        </span>
-      </div>
-      <p className="text-sm sm:text-base text-gray-900 font-semibold break-words">
-        {value}
-      </p>
-    </div>
-  );
-}
-
-// Stat Card Component
-function StatCard({ label, value }) {
-  return (
-    <div className="text-center">
-      <p className="text-2xl sm:text-3xl font-bold mb-1">{value}</p>
-      <p className="text-xs sm:text-sm text-white/80">{label}</p>
-    </div>
-  );
-}
-
-// Edit Profile Modal
-function EditProfileModal({ isOpen, onClose, user, setUser }) {
-  const [formData, setFormData] = useState({
-    name: user?.name || "",
-    avatarUrl: user?.avatarUrl || "",
-  });
-  const [saving, setSaving] = useState(false);
-
-  useEffect(() => {
-    if (user) {
-      setFormData({
-        name: user.name || "",
-        avatarUrl: user.avatarUrl || "",
-      });
-    }
-  }, [user]);
-
-  const handleSave = async () => {
-    if (!formData.name.trim()) {
-      toast.error("Name is required");
-      return;
-    }
-
-    setSaving(true);
-    try {
-      const response = await apiFetch("/auth/update-profile", {
-        method: "PUT",
-        body: JSON.stringify({
-          name: formData.name.trim(),
-          avatarUrl: formData.avatarUrl.trim(),
-        }),
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        setUser(data.user);
-        localStorage.setItem("userProfile", JSON.stringify(data.user));
-        toast.success(data.message || "Profile updated successfully!");
-        onClose();
-      } else {
-        const error = await response.json();
-        toast.error(error.message || "Failed to update profile");
-      }
-    } catch (error) {
-      toast.error("Something went wrong");
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Edit Profile">
-      <div className="space-y-4">
-        <InputField
-          label="Full Name"
-          type="text"
-          value={formData.name}
-          onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-          placeholder="John Doe"
-          disabled={saving}
-          icon={<User className="w-5 h-5" />}
-        />
-        <div>
-          <InputField
-            label="Avatar URL"
-            type="url"
-            value={formData.avatarUrl}
-            onChange={(e) =>
-              setFormData({ ...formData, avatarUrl: e.target.value })
-            }
-            placeholder="https://example.com/avatar.jpg"
-            icon={<Image className="w-5 h-5" />}
-          />
-
-          {formData.avatarUrl && (
-            <div className="mt-3 flex justify-center">
-              <img
-                src={formData.avatarUrl}
-                alt="Preview"
-                className="w-20 h-20 sm:w-24 sm:h-24 rounded-full border-4 border-purple-100"
-                onError={(e) => {
-                  e.target.src = `https://api.dicebear.com/7.x/avataaars/svg?seed=${formData.name}`;
-                }}
-              />
-            </div>
-          )}
-        </div>
-
-        <div className="flex flex-col-reverse sm:flex-row gap-3 pt-4">
-          <SecondaryButton onClick={onClose} disabled={saving}>
-            Cancel
-          </SecondaryButton>
-          <PrimaryButton
-            onClick={handleSave}
-            disabled={saving}
-            loading={saving}
-            icon={<Save className="w-5 h-5" />}
-          >
-            {saving ? "Saving" : "Save Changes"}
-          </PrimaryButton>
-        </div>
-      </div>
-    </Modal>
-  );
-}
-
-// Change Password Modal
-function ChangePasswordModal({ isOpen, onClose }) {
-  const router = useRouter();
-  const [formData, setFormData] = useState({
-    oldPassword: "",
-    newPassword: "",
-    confirmPassword: "",
-  });
-  const [logoutAllDevices, setLogoutAllDevices] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [showPasswords, setShowPasswords] = useState({
-    old: false,
-    new: false,
-    confirm: false,
-  });
-
-  const handleClose = () => {
-    setFormData({ oldPassword: "", newPassword: "", confirmPassword: "" });
-    setLogoutAllDevices(true);
-    setShowPasswords({ old: false, new: false, confirm: false });
-    onClose();
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (
-      !formData.oldPassword ||
-      !formData.newPassword ||
-      !formData.confirmPassword
-    ) {
-      toast.error("All fields are required");
-      return;
-    }
-
-    if (formData.newPassword.length < 8) {
-      toast.error("Password must be at least 8 characters");
-      return;
-    }
-
-    if (formData.newPassword !== formData.confirmPassword) {
-      toast.error("Passwords do not match");
-      return;
-    }
-
-    setSaving(true);
-    try {
-      const response = await apiFetch("/auth/change-password", {
-        method: "POST",
-        body: JSON.stringify({
-          oldPassword: formData.oldPassword,
-          newPassword: formData.newPassword,
-          logoutAllDevices: logoutAllDevices,
-        }),
-      });
-
-      if (response.ok) {
-        if (logoutAllDevices) {
-          toast.success("Password changed successfully! Login again");
-          setTimeout(() => {
-            logoutUser();
-          }, 3000);
-        } else {
-          toast.success("Password changed successfully!");
-        }
-        handleClose();
-      } else {
-        const error = await response.json();
-        toast.error(error.message || "Failed to change password");
-      }
-    } catch (error) {
-      toast.error(error.message || "Something went wrong");
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  return (
-    <Modal isOpen={isOpen} onClose={handleClose} title="Change Password">
-      <FormContainer>
-        <PasswordInput
-          label="Current Password"
-          value={formData.oldPassword}
-          onChange={(e) =>
-            setFormData({ ...formData, oldPassword: e.target.value })
-          }
-          showPassword={showPasswords.old}
-          onTogglePassword={() =>
-            setShowPasswords({ ...showPasswords, old: !showPasswords.old })
-          }
-          id="old-password"
-        />
-
-        <PasswordInput
-          label="New Password"
-          value={formData.newPassword}
-          onChange={(e) =>
-            setFormData({ ...formData, newPassword: e.target.value })
-          }
-          showPassword={showPasswords.new}
-          onTogglePassword={() =>
-            setShowPasswords({ ...showPasswords, new: !showPasswords.new })
-          }
-          id="new-password"
-        />
-
-        <PasswordInput
-          label="Confirm New Password"
-          value={formData.confirmPassword}
-          onChange={(e) =>
-            setFormData({ ...formData, confirmPassword: e.target.value })
-          }
-          showPassword={showPasswords.confirm}
-          onTogglePassword={() =>
-            setShowPasswords({
-              ...showPasswords,
-              confirm: !showPasswords.confirm,
-            })
-          }
-          id="confirm-password"
-        />
-        {/* <div className="flex items-center justify-between gap-3 mt-2">
-          <label
-            htmlFor="logoutAllDevices"
-            className="text-sm sm:text-base text-gray-700 select-none cursor-pointer"
-          >
-            Log out from all other devices
-          </label>
-          <input
-            type="checkbox"
-            id="logoutAllDevices"
-            checked={logoutAllDevices}
-            onChange={() => setLogoutAllDevices(!logoutAllDevices)}
-            className="w-4 h-4 text-purple-600 border-gray-300 rounded focus:ring-purple-500 mt-0.5 sm:mt-0 flex-shrink-0"
-          />
-        </div> */}
-        <Toggle
-          label="Log out from all other devices"
-          checked={logoutAllDevices}
-          onChange={() => setLogoutAllDevices(!logoutAllDevices)}
-          size="md"
-          width="full"
-        />
-
-        <div className="flex flex-col-reverse sm:flex-row gap-3 pt-4">
-          <SecondaryButton onClick={handleClose} disabled={saving}>
-            Cancel
-          </SecondaryButton>
-          <PrimaryButton
-            onClick={handleSubmit}
-            disabled={saving}
-            loading={saving}
-            icon={<Shield className="w-5 h-5" />}
-            type="submit"
-          >
-            {saving ? "Changing" : "Change Password"}
-          </PrimaryButton>
-        </div>
-      </FormContainer>
-    </Modal>
-  );
-}
-
-// Sessions Modal (Placeholder)
-function SessionsModal({ isOpen, onClose }) {
-  return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Active Sessions">
-      <div className="text-center py-8">
-        <Smartphone className="w-12 h-12 sm:w-16 sm:h-16 text-gray-300 mx-auto mb-4" />
-        <p className="text-sm sm:text-base text-gray-600">
-          Session management coming soon
-        </p>
-      </div>
-    </Modal>
-  );
-}
-
-// Utility function
-function getAccountAge(createdAt) {
-  const now = new Date();
-  const created = new Date(createdAt);
-  const months = Math.floor((now - created) / (1000 * 60 * 60 * 24 * 30));
-
-  if (months < 1) return "< 1 month";
-  if (months === 1) return "1 month";
-  if (months < 12) return `${months} months`;
-
-  const years = Math.floor(months / 12);
-  return years === 1 ? "1 year" : `${years} years`;
 }

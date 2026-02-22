@@ -6,7 +6,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { motion as Motion } from "framer-motion";
 import { logoutUser } from "@/lib/auth";
-import { BrandLogo } from "../ui/components";
+import { PrimaryButton } from "@/components/ui/components";
+import BrandLogo from "../ui/logo";
 
 // ==========================================
 export default function Header({ user }) {
@@ -34,7 +35,7 @@ export default function Header({ user }) {
   }, [profileDropdownOpen]);
 
   return (
-    <header className="sticky top-0 z-50 bg-purple-100/50 backdrop-blur-sm border-b shadow-lg border-gray-100">
+    <header className="sticky top-0 z-50 bg-purple-100/50 backdrop-blur-sm border-b shadow-black/15 shadow-lg border-gray-100">
       <nav className="max-w-7xl mx-auto px-6 py-4">
         <div className="flex items-center justify-between">
           {/* Logo */}
@@ -93,14 +94,14 @@ export default function Header({ user }) {
                   <Motion.div
                     initial={{ opacity: 0, y: -10 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className=".profile-dropdown absolute right-0 mt-2 w-56 bg-white rounded-xl shadow-xl border border-gray-100 py-2"
+                    className=".profile-dropdown absolute right-0 mt-2 w-56 bg-white backdrop-blur-sm rounded-xl shadow-black/15 shadow-lg border border-gray-400/40 py-2"
                   >
                     <button
                       onClick={() => {
                         setProfileDropdownOpen(false);
                         router.push("/dashboard");
                       }}
-                      className="w-full px-4 py-2 text-left hover:bg-gray-50 flex items-center gap-3 text-gray-700"
+                      className="w-full px-4 py-2 text-left hover:bg-gray-400/35 flex items-center gap-3 text-gray-700"
                     >
                       <User className="w-4 h-4" />
                       Dashboard
@@ -110,7 +111,7 @@ export default function Header({ user }) {
                         setProfileDropdownOpen(false);
                         router.push("/profile");
                       }}
-                      className="w-full px-4 py-2 text-left hover:bg-gray-50 flex items-center gap-3 text-gray-700"
+                      className="w-full px-4 py-2 text-left hover:bg-gray-400/35 flex items-center gap-3 text-gray-700"
                     >
                       <User className="w-4 h-4" />
                       Profile
@@ -118,7 +119,7 @@ export default function Header({ user }) {
                     <div className="border-t border-gray-100 my-1" />
                     <button
                       onClick={logoutUser}
-                      className="w-full px-4 py-2 text-left hover:bg-gray-50 flex items-center gap-3 text-red-600"
+                      className="w-full px-4 py-2 text-left hover:bg-gray-400/35 flex items-center gap-3 text-red-600"
                     >
                       <LogOut className="w-4 h-4" />
                       Logout
@@ -134,12 +135,14 @@ export default function Header({ user }) {
                 >
                   Log In
                 </button>
-                <button
-                  onClick={() => router.push("/register")}
-                  className="px-6 py-2.5 bg-gradient-to-r from-purple-600 to-pink-600 text-white font-semibold rounded-lg shadow-lg hover:shadow-xl transition-all transform hover:scale-105"
+                <PrimaryButton
+                  onClick={() => {
+                    router.push("/register");
+                  }}
+                  className="py-2 max-w-fit"
                 >
                   Get Started Free
-                </button>
+                </PrimaryButton>
               </>
             )}
           </div>
@@ -166,34 +169,36 @@ export default function Header({ user }) {
             className="lg:hidden mt-4 pb-4 border-t border-gray-100 pt-4"
           >
             <div className="flex flex-col gap-2">
-              <div
-                className="flex flex-col gap-1 text-center items-center justify-center"
-                onClick={() => {
-                  router.push("/profile");
-                }}
-              >
-                <div className="w-9 h-9 rounded-full bg-gradient-to-br from-purple-600 to-pink-600 text-gray-700 flex items-center justify-center font-semibold text-sm">
-                  {user?.avatarUrl ? (
-                    <img
-                      src={user.avatarUrl}
-                      className=" w-full h-full object-cover rounded-full"
-                      alt="profile picture"
-                    />
-                  ) : (
-                    <span className="text-sm">
-                      {(user?.name || "U").charAt(0)}
+              {user && (
+                <div
+                  className="flex flex-col gap-1 text-center items-center justify-center"
+                  onClick={() => {
+                    router.push("/profile");
+                  }}
+                >
+                  <div className="w-9 h-9 rounded-full bg-gradient-to-br from-purple-600 to-pink-600 text-gray-700 flex items-center justify-center font-semibold text-sm">
+                    {user?.avatarUrl ? (
+                      <img
+                        src={user.avatarUrl}
+                        className=" w-full h-full object-cover rounded-full"
+                        alt="profile picture"
+                      />
+                    ) : (
+                      <span className="text-sm">
+                        {(user?.name || "U").charAt(0)}
+                      </span>
+                    )}{" "}
+                  </div>
+                  <div className="flex flex-col">
+                    <span className="text-sm font-medium">
+                      {user?.name ?? "User"}
                     </span>
-                  )}{" "}
+                    <span className="text-xs text-gray-500">
+                      {user?.email ?? ""}
+                    </span>
+                  </div>
                 </div>
-                <div className="flex flex-col">
-                  <span className="text-sm font-medium">
-                    {user?.name ?? "User"}
-                  </span>
-                  <span className="text-xs text-gray-500">
-                    {user?.email ?? ""}
-                  </span>
-                </div>
-              </div>
+              )}
               {navLinks.map((link) => (
                 <button
                   key={link.href}
@@ -235,15 +240,15 @@ export default function Header({ user }) {
                   >
                     Log In
                   </button>
-                  <button
+                  <PrimaryButton
                     onClick={() => {
                       router.push("/register");
                       setMobileMenuOpen(false);
                     }}
-                    className="px-4 py-2 text-left bg-purple-600 text-white hover:bg-purple-700 rounded-lg"
+                    className="py-2"
                   >
                     Get Started Free
-                  </button>
+                  </PrimaryButton>
                 </>
               )}
             </div>

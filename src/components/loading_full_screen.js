@@ -108,7 +108,7 @@ export default function LoadingFullScreen() {
           animate={{ opacity: 1 }}
           transition={{ delay: 0.4, duration: 0.5 }}
         >
-          <Loader size="lg" color="bg-purple-600" type="bars" />
+          <Loader size="lg" color="purple-600" type="bars" />
         </Motion.div>
 
         {/* Loading Text */}

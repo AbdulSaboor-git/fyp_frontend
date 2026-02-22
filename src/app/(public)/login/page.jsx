@@ -18,9 +18,9 @@ import {
   GoogleSignInButton,
   Alert,
   CardSection,
-  BrandLogo,
   FormContainer,
 } from "@/components/ui/components";
+import BrandLogo from "@/components/ui/logo";
 
 export default function LoginPage() {
   const [form, setForm] = useState({ email: "", password: "" });
@@ -238,7 +238,7 @@ export default function LoginPage() {
             </div>
 
             <PrimaryButton type="submit" loading={loading} disabled={loading}>
-              {loading ? "Signing in..." : "Sign In"}
+              {loading ? "Signing in" : "Sign In"}
             </PrimaryButton>
 
             {verifyEmail && (

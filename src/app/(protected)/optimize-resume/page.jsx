@@ -1,19 +1,27 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import {
   Section,
-  InputField,
-  TextareaField,
   AddButton,
   RemoveButton,
-  ActionButton,
-  FileUploadButton,
-} from "@/components/ui/resume_editor_components";
+} from "@/app/(protected)/optimize-resume/components/resume_editor_components";
 import { getUserProfileFromLocalStorage } from "@/lib/auth";
 import Header from "@/components/layout/header";
 import { useRouter } from "next/navigation";
-import { BackButton } from "@/components/ui/components";
+import {
+  BackButton,
+  InputField,
+  PrimaryButton,
+  SecondaryButton,
+  TextareaField,
+} from "@/components/ui/components";
+import { Download, Eye, FileText, Printer, RefreshCw } from "lucide-react";
+import { motion as Motion } from "framer-motion";
+import { useReactToPrint } from "react-to-print";
+import ResumeTemplate_1 from "../resume_templates/ResumeTemplate_1";
+import ResumeTemplate_2 from "../resume_templates/ResumeTemplate_2";
+import ResumeTemplate_3 from "../resume_templates/ResumeTemplate_3";
 
 // ---------------------------
 // UUID Generator (matches Python uuid4)
@@ -27,12 +35,11 @@ const generateUUID = () => {
 };
 
 // ---------------------------
-// Fully Initialized Resume Data (matches Pydantic schema)
+// Initial Resume Data
 // ---------------------------
-const initialResumeData = {
+const default_initialResumeData = {
   resume_id: generateUUID(),
   source_file: null,
-
   contact: {
     name: "",
     title: "",
@@ -41,32 +48,207 @@ const initialResumeData = {
     location: "",
     profiles: [],
   },
-
   summary: "",
-
   experience: [],
-
   education: [],
-
   skills: [],
-
   tools: [],
-
   projects: [],
-
   certifications: [],
-
   achievements: [],
-
   publications: [],
-
   volunteer: [],
-
   languages: [],
-
   awards: [],
-
   hobbies: [],
+  sections: [],
+  raw_text: "",
+  metadata: {},
+  created_at: new Date().toISOString(),
+};
+
+const initialResumeData = {
+  resume_id: "7a3f4b2e-1c9d-4e5b-8a2f-3f2c9b0a1e77",
+  source_file: null,
+
+  contact: {
+    name: "John Doe",
+    title: "Senior Full Stack Software Engineer",
+    email: "ahmad.raza.dev@gmail.com",
+    phones: ["+92 300 1234567"],
+    location: "Lahore, Pakistan",
+    profiles: [
+      { platform: "LinkedIn", url: "https://linkedin.com/in/johndoe" },
+      { platform: "GitHub", url: "https://github.com/johndoe-dev" },
+      { platform: "Portfolio", url: "johndoe.dev" },
+    ],
+  },
+
+  summary:
+    "Results-driven Full Stack Engineer with 7+ years of experience building scalable web applications, distributed systems, and high-performance APIs. Strong expertise in React, Node.js, and cloud-native architecture. Passionate about performance optimization, clean architecture, and shipping reliable software at scale.",
+
+  experience: [
+    {
+      id: "exp1",
+      title: "Senior Full Stack Engineer",
+      company: "TechNova Solutions",
+      location: "Lahore, Pakistan",
+      date_range: { start: "Jan 2022", end: "", is_current: true },
+      description: [
+        "Led development of multi-tenant SaaS platform serving 120k+ active users.",
+        "Architected microservices infrastructure using Node.js and Docker.",
+        "Implemented advanced caching strategies reducing API latency by 48%.",
+      ],
+      achievements: [
+        "Reduced cloud infrastructure cost by 32% through performance optimization.",
+        "Designed CI/CD pipeline reducing deployment time from 40 min to 6 min.",
+      ],
+      raw_block: null,
+      confidence: null,
+    },
+    {
+      id: "exp2",
+      title: "Full Stack Developer",
+      company: "ByteCraft Labs",
+      location: "Remote",
+      date_range: { start: "Jun 2019", end: "Dec 2021", is_current: false },
+      description: [
+        "Built production-grade React dashboards with real-time analytics.",
+        "Developed REST and GraphQL APIs for fintech clients.",
+        "Collaborated with UX teams to improve product usability.",
+      ],
+      achievements: [
+        "Improved frontend performance score from 62 to 94 (Lighthouse).",
+      ],
+      raw_block: null,
+      confidence: null,
+    },
+  ],
+
+  education: [
+    {
+      id: "edu1",
+      institution: "University of Engineering and Technology",
+      city: "Lahore",
+      degree: "Bachelor of Science",
+      field_of_study: "Computer Science",
+      date_range: { start: "2015", end: "2019", is_current: false },
+      gpa: "3.62 / 4.00",
+      coursework: [
+        "Data Structures",
+        "Operating Systems",
+        "Distributed Systems",
+        "Machine Learning",
+      ],
+      raw_block: null,
+      confidence: null,
+    },
+  ],
+
+  skills: [
+    { name: "JavaScript", category: "Programming", proficiency: "Expert" },
+    { name: "TypeScript", category: "Programming", proficiency: "Advanced" },
+    { name: "Python", category: "Programming", proficiency: "Advanced" },
+    { name: "React", category: "Frontend", proficiency: "Expert" },
+    { name: "Next.js", category: "Frontend", proficiency: "Advanced" },
+    { name: "Node.js", category: "Backend", proficiency: "Expert" },
+    { name: "PostgreSQL", category: "Database", proficiency: "Advanced" },
+  ],
+
+  tools: [
+    { name: "Docker", category: "DevOps" },
+    { name: "Kubernetes", category: "DevOps" },
+    { name: "AWS", category: "Cloud" },
+    { name: "GitHub Actions", category: "CI/CD" },
+    { name: "Redis", category: "Infrastructure" },
+  ],
+
+  projects: [
+    {
+      id: "proj1",
+      name: "AI Resume Builder SaaS",
+      description:
+        "Full-stack AI-powered resume generation platform with template rendering and PDF export.",
+      technologies: ["React", "Node.js", "OpenAI API", "PostgreSQL"],
+      url: "https://resumeai.app",
+      github: "github.com/johndoe-dev/resume-builder",
+      date: "2024",
+      role: "Lead Developer",
+      highlights: [
+        "Implemented dynamic template rendering engine.",
+        "Integrated AI content generation pipeline.",
+        "Supports 10k+ monthly active users.",
+      ],
+      raw_block: null,
+    },
+    {
+      id: "proj2",
+      name: "Realtime Analytics Dashboard",
+      description:
+        "Streaming analytics dashboard processing live event data with WebSockets.",
+      technologies: ["React", "Node.js", "Redis", "WebSocket"],
+      url: "",
+      github: "github.com/johndoe-dev/realtime-dashboard",
+      date: "2023",
+      role: "Full Stack Engineer",
+      highlights: ["Processes 50k events/minute with sub-second latency."],
+      raw_block: null,
+    },
+  ],
+
+  certifications: [
+    {
+      id: "cert1",
+      name: "AWS Certified Solutions Architect – Associate",
+      issuer: "Amazon Web Services",
+      date: "2023",
+      expiry_date: "2026",
+      credential_id: "AWS-CSA-112233",
+      url: "https://aws.amazon.com/certification",
+      raw_block: null,
+    },
+  ],
+
+  achievements: [
+    "Top 1% contributor on internal engineering productivity metrics.",
+    "Winner of National Software Innovation Hackathon 2022.",
+  ],
+
+  publications: [
+    {
+      id: "pub1",
+      title: "Scaling Microservices for High Throughput Systems",
+      authors: ["John Doe"],
+      venue: "International Journal of Software Engineering",
+      date: "2023",
+      url: "",
+      doi: "10.1234/ijse.2023.56789",
+    },
+  ],
+
+  volunteer: [
+    {
+      id: "vol1",
+      organization: "Code for Pakistan",
+      role: "Mentor",
+      date_range: { start: "2021", end: "", is_current: true },
+      description:
+        "Mentor junior developers in open-source and software engineering fundamentals.",
+      achievements: ["Guided 40+ students into professional software careers."],
+    },
+  ],
+
+  languages: [
+    { language: "English", proficiency: "Fluent" },
+    { language: "Urdu", proficiency: "Native" },
+  ],
+
+  awards: ["Employee of the Year — TechNova Solutions (2023)"],
+
+  hobbies: [
+    { name: "Chess", description: "Competitive online player" },
+    { name: "Hiking", description: "Mountain trails and nature photography" },
+  ],
 
   sections: [],
   raw_text: "",
@@ -75,11 +257,48 @@ const initialResumeData = {
 };
 
 // ---------------------------
+// Available Templates
+// ---------------------------
+const TEMPLATES = [
+  {
+    id: "classic-professional",
+    name: "Classic Professional",
+    description: "ATS-friendly single column",
+    component: ResumeTemplate_1,
+  },
+  {
+    id: "classic-professional-compact",
+    name: "Classic Professional Compact",
+    description: "ATS-friendly single column with compact spacing",
+    component: ResumeTemplate_2,
+  },
+  {
+    id: "Two-column-professional-compact",
+    name: "Two Column Professional Compact",
+    description: "Two-column design with compact spacing",
+    component: ResumeTemplate_3,
+  },
+  // Future templates will go here
+  // {
+  //   id: "modern-creative",
+  //   name: "Modern Creative",
+  //   description: "Two-column design with colors",
+  //   component: ModernTemplate,
+  // },
+];
+
+// ---------------------------
 // Main Component
 // ---------------------------
-export default function ResumeParserPage() {
+export default function ResumeBuilderPage() {
   const router = useRouter();
   const [user, setUser] = useState(null);
+  const [resumeData, setResumeData] = useState(initialResumeData);
+  const [selectedTemplate, setSelectedTemplate] = useState(TEMPLATES[0].id);
+  const [showPreview, setShowPreview] = useState(true);
+  const resumeRef = useRef(null);
+  const [pageZoom, setPageZoom] = useState(0.8);
+  const [minZoom, setMinZoom] = useState(50);
 
   useEffect(() => {
     const u = getUserProfileFromLocalStorage();
@@ -90,12 +309,11 @@ export default function ResumeParserPage() {
     });
   }, []);
 
-  const [resumeData, setResumeData] = useState(initialResumeData);
   const [expandedSections, setExpandedSections] = useState({
     contact: true,
-    summary: true,
-    experience: true,
-    education: true,
+    summary: false,
+    experience: false,
+    education: false,
     skills: false,
     tools: false,
     projects: false,
@@ -112,26 +330,49 @@ export default function ResumeParserPage() {
     setExpandedSections((prev) => ({ ...prev, [section]: !prev[section] }));
 
   // ---------------------------
-  // Simplified Change Handlers
+  // Print to PDF Handler
   // ---------------------------
 
-  // Handle simple field changes
+  const handlePrint = useReactToPrint({
+    contentRef: resumeRef,
+    documentTitle: `${resumeData.contact.name || "Resume"}_${
+      new Date().toISOString().split("T")[0]
+    }`,
+    pageStyle: `
+    @page {
+      size: letter;
+      margin: 0;
+    }
+    @media print {
+      body {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  `,
+  });
+
+  // Fallback print for browsers without react-to-print
+  const handleFallbackPrint = () => {
+    window.print();
+  };
+
+  // ---------------------------
+  // Change Handlers
+  // ---------------------------
   const updateField = (path, value) => {
     setResumeData((prev) => {
       const newData = { ...prev };
       const keys = path.split(".");
       let current = newData;
-
       for (let i = 0; i < keys.length - 1; i++) {
         current = current[keys[i]];
       }
-
       current[keys[keys.length - 1]] = value;
       return newData;
     });
   };
 
-  // Handle array item changes
   const updateArrayItem = (section, index, field, value) => {
     setResumeData((prev) => ({
       ...prev,
@@ -141,7 +382,6 @@ export default function ResumeParserPage() {
     }));
   };
 
-  // Handle nested array changes (e.g., job.description[0])
   const updateNestedArray = (section, itemIndex, field, subIndex, value) => {
     setResumeData((prev) => ({
       ...prev,
@@ -156,7 +396,6 @@ export default function ResumeParserPage() {
     }));
   };
 
-  // Handle nested object changes (e.g., job.date_range.start)
   const updateNestedObject = (section, itemIndex, field, subField, value) => {
     setResumeData((prev) => ({
       ...prev,
@@ -167,10 +406,6 @@ export default function ResumeParserPage() {
       ),
     }));
   };
-
-  // ---------------------------
-  // Add/Remove Handlers
-  // ---------------------------
 
   const addToArray = (section, template) => {
     setResumeData((prev) => ({
@@ -207,7 +442,7 @@ export default function ResumeParserPage() {
   };
 
   // ---------------------------
-  // Templates for new items
+  // Templates
   // ---------------------------
   const templates = {
     job: {
@@ -279,36 +514,108 @@ export default function ResumeParserPage() {
     profile: { platform: "", url: "" },
   };
 
-  // ---------------------------
-  // Main JSX
-  // ---------------------------
+  // Get selected template component
+  const SelectedTemplateComponent =
+    TEMPLATES.find((t) => t.id === selectedTemplate)?.component ||
+    TEMPLATES[0].component;
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 via-blue-50 to-pink-50">
       <Header user={user} />
-      <div className="p-4 md:p-6">
-        <div className="max-w-7xl mx-auto">
-          <BackButton returnTo="Home" onClick={() => router.push("/")} />
-          {/* Header */}
-          <div className="text-center mb-8">
-            <h1 className="text-4xl font-bold text-gray-900 mb-2">
-              Resume Builder
-            </h1>
-            <p className="text-gray-600">
-              Build and manage your professional resume
-            </p>
+
+      <div className="p-4 sm:p-6 lg:p-8 pb-2 sm:pb-4 lg:pb-6">
+        <div className="max-w-[1800px] mx-auto relative">
+          {/* Top Bar */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <BackButton
+              className="w-fit"
+              returnTo="Home"
+              onClick={() => router.push("/")}
+            />
+
+            <div className="flex flex-wrap items-center gap-3 justify-end">
+              {/* Toggle Preview (Mobile) */}
+              <SecondaryButton
+                onClick={() => setShowPreview(!showPreview)}
+                className="lg:hidden max-w-fit inline-flex items-center gap-2 "
+              >
+                <Eye className="w-4 h-4" />
+                {showPreview ? "Hide Preview" : "Show Preview"}
+              </SecondaryButton>
+              <SecondaryButton
+                onClick={() => setResumeData(default_initialResumeData)}
+                className="max-w-fit inline-flex items-center gap-2 "
+              >
+                <RefreshCw className="w-4 h-4" />
+                Reset Resume Data
+              </SecondaryButton>
+
+              {/* Print Button */}
+              {/* <button
+                onClick={handlePrint || handleFallbackPrint}
+                className="inline-flex items-center gap-2 px-4 py-2 sm:px-6 sm:py-3 bg-gradient-to-r from-green-600 to-emerald-600 text-white rounded-xl font-semibold hover:from-green-700 hover:to-emerald-700 transition-all shadow-lg hover:shadow-xl"
+              >
+                <Download className="w-4 h-4 sm:w-5 sm:h-5" />
+                <span className="hidden sm:inline">Download PDF</span>
+                <span className="sm:hidden">PDF</span>
+              </button>
+
+              <PrimaryButton
+                className="text-xs sm:text-sm max-w-fit"
+                onClick={() => {}}
+              >
+                <span className="hidden sm:inline">Upload Resume</span>
+                <span className="sm:hidden">Upload</span>
+              </PrimaryButton> */}
+            </div>
           </div>
 
-          {/* Top Actions */}
-          <div className="flex justify-center gap-4 mb-6">
-            <FileUploadButton text="Upload Resume" onChange={() => {}} />
-            {/* <ActionButton text="Export JSON" />
-            <ActionButton text="Generate Resume" /> */}
-          </div>
+          {/* Template Selector */}
+          <Motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="bg-white rounded-2xl p-4 sm:p-6 shadow-lg mb-6"
+          >
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h2 className="text-lg sm:text-xl font-bold text-gray-900 mb-1">
+                  Choose Template
+                </h2>
+                <p className="text-xs sm:text-sm text-gray-600">
+                  Select a professional template for your resume
+                </p>
+              </div>
+
+              <div className="flex flex-wrap gap-3">
+                {TEMPLATES.map((template) => (
+                  <button
+                    key={template.id}
+                    onClick={() => setSelectedTemplate(template.id)}
+                    className={`flex items-center gap-2 px-4 py-3 rounded-xl border-2 transition-all font-medium ${
+                      selectedTemplate === template.id
+                        ? "bg-gradient-to-r from-purple-600 to-pink-600 text-white border-transparent shadow-lg"
+                        : "bg-white text-gray-700 border-gray-300 hover:border-purple-400"
+                    }`}
+                  >
+                    <FileText className="w-4 h-4" />
+                    <div className="text-left">
+                      <div className="text-sm font-semibold">
+                        {template.name}
+                      </div>
+                      <div className="text-xs opacity-90">
+                        {template.description}
+                      </div>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </Motion.div>
 
           {/* Main Grid */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-[45%_55%] gap-4">
             {/* Left Panel - Form Editor */}
-            <div className="lg:col-span-2 space-y-4">
+            <div className={`space-y-4`}>
               {/* CONTACT */}
               <Section
                 title="Contact Information"
@@ -319,13 +626,17 @@ export default function ResumeParserPage() {
                   <InputField
                     label="Full Name"
                     value={resumeData.contact.name}
-                    onChange={(v) => updateField("contact.name", v)}
+                    onChange={(e) =>
+                      updateField("contact.name", e.target.value)
+                    }
                     placeholder="John Doe"
                   />
                   <InputField
                     label="Title"
                     value={resumeData.contact.title}
-                    onChange={(v) => updateField("contact.title", v)}
+                    onChange={(e) =>
+                      updateField("contact.title", e.target.value)
+                    }
                     placeholder="Software Engineer"
                   />
                 </div>
@@ -334,13 +645,17 @@ export default function ResumeParserPage() {
                   <InputField
                     label="Email"
                     value={resumeData.contact.email}
-                    onChange={(v) => updateField("contact.email", v)}
+                    onChange={(e) =>
+                      updateField("contact.email", e.target.value)
+                    }
                     placeholder="john@example.com"
                   />
                   <InputField
                     label="Location"
                     value={resumeData.contact.location}
-                    onChange={(v) => updateField("contact.location", v)}
+                    onChange={(e) =>
+                      updateField("contact.location", e.target.value)
+                    }
                     placeholder="San Francisco, CA"
                   />
                 </div>
@@ -351,8 +666,8 @@ export default function ResumeParserPage() {
                     Phone Numbers
                   </label>
                   {resumeData.contact.phones.map((phone, idx) => (
-                    <div key={idx} className="flex gap-2 mb-2">
-                      <input
+                    <div key={idx} className="flex w-full gap-2 mb-2">
+                      <InputField
                         type="text"
                         value={phone}
                         onChange={(e) => {
@@ -361,7 +676,7 @@ export default function ResumeParserPage() {
                           updateField("contact.phones", newPhones);
                         }}
                         placeholder="+1 (555) 123-4567"
-                        className="flex-1 px-4 py-2 rounded-xl border border-gray-300 focus:border-purple-500 focus:ring-1 focus:ring-purple-200 outline-none transition"
+                        // className="flex-1 px-4 py-2 rounded-xl border border-gray-300 focus:border-purple-500 focus:ring-1 focus:ring-purple-200 outline-none transition"
                       />
                       <RemoveButton
                         onClick={() => {
@@ -391,7 +706,7 @@ export default function ResumeParserPage() {
                   </label>
                   {resumeData.contact.profiles.map((profile, idx) => (
                     <div key={idx} className="grid grid-cols-2 gap-2 mb-2">
-                      <input
+                      <InputField
                         type="text"
                         value={profile.platform}
                         onChange={(e) => {
@@ -400,10 +715,10 @@ export default function ResumeParserPage() {
                           updateField("contact.profiles", newProfiles);
                         }}
                         placeholder="LinkedIn"
-                        className="px-4 py-2 rounded-xl border border-gray-300 focus:border-purple-500 focus:ring-1 focus:ring-purple-200 outline-none transition"
+                        // className="px-4 py-2 rounded-xl border border-gray-300 focus:border-purple-500 focus:ring-1 focus:ring-purple-200 outline-none transition"
                       />
                       <div className="flex gap-2">
-                        <input
+                        <InputField
                           type="text"
                           value={profile.url}
                           onChange={(e) => {
@@ -414,7 +729,7 @@ export default function ResumeParserPage() {
                             updateField("contact.profiles", newProfiles);
                           }}
                           placeholder="https://linkedin.com/in/..."
-                          className="flex-1 px-4 py-2 rounded-xl border border-gray-300 focus:border-purple-500 focus:ring-1 focus:ring-purple-200 outline-none transition"
+                          // className="flex-1 px-4 py-2 rounded-xl border border-gray-300 focus:border-purple-500 focus:ring-1 focus:ring-purple-200 outline-none transition"
                         />
                         <RemoveButton
                           onClick={() => {
@@ -449,8 +764,9 @@ export default function ResumeParserPage() {
                 <TextareaField
                   label="Summary"
                   value={resumeData.summary}
-                  onChange={(v) => updateField("summary", v)}
-                  placeholder="Brief professional summary..."
+                  onChange={(e) => updateField("summary", e)}
+                  placeholder="Brief professional summary highlighting your expertise, experience, and career goals..."
+                  rows={5}
                 />
               </Section>
 
@@ -465,7 +781,7 @@ export default function ResumeParserPage() {
                     key={job.id}
                     className="p-4 bg-gray-50 rounded-xl space-y-3 relative"
                   >
-                    <div className="absolute top-2 right-2">
+                    <div className="absolute top-1 right-4">
                       <RemoveButton
                         onClick={() => removeFromArray("experience", idx)}
                       />
@@ -475,16 +791,26 @@ export default function ResumeParserPage() {
                       <InputField
                         label="Job Title"
                         value={job.title}
-                        onChange={(v) =>
-                          updateArrayItem("experience", idx, "title", v)
+                        onChange={(e) =>
+                          updateArrayItem(
+                            "experience",
+                            idx,
+                            "title",
+                            e.target.value,
+                          )
                         }
                         placeholder="Senior Developer"
                       />
                       <InputField
                         label="Company"
                         value={job.company}
-                        onChange={(v) =>
-                          updateArrayItem("experience", idx, "company", v)
+                        onChange={(e) =>
+                          updateArrayItem(
+                            "experience",
+                            idx,
+                            "company",
+                            e.target.value,
+                          )
                         }
                         placeholder="Tech Corp"
                       />
@@ -494,21 +820,26 @@ export default function ResumeParserPage() {
                       <InputField
                         label="Location"
                         value={job.location}
-                        onChange={(v) =>
-                          updateArrayItem("experience", idx, "location", v)
+                        onChange={(e) =>
+                          updateArrayItem(
+                            "experience",
+                            idx,
+                            "location",
+                            e.target.value,
+                          )
                         }
                         placeholder="New York, NY"
                       />
                       <InputField
                         label="Start Date"
                         value={job.date_range?.start || ""}
-                        onChange={(v) =>
+                        onChange={(e) =>
                           updateNestedObject(
                             "experience",
                             idx,
                             "date_range",
                             "start",
-                            v,
+                            e.target.value,
                           )
                         }
                         placeholder="Jan 2020"
@@ -516,27 +847,26 @@ export default function ResumeParserPage() {
                       <InputField
                         label="End Date"
                         value={job.date_range?.end || ""}
-                        onChange={(v) =>
+                        onChange={(e) =>
                           updateNestedObject(
                             "experience",
                             idx,
                             "date_range",
                             "end",
-                            v,
+                            e.target.value,
                           )
                         }
                         placeholder="Present"
                       />
                     </div>
 
-                    {/* Responsibilities */}
                     <div>
                       <label className="text-sm font-medium text-gray-700 mb-2 block">
                         Responsibilities
                       </label>
                       {job.description?.map((desc, dIdx) => (
-                        <div key={dIdx} className="flex gap-2 mb-2">
-                          <textarea
+                        <div key={dIdx} className="flex gap-2">
+                          <TextareaField
                             value={desc}
                             onChange={(e) =>
                               updateNestedArray(
@@ -544,11 +874,11 @@ export default function ResumeParserPage() {
                                 idx,
                                 "description",
                                 dIdx,
-                                e.target.value,
+                                e,
                               )
                             }
                             placeholder="Describe your responsibility..."
-                            className="flex-1 px-4 py-2 rounded-xl border border-gray-300 focus:border-purple-500 focus:ring-1 focus:ring-purple-200 outline-none resize-none transition"
+                            // className="flex-1 px-4 py-2 rounded-xl border border-gray-300 focus:border-purple-500 focus:ring-1 focus:ring-purple-200 outline-none resize-none transition"
                             rows="2"
                           />
                           <RemoveButton
@@ -571,14 +901,13 @@ export default function ResumeParserPage() {
                       />
                     </div>
 
-                    {/* Achievements */}
                     <div>
                       <label className="text-sm font-medium text-gray-700 mb-2 block">
                         Key Achievements
                       </label>
                       {job.achievements?.map((ach, aIdx) => (
-                        <div key={aIdx} className="flex gap-2 mb-2">
-                          <textarea
+                        <div key={aIdx} className="flex gap-2">
+                          <TextareaField
                             value={ach}
                             onChange={(e) =>
                               updateNestedArray(
@@ -586,11 +915,11 @@ export default function ResumeParserPage() {
                                 idx,
                                 "achievements",
                                 aIdx,
-                                e.target.value,
+                                e,
                               )
                             }
                             placeholder="Key achievement..."
-                            className="flex-1 px-4 py-2 rounded-xl border border-gray-300 focus:border-purple-500 focus:ring-1 focus:ring-purple-200 outline-none resize-none transition"
+                            // className="flex-1 px-4 py-2 rounded-xl border border-gray-300 focus:border-purple-500 focus:ring-1 focus:ring-purple-200 outline-none resize-none transition"
                             rows="2"
                           />
                           <RemoveButton
@@ -636,7 +965,7 @@ export default function ResumeParserPage() {
                     key={edu.id}
                     className="p-4 bg-gray-50 rounded-xl space-y-3 relative"
                   >
-                    <div className="absolute top-2 right-2">
+                    <div className="absolute top-1 right-4">
                       <RemoveButton
                         onClick={() => removeFromArray("education", idx)}
                       />
@@ -646,16 +975,26 @@ export default function ResumeParserPage() {
                       <InputField
                         label="Institution"
                         value={edu.institution}
-                        onChange={(v) =>
-                          updateArrayItem("education", idx, "institution", v)
+                        onChange={(e) =>
+                          updateArrayItem(
+                            "education",
+                            idx,
+                            "institution",
+                            e.target.value,
+                          )
                         }
                         placeholder="University Name"
                       />
                       <InputField
                         label="City"
                         value={edu.city}
-                        onChange={(v) =>
-                          updateArrayItem("education", idx, "city", v)
+                        onChange={(e) =>
+                          updateArrayItem(
+                            "education",
+                            idx,
+                            "city",
+                            e.target.value,
+                          )
                         }
                         placeholder="Boston, MA"
                       />
@@ -665,16 +1004,26 @@ export default function ResumeParserPage() {
                       <InputField
                         label="Degree"
                         value={edu.degree}
-                        onChange={(v) =>
-                          updateArrayItem("education", idx, "degree", v)
+                        onChange={(e) =>
+                          updateArrayItem(
+                            "education",
+                            idx,
+                            "degree",
+                            e.target.value,
+                          )
                         }
                         placeholder="Bachelor of Science"
                       />
                       <InputField
                         label="Field of Study"
                         value={edu.field_of_study}
-                        onChange={(v) =>
-                          updateArrayItem("education", idx, "field_of_study", v)
+                        onChange={(e) =>
+                          updateArrayItem(
+                            "education",
+                            idx,
+                            "field_of_study",
+                            e.target.value,
+                          )
                         }
                         placeholder="Computer Science"
                       />
@@ -684,13 +1033,13 @@ export default function ResumeParserPage() {
                       <InputField
                         label="Start Date"
                         value={edu.date_range?.start || ""}
-                        onChange={(v) =>
+                        onChange={(e) =>
                           updateNestedObject(
                             "education",
                             idx,
                             "date_range",
                             "start",
-                            v,
+                            e.target.value,
                           )
                         }
                         placeholder="Sep 2016"
@@ -698,13 +1047,13 @@ export default function ResumeParserPage() {
                       <InputField
                         label="End Date"
                         value={edu.date_range?.end || ""}
-                        onChange={(v) =>
+                        onChange={(e) =>
                           updateNestedObject(
                             "education",
                             idx,
                             "date_range",
                             "end",
-                            v,
+                            e.target.value,
                           )
                         }
                         placeholder="May 2020"
@@ -712,14 +1061,18 @@ export default function ResumeParserPage() {
                       <InputField
                         label="GPA"
                         value={edu.gpa}
-                        onChange={(v) =>
-                          updateArrayItem("education", idx, "gpa", v)
+                        onChange={(e) =>
+                          updateArrayItem(
+                            "education",
+                            idx,
+                            "gpa",
+                            e.target.value,
+                          )
                         }
                         placeholder="3.8/4.0"
                       />
                     </div>
 
-                    {/* Coursework */}
                     <div>
                       <label className="text-sm font-medium text-gray-700 mb-2 block">
                         Relevant Coursework
@@ -779,16 +1132,21 @@ export default function ResumeParserPage() {
                     <InputField
                       label="Skill Name"
                       value={skill.name}
-                      onChange={(v) =>
-                        updateArrayItem("skills", idx, "name", v)
+                      onChange={(e) =>
+                        updateArrayItem("skills", idx, "name", e.target.value)
                       }
                       placeholder="JavaScript"
                     />
                     <InputField
                       label="Category"
                       value={skill.category}
-                      onChange={(v) =>
-                        updateArrayItem("skills", idx, "category", v)
+                      onChange={(e) =>
+                        updateArrayItem(
+                          "skills",
+                          idx,
+                          "category",
+                          e.target.value,
+                        )
                       }
                       placeholder="Programming"
                     />
@@ -796,8 +1154,13 @@ export default function ResumeParserPage() {
                       <InputField
                         label="Proficiency"
                         value={skill.proficiency}
-                        onChange={(v) =>
-                          updateArrayItem("skills", idx, "proficiency", v)
+                        onChange={(e) =>
+                          updateArrayItem(
+                            "skills",
+                            idx,
+                            "proficiency",
+                            e.target.value,
+                          )
                         }
                         placeholder="Expert"
                       />
@@ -824,15 +1187,22 @@ export default function ResumeParserPage() {
                     <InputField
                       label="Tool Name"
                       value={tool.name}
-                      onChange={(v) => updateArrayItem("tools", idx, "name", v)}
+                      onChange={(e) =>
+                        updateArrayItem("tools", idx, "name", e.target.value)
+                      }
                       placeholder="Docker"
                     />
                     <div className="flex gap-2 items-center">
                       <InputField
                         label="Category"
                         value={tool.category}
-                        onChange={(v) =>
-                          updateArrayItem("tools", idx, "category", v)
+                        onChange={(e) =>
+                          updateArrayItem(
+                            "tools",
+                            idx,
+                            "category",
+                            e.target.value,
+                          )
                         }
                         placeholder="DevOps"
                       />
@@ -859,7 +1229,7 @@ export default function ResumeParserPage() {
                     key={project.id}
                     className="p-4 bg-gray-50 rounded-xl space-y-3 relative"
                   >
-                    <div className="absolute top-2 right-2">
+                    <div className="absolute top-1 right-4">
                       <RemoveButton
                         onClick={() => removeFromArray("projects", idx)}
                       />
@@ -869,16 +1239,26 @@ export default function ResumeParserPage() {
                       <InputField
                         label="Project Name"
                         value={project.name}
-                        onChange={(v) =>
-                          updateArrayItem("projects", idx, "name", v)
+                        onChange={(e) =>
+                          updateArrayItem(
+                            "projects",
+                            idx,
+                            "name",
+                            e.target.value,
+                          )
                         }
                         placeholder="E-commerce Platform"
                       />
                       <InputField
                         label="Role"
                         value={project.role}
-                        onChange={(v) =>
-                          updateArrayItem("projects", idx, "role", v)
+                        onChange={(e) =>
+                          updateArrayItem(
+                            "projects",
+                            idx,
+                            "role",
+                            e.target.value,
+                          )
                         }
                         placeholder="Lead Developer"
                       />
@@ -887,40 +1267,55 @@ export default function ResumeParserPage() {
                     <TextareaField
                       label="Description"
                       value={project.description}
-                      onChange={(v) =>
-                        updateArrayItem("projects", idx, "description", v)
+                      onChange={(e) =>
+                        updateArrayItem("projects", idx, "description", e)
                       }
                       placeholder="Project description..."
+                      rows={3}
                     />
 
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                       <InputField
                         label="Date"
                         value={project.date}
-                        onChange={(v) =>
-                          updateArrayItem("projects", idx, "date", v)
+                        onChange={(e) =>
+                          updateArrayItem(
+                            "projects",
+                            idx,
+                            "date",
+                            e.target.value,
+                          )
                         }
                         placeholder="2023"
                       />
                       <InputField
                         label="URL"
                         value={project.url}
-                        onChange={(v) =>
-                          updateArrayItem("projects", idx, "url", v)
+                        onChange={(e) =>
+                          updateArrayItem(
+                            "projects",
+                            idx,
+                            "url",
+                            e.target.value,
+                          )
                         }
                         placeholder="https://..."
                       />
                       <InputField
                         label="GitHub"
                         value={project.github}
-                        onChange={(v) =>
-                          updateArrayItem("projects", idx, "github", v)
+                        onChange={(e) =>
+                          updateArrayItem(
+                            "projects",
+                            idx,
+                            "github",
+                            e.target.value,
+                          )
                         }
                         placeholder="github.com/..."
                       />
                     </div>
 
-                    {/* Technologies */}
                     <div>
                       <label className="text-sm font-medium text-gray-700 mb-2 block">
                         Technologies Used
@@ -939,7 +1334,7 @@ export default function ResumeParserPage() {
                                 e.target.value,
                               )
                             }
-                            placeholder="React, Node.js, MongoDB"
+                            placeholder="React"
                             className="flex-1 px-4 py-2 rounded-xl border border-gray-300 focus:border-purple-500 focus:ring-1 focus:ring-purple-200 outline-none transition"
                           />
                           <RemoveButton
@@ -962,14 +1357,13 @@ export default function ResumeParserPage() {
                       />
                     </div>
 
-                    {/* Highlights */}
                     <div>
                       <label className="text-sm font-medium text-gray-700 mb-2 block">
                         Key Highlights
                       </label>
                       {project.highlights?.map((highlight, hIdx) => (
-                        <div key={hIdx} className="flex gap-2 mb-2">
-                          <textarea
+                        <div key={hIdx} className="flex gap-2">
+                          <TextareaField
                             value={highlight}
                             onChange={(e) =>
                               updateNestedArray(
@@ -977,11 +1371,11 @@ export default function ResumeParserPage() {
                                 idx,
                                 "highlights",
                                 hIdx,
-                                e.target.value,
+                                e,
                               )
                             }
                             placeholder="Achievement or feature..."
-                            className="flex-1 px-4 py-2 rounded-xl border border-gray-300 focus:border-purple-500 focus:ring-1 focus:ring-purple-200 outline-none resize-none transition"
+                            // className="flex-1 px-4 py-2 rounded-xl border border-gray-300 focus:border-purple-500 focus:ring-1 focus:ring-purple-200 outline-none resize-none transition"
                             rows="2"
                           />
                           <RemoveButton
@@ -1022,7 +1416,7 @@ export default function ResumeParserPage() {
                     key={cert.id}
                     className="p-4 bg-gray-50 rounded-xl space-y-3 relative"
                   >
-                    <div className="absolute top-2 right-2">
+                    <div className="absolute top-1 right-4">
                       <RemoveButton
                         onClick={() => removeFromArray("certifications", idx)}
                       />
@@ -1032,16 +1426,26 @@ export default function ResumeParserPage() {
                       <InputField
                         label="Certification Name"
                         value={cert.name}
-                        onChange={(v) =>
-                          updateArrayItem("certifications", idx, "name", v)
+                        onChange={(e) =>
+                          updateArrayItem(
+                            "certifications",
+                            idx,
+                            "name",
+                            e.target.value,
+                          )
                         }
                         placeholder="AWS Certified Solutions Architect"
                       />
                       <InputField
                         label="Issuer"
                         value={cert.issuer}
-                        onChange={(v) =>
-                          updateArrayItem("certifications", idx, "issuer", v)
+                        onChange={(e) =>
+                          updateArrayItem(
+                            "certifications",
+                            idx,
+                            "issuer",
+                            e.target.value,
+                          )
                         }
                         placeholder="Amazon Web Services"
                       />
@@ -1051,20 +1455,25 @@ export default function ResumeParserPage() {
                       <InputField
                         label="Date Issued"
                         value={cert.date}
-                        onChange={(v) =>
-                          updateArrayItem("certifications", idx, "date", v)
+                        onChange={(e) =>
+                          updateArrayItem(
+                            "certifications",
+                            idx,
+                            "date",
+                            e.target.value,
+                          )
                         }
                         placeholder="Jan 2023"
                       />
                       <InputField
                         label="Expiry Date"
                         value={cert.expiry_date}
-                        onChange={(v) =>
+                        onChange={(e) =>
                           updateArrayItem(
                             "certifications",
                             idx,
                             "expiry_date",
-                            v,
+                            e.target.value,
                           )
                         }
                         placeholder="Jan 2026"
@@ -1072,12 +1481,12 @@ export default function ResumeParserPage() {
                       <InputField
                         label="Credential ID"
                         value={cert.credential_id}
-                        onChange={(v) =>
+                        onChange={(e) =>
                           updateArrayItem(
                             "certifications",
                             idx,
                             "credential_id",
-                            v,
+                            e.target.value,
                           )
                         }
                         placeholder="ABC123XYZ"
@@ -1087,8 +1496,13 @@ export default function ResumeParserPage() {
                     <InputField
                       label="Verification URL"
                       value={cert.url}
-                      onChange={(v) =>
-                        updateArrayItem("certifications", idx, "url", v)
+                      onChange={(e) =>
+                        updateArrayItem(
+                          "certifications",
+                          idx,
+                          "url",
+                          e.target.value,
+                        )
                       }
                       placeholder="https://..."
                     />
@@ -1113,8 +1527,13 @@ export default function ResumeParserPage() {
                     <InputField
                       label="Language"
                       value={lang.language}
-                      onChange={(v) =>
-                        updateArrayItem("languages", idx, "language", v)
+                      onChange={(e) =>
+                        updateArrayItem(
+                          "languages",
+                          idx,
+                          "language",
+                          e.target.value,
+                        )
                       }
                       placeholder="English"
                     />
@@ -1122,8 +1541,13 @@ export default function ResumeParserPage() {
                       <InputField
                         label="Proficiency"
                         value={lang.proficiency}
-                        onChange={(v) =>
-                          updateArrayItem("languages", idx, "proficiency", v)
+                        onChange={(e) =>
+                          updateArrayItem(
+                            "languages",
+                            idx,
+                            "proficiency",
+                            e.target.value,
+                          )
                         }
                         placeholder="Native"
                       />
@@ -1146,16 +1570,16 @@ export default function ResumeParserPage() {
                 toggle={() => toggleSection("awards")}
               >
                 {resumeData.awards.map((award, idx) => (
-                  <div key={idx} className="flex gap-2 mb-2">
-                    <textarea
+                  <div key={idx} className="flex gap-2 ">
+                    <TextareaField
                       value={award}
                       onChange={(e) => {
                         const newAwards = [...resumeData.awards];
-                        newAwards[idx] = e.target.value;
+                        newAwards[idx] = e;
                         updateField("awards", newAwards);
                       }}
                       placeholder="Award name and description..."
-                      className="flex-1 px-4 py-2 rounded-xl border border-gray-300 focus:border-purple-500 focus:ring-1 focus:ring-purple-200 outline-none resize-none transition"
+                      // className="flex-1 px-4 py-2 rounded-xl border border-gray-300 focus:border-purple-500 focus:ring-1 focus:ring-purple-200 outline-none resize-none transition"
                       rows="2"
                     />
                     <RemoveButton
@@ -1176,16 +1600,16 @@ export default function ResumeParserPage() {
                 toggle={() => toggleSection("achievements")}
               >
                 {resumeData.achievements.map((achievement, idx) => (
-                  <div key={idx} className="flex gap-2 mb-2">
-                    <textarea
+                  <div key={idx} className="flex gap-2">
+                    <TextareaField
                       value={achievement}
                       onChange={(e) => {
                         const newAchievements = [...resumeData.achievements];
-                        newAchievements[idx] = e.target.value;
+                        newAchievements[idx] = e;
                         updateField("achievements", newAchievements);
                       }}
                       placeholder="Notable achievement..."
-                      className="flex-1 px-4 py-2 rounded-xl border border-gray-300 focus:border-purple-500 focus:ring-1 focus:ring-purple-200 outline-none resize-none transition"
+                      // className="flex-1 px-4 py-2 rounded-xl border border-gray-300 focus:border-purple-500 focus:ring-1 focus:ring-purple-200 outline-none resize-none transition"
                       rows="2"
                     />
                     <RemoveButton
@@ -1196,6 +1620,183 @@ export default function ResumeParserPage() {
                 <AddButton
                   onClick={() => addToArray("achievements", "")}
                   text="Add Achievement"
+                />
+              </Section>
+
+              {/* VOLUNTEER */}
+              <Section
+                title="Volunteer Experience"
+                expanded={expandedSections.volunteer}
+                toggle={() => toggleSection("volunteer")}
+              >
+                {resumeData.volunteer.map((vol, idx) => (
+                  <div
+                    key={vol.id}
+                    className="p-4 bg-gray-50 rounded-xl space-y-3 relative"
+                  >
+                    <div className="absolute top-1 right-4">
+                      <RemoveButton
+                        onClick={() => removeFromArray("volunteer", idx)}
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                      <InputField
+                        label="Organization"
+                        value={vol.organization}
+                        onChange={(e) =>
+                          updateArrayItem(
+                            "volunteer",
+                            idx,
+                            "organization",
+                            e.target.value,
+                          )
+                        }
+                        placeholder="Non-Profit Name"
+                      />
+                      <InputField
+                        label="Role"
+                        value={vol.role}
+                        onChange={(e) =>
+                          updateArrayItem(
+                            "volunteer",
+                            idx,
+                            "role",
+                            e.target.value,
+                          )
+                        }
+                        placeholder="Volunteer Position"
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                      <InputField
+                        label="Start Date"
+                        value={vol.date_range?.start || ""}
+                        onChange={(e) =>
+                          updateNestedObject(
+                            "volunteer",
+                            idx,
+                            "date_range",
+                            "start",
+                            e.target.value,
+                          )
+                        }
+                        placeholder="Jan 2022"
+                      />
+                      <InputField
+                        label="End Date"
+                        value={vol.date_range?.end || ""}
+                        onChange={(e) =>
+                          updateNestedObject(
+                            "volunteer",
+                            idx,
+                            "date_range",
+                            "end",
+                            e.target.value,
+                          )
+                        }
+                        placeholder="Present"
+                      />
+                    </div>
+
+                    <TextareaField
+                      label="Description"
+                      value={vol.description}
+                      onChange={(e) =>
+                        updateArrayItem("volunteer", idx, "description", e)
+                      }
+                      placeholder="Volunteer work description..."
+                      rows={3}
+                    />
+
+                    <div>
+                      <label className="text-sm font-medium text-gray-700 mb-2 block">
+                        Achievements
+                      </label>
+                      {vol.achievements?.map((ach, aIdx) => (
+                        <div key={aIdx} className="flex gap-2">
+                          <TextareaField
+                            value={ach}
+                            onChange={(e) =>
+                              updateNestedArray(
+                                "volunteer",
+                                idx,
+                                "achievements",
+                                aIdx,
+                                e,
+                              )
+                            }
+                            placeholder="Achievement..."
+                            // className="flex-1 px-4 py-2 rounded-xl border border-gray-300 focus:border-purple-500 focus:ring-1 focus:ring-purple-200 outline-none resize-none transition"
+                            rows="2"
+                          />
+                          <RemoveButton
+                            onClick={() =>
+                              removeFromNestedArray(
+                                "volunteer",
+                                idx,
+                                "achievements",
+                                aIdx,
+                              )
+                            }
+                          />
+                        </div>
+                      ))}
+                      <AddButton
+                        onClick={() =>
+                          addToNestedArray("volunteer", idx, "achievements", "")
+                        }
+                        text="Add Achievement"
+                      />
+                    </div>
+                  </div>
+                ))}
+                <AddButton
+                  onClick={() => addToArray("volunteer", templates.volunteer)}
+                  text="Add Volunteer Experience"
+                />
+              </Section>
+
+              {/* HOBBIES */}
+              <Section
+                title="Hobbies & Interests"
+                expanded={expandedSections.hobbies}
+                toggle={() => toggleSection("hobbies")}
+              >
+                {resumeData.hobbies.map((hobby, idx) => (
+                  <div key={idx} className="grid grid-cols-2 gap-3 items-end">
+                    <InputField
+                      label="Hobby"
+                      value={hobby.name}
+                      onChange={(e) =>
+                        updateArrayItem("hobbies", idx, "name", e.target.value)
+                      }
+                      placeholder="Photography"
+                    />
+                    <div className="flex gap-2 items-center">
+                      <InputField
+                        label="Description"
+                        value={hobby.description}
+                        onChange={(e) =>
+                          updateArrayItem(
+                            "hobbies",
+                            idx,
+                            "description",
+                            e.target.value,
+                          )
+                        }
+                        placeholder="Brief description"
+                      />
+                      <RemoveButton
+                        onClick={() => removeFromArray("hobbies", idx)}
+                      />
+                    </div>
+                  </div>
+                ))}
+                <AddButton
+                  onClick={() => addToArray("hobbies", templates.hobby)}
+                  text="Add Hobby"
                 />
               </Section>
 
@@ -1210,7 +1811,7 @@ export default function ResumeParserPage() {
                     key={pub.id}
                     className="p-4 bg-gray-50 rounded-xl space-y-3 relative"
                   >
-                    <div className="absolute top-2 right-2">
+                    <div className="absolute top-1 right-4">
                       <RemoveButton
                         onClick={() => removeFromArray("publications", idx)}
                       />
@@ -1219,13 +1820,17 @@ export default function ResumeParserPage() {
                     <InputField
                       label="Title"
                       value={pub.title}
-                      onChange={(v) =>
-                        updateArrayItem("publications", idx, "title", v)
+                      onChange={(e) =>
+                        updateArrayItem(
+                          "publications",
+                          idx,
+                          "title",
+                          e.target.value,
+                        )
                       }
                       placeholder="Research Paper Title"
                     />
 
-                    {/* Authors */}
                     <div>
                       <label className="text-sm font-medium text-gray-700 mb-2 block">
                         Authors
@@ -1271,16 +1876,26 @@ export default function ResumeParserPage() {
                       <InputField
                         label="Venue"
                         value={pub.venue}
-                        onChange={(v) =>
-                          updateArrayItem("publications", idx, "venue", v)
+                        onChange={(e) =>
+                          updateArrayItem(
+                            "publications",
+                            idx,
+                            "venue",
+                            e.target.value,
+                          )
                         }
                         placeholder="Journal/Conference Name"
                       />
                       <InputField
                         label="Date"
                         value={pub.date}
-                        onChange={(v) =>
-                          updateArrayItem("publications", idx, "date", v)
+                        onChange={(e) =>
+                          updateArrayItem(
+                            "publications",
+                            idx,
+                            "date",
+                            e.target.value,
+                          )
                         }
                         placeholder="2023"
                       />
@@ -1290,16 +1905,26 @@ export default function ResumeParserPage() {
                       <InputField
                         label="URL"
                         value={pub.url}
-                        onChange={(v) =>
-                          updateArrayItem("publications", idx, "url", v)
+                        onChange={(e) =>
+                          updateArrayItem(
+                            "publications",
+                            idx,
+                            "url",
+                            e.target.value,
+                          )
                         }
                         placeholder="https://..."
                       />
                       <InputField
                         label="DOI"
                         value={pub.doi}
-                        onChange={(v) =>
-                          updateArrayItem("publications", idx, "doi", v)
+                        onChange={(e) =>
+                          updateArrayItem(
+                            "publications",
+                            idx,
+                            "doi",
+                            e.target.value,
+                          )
                         }
                         placeholder="10.1000/xyz123"
                       />
@@ -1313,202 +1938,118 @@ export default function ResumeParserPage() {
                   text="Add Publication"
                 />
               </Section>
+            </div>
 
-              {/* VOLUNTEER */}
-              <Section
-                title="Volunteer Experience"
-                expanded={expandedSections.volunteer}
-                toggle={() => toggleSection("volunteer")}
-              >
-                {resumeData.volunteer.map((vol, idx) => (
-                  <div
-                    key={vol.id}
-                    className="p-4 bg-gray-50 rounded-xl space-y-3 relative"
-                  >
-                    <div className="absolute top-2 right-2">
-                      <RemoveButton
-                        onClick={() => removeFromArray("volunteer", idx)}
-                      />
-                    </div>
+            {/* Right Panel - Live Preview */}
+            {showPreview && (
+              <div className="">
+                <Motion.div
+                  initial={{ opacity: 0, x: 20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  className="sticky top-[90px]"
+                >
+                  <div className="flex flex-col-reverse gap-2 sm:flex-col relative">
+                    <div className="flex flex-col gap-2">
+                      <div className="flex items-center justify-between px-3">
+                        <h2 className="text-base sm:text-lg font-bold text-gray-700 flex items-center gap-2">
+                          <Eye className="w-5 h-5 text-gray-600" />
+                          Live Preview
+                        </h2>
+                        <button
+                          onClick={handlePrint || handleFallbackPrint}
+                          className="inline-flex items-center gap-2 px-3 py-2 text-purple-700 rounded-lg font-medium hover:bg-purple-200 transition-all text-sm"
+                        >
+                          <Printer className="w-4 h-4" />
+                          Print
+                        </button>
+                      </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      <InputField
-                        label="Organization"
-                        value={vol.organization}
-                        onChange={(v) =>
-                          updateArrayItem("volunteer", idx, "organization", v)
-                        }
-                        placeholder="Non-Profit Name"
-                      />
-                      <InputField
-                        label="Role"
-                        value={vol.role}
-                        onChange={(v) =>
-                          updateArrayItem("volunteer", idx, "role", v)
-                        }
-                        placeholder="Volunteer Position"
-                      />
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      <InputField
-                        label="Start Date"
-                        value={vol.date_range?.start || ""}
-                        onChange={(v) =>
-                          updateNestedObject(
-                            "volunteer",
-                            idx,
-                            "date_range",
-                            "start",
-                            v,
-                          )
-                        }
-                        placeholder="Jan 2022"
-                      />
-                      <InputField
-                        label="End Date"
-                        value={vol.date_range?.end || ""}
-                        onChange={(v) =>
-                          updateNestedObject(
-                            "volunteer",
-                            idx,
-                            "date_range",
-                            "end",
-                            v,
-                          )
-                        }
-                        placeholder="Present"
-                      />
-                    </div>
-
-                    <TextareaField
-                      label="Description"
-                      value={vol.description}
-                      onChange={(v) =>
-                        updateArrayItem("volunteer", idx, "description", v)
-                      }
-                      placeholder="Volunteer work description..."
-                    />
-
-                    {/* Achievements */}
-                    <div>
-                      <label className="text-sm font-medium text-gray-700 mb-2 block">
-                        Achievements
-                      </label>
-                      {vol.achievements?.map((ach, aIdx) => (
-                        <div key={aIdx} className="flex gap-2 mb-2">
-                          <textarea
-                            value={ach}
-                            onChange={(e) =>
-                              updateNestedArray(
-                                "volunteer",
-                                idx,
-                                "achievements",
-                                aIdx,
-                                e.target.value,
-                              )
-                            }
-                            placeholder="Achievement..."
-                            className="flex-1 px-4 py-2 rounded-xl border border-gray-300 focus:border-purple-500 focus:ring-1 focus:ring-purple-200 outline-none resize-none transition"
-                            rows="2"
-                          />
-                          <RemoveButton
-                            onClick={() =>
-                              removeFromNestedArray(
-                                "volunteer",
-                                idx,
-                                "achievements",
-                                aIdx,
-                              )
-                            }
-                          />
+                      {/* Preview Container with Scale */}
+                      <div className="bg-gray-100 rounded-xl overflow-auto scrollbar-hidden lg:h-[75vh]">
+                        <div
+                          className="origin-top m-3"
+                          style={{
+                            transform: `scale(${pageZoom})`,
+                            width: `${pageZoom}%`,
+                          }}
+                        >
+                          <div className=" p-[0.5in] border border-black/25 shadow-lg bg-white shadow-black/40  w-fit h-fit">
+                            <div id="resume-print-area" ref={resumeRef}>
+                              <SelectedTemplateComponent
+                                resumeData={resumeData}
+                              />
+                            </div>
+                          </div>
                         </div>
-                      ))}
-                      <AddButton
-                        onClick={() =>
-                          addToNestedArray("volunteer", idx, "achievements", "")
-                        }
-                        text="Add Achievement"
-                      />
+                      </div>
+                    </div>
+                    {/* Template Info */}
+                    <div className="text-purple-800 flex flex-col lg:flex-row items-start lg:items-center gap-3 lg:fixed lg:bottom-0 lg:right-0 p-3 bg-purple-50">
+                      <div className="text-xs flex items-center gap-2">
+                        <span className="font-semibold min-w-fit">
+                          Active Template:
+                        </span>
+                        <span className="max-w-xs">
+                          {
+                            TEMPLATES.find((t) => t.id === selectedTemplate)
+                              ?.name
+                          }
+                        </span>
+                      </div>
+                      <div className="hidden sm:block">|</div>
+                      <div className="text-xs font-semibold flex items-center justify-start">
+                        <p className="min-w-fit">Page Zoom:</p>
+                        <input
+                          type="range"
+                          value={Math.round(pageZoom * 100)}
+                          min={minZoom}
+                          className="mx-2 "
+                          onChange={(e) => setPageZoom(e.target.value / 100)}
+                          step={1}
+                        />
+                        <input
+                          type="number"
+                          className="border border-gray-400 px-2 mr-1 max-w-fit"
+                          value={Math.round(pageZoom * 100)}
+                          min={minZoom}
+                          max={100}
+                          step={1}
+                          onChange={(e) => {
+                            let zoom = e.target.value;
+                            if (zoom < minZoom) zoom = minZoom;
+                            if (zoom > 100) zoom = 100;
+                            setPageZoom(zoom / 100);
+                          }}
+                        />
+                        <div>%</div>
+                      </div>
                     </div>
                   </div>
-                ))}
-                <AddButton
-                  onClick={() => addToArray("volunteer", templates.volunteer)}
-                  text="Add Volunteer Experience"
-                />
-              </Section>
-
-              {/* HOBBIES */}
-              <Section
-                title="Hobbies & Interests"
-                expanded={expandedSections.hobbies}
-                toggle={() => toggleSection("hobbies")}
-              >
-                {resumeData.hobbies.map((hobby, idx) => (
-                  <div key={idx} className="grid grid-cols-2 gap-3 items-end">
-                    <InputField
-                      label="Hobby"
-                      value={hobby.name}
-                      onChange={(v) =>
-                        updateArrayItem("hobbies", idx, "name", v)
-                      }
-                      placeholder="Photography"
-                    />
-                    <div className="flex gap-2 items-center">
-                      <InputField
-                        label="Description"
-                        value={hobby.description}
-                        onChange={(v) =>
-                          updateArrayItem("hobbies", idx, "description", v)
-                        }
-                        placeholder="Brief description"
-                      />
-                      <RemoveButton
-                        onClick={() => removeFromArray("hobbies", idx)}
-                      />
-                    </div>
-                  </div>
-                ))}
-                <AddButton
-                  onClick={() => addToArray("hobbies", templates.hobby)}
-                  text="Add Hobby"
-                />
-              </Section>
-            </div>
-
-            {/* Right Panel - Preview */}
-            <div className="lg:col-span-1">
-              <div className="sticky top-22 bg-white rounded-2xl p-6 shadow-lg">
-                <h2 className="text-xl font-bold text-gray-800 mb-4">
-                  Resume Preview
-                </h2>
-                <div className="bg-gray-50 rounded-xl p-6 min-h-[600px] flex items-center justify-center text-gray-400">
-                  <div className="text-center">
-                    <svg
-                      className="w-24 h-24 mx-auto mb-4 text-gray-300"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                      />
-                    </svg>
-                    <p className="text-lg font-medium">Upload a resume</p>
-                    <p className="text-sm mt-2">
-                      or fill in the form to see preview
-                    </p>
-                  </div>
-                </div>
+                </Motion.div>
               </div>
-            </div>
+            )}
           </div>
         </div>
       </div>
+
+      {/* Print Styles */}
+      <style jsx global>{`
+        @media print {
+          body * {
+            visibility: hidden;
+          }
+          #resume-print-area,
+          #resume-print-area * {
+            visibility: visible;
+          }
+          #resume-print-area {
+            position: absolute;
+            left: 0;
+            top: 0;
+            transform: none !important;
+          }
+        }
+      `}</style>
     </div>
   );
 }

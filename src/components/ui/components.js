@@ -3,6 +3,7 @@
 import { AnimatePresence, motion as Motion } from "framer-motion";
 import { ArrowLeft, FileText, X } from "lucide-react";
 import Loader from "../loader";
+import BrandLogo from "./logo";
 
 // ==========================================
 // AUTH LAYOUT WRAPPER
@@ -82,7 +83,7 @@ export function InputField({
   id = "",
 }) {
   return (
-    <div>
+    <div className="w-full">
       {label && (
         <label className="block text-gray-700 font-semibold mb-2 text-sm">
           {label}
@@ -97,7 +98,7 @@ export function InputField({
         <input
           type={type}
           id={id}
-          value={value}
+          value={value || ""}
           onChange={onChange}
           placeholder={placeholder}
           required={required}
@@ -107,7 +108,7 @@ export function InputField({
           className={`w-full px-4 ${icon ? "pl-12" : ""} py-3 text-sm rounded-xl border-2 transition-all outline-none ${
             error
               ? "border-red-300 focus:border-red-500 focus:ring-2 focus:ring-red-100"
-              : "border-gray-200 focus:border-purple-500 focus:ring-2 focus:ring-purple-100"
+              : "border-gray-300 focus:border-purple-500 focus:ring-2 focus:ring-purple-100"
           } ${disabled ? "bg-gray-100 cursor-not-allowed" : "bg-white"}`}
         />
       </div>
@@ -120,6 +121,34 @@ export function InputField({
           {error}
         </Motion.p>
       )}
+    </div>
+  );
+}
+
+// -----------------
+// Textarea
+// -----------------
+export function TextareaField({
+  label,
+  value,
+  onChange,
+  placeholder,
+  rows = 3,
+}) {
+  return (
+    <div className="flex flex-col w-full">
+      {label && (
+        <label className="text-sm font-semibold text-gray-700 mb-1.5">
+          {label}
+        </label>
+      )}
+      <textarea
+        value={value || ""}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder || ""}
+        rows={rows}
+        className="w-full px-4 py-3 bg-white rounded-xl border-2 border-gray-300 focus:border-purple-500 focus:ring-2 focus:ring-purple-100 outline-none resize-none transition-all duration-200 placeholder:text-gray-400"
+      />
     </div>
   );
 }
@@ -231,24 +260,27 @@ export function PrimaryButton({
   loading = false,
   className = "",
   icon = null,
+  shadow = true,
+  hover = true,
 }) {
   return (
     <Motion.button
-      whileHover={!disabled && !loading ? { scale: 1.02 } : {}}
+      whileHover={!disabled && !loading && hover ? { scale: 1.02 } : {}}
       whileTap={!disabled && !loading ? { scale: 0.98 } : {}}
       type={type}
       onClick={onClick}
       disabled={disabled || loading}
-      className={`w-full py-3 rounded-xl font-semibold text-white text-sm sm:text-base transition-all ${
-        disabled || loading
-          ? "bg-purple-400 cursor-not-allowed"
-          : "bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 shadow-md hover:shadow-lg"
-      } ${className}`}
+      className={`w-full px-6 py-3 rounded-xl font-semibold text-gray-50 text-sm sm:text-base transition-all 
+        ${!disabled && shadow && "shadow-md hover:shadow-lg"} ${
+          disabled || loading
+            ? "bg-purple-400 cursor-not-allowed"
+            : "bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700"
+        } ${className}`}
     >
       {loading ? (
         <span className="flex items-center justify-center gap-2">
-          <Loader size="xs" type="bars" color="bg-white" />
           {children}
+          <Loader size="xs" type="bars" color="white" />
         </span>
       ) : icon ? (
         <div className="flex items-center justify-center gap-2">
@@ -271,17 +303,22 @@ export function SecondaryButton({
   type = "button",
   disabled = false,
   className = "",
+  shadow = true,
+  hover = true,
 }) {
   return (
     <Motion.button
-      whileHover={!disabled ? { scale: 1.02 } : {}}
+      whileHover={!disabled && hover ? { scale: 1.02 } : {}}
       whileTap={!disabled ? { scale: 0.98 } : {}}
       type={type}
       onClick={onClick}
       disabled={disabled}
-      className={`w-full py-3 bg-white border-2 border-gray-300 text-gray-700 hover:bg-gray-50 hover:border-gray-400 rounded-xl font-semibold transition-all shadow-md hover:shadow-lg text-sm sm:text-base ${
-        disabled ? "opacity-50 cursor-not-allowed" : ""
-      } ${className}`}
+      className={`w-full px-6 py-3 bg-gray-50 border-2 border-gray-300 text-gray-700 hover:bg-gray-50 hover:border-gray-400/60 
+        rounded-xl font-semibold transition-all text-sm sm:text-base ${
+          disabled ? "opacity-50 cursor-not-allowed" : ""
+        } 
+      ${!disabled && shadow && " shadow-md hover:shadow-lg "}
+      ${className}`}
     >
       {children}
     </Motion.button>
@@ -482,74 +519,6 @@ export function SuccessCheck({ size = 64 }) {
   );
 }
 
-// ==========================================
-// BRAND LOGO (for consistency across auth pages)
-// ==========================================
-export function BrandLogo({
-  size = "md",
-  className = "",
-  titleOnly = false,
-  showSubtitle = true,
-  theme = "light",
-}) {
-  const sizes = {
-    xs: "w-7 h-7",
-    sm: "w-8 h-8",
-    md: "w-10 h-10",
-    lg: "w-12 h-12",
-    xl: "w-14 h-14",
-  };
-  var titleSize = "text-xl";
-  var subtitleSize = "text-xs";
-
-  if (size === "xs") {
-    titleSize = "text-base";
-    subtitleSize = "text-[8px]";
-  } else if (size === "sm") {
-    titleSize = "text-lg";
-    subtitleSize = "text-[10px]";
-  } else if (size === "md") {
-    titleSize = "text-xl";
-    subtitleSize = "text-xs";
-  } else if (size === "lg") {
-    titleSize = "text-2xl";
-    subtitleSize = "text-[13px]";
-  } else if (size === "xl") {
-    titleSize = "text-3xl";
-    subtitleSize = "text-sm";
-  }
-
-  if (theme === "dark") {
-    subtitleSize = subtitleSize + " text-gray-300";
-    titleSize = titleSize + " from-purple-300 to-pink-400";
-  } else {
-    subtitleSize = subtitleSize + " text-gray-500";
-    titleSize = titleSize + " from-purple-600 to-pink-600";
-  }
-
-  return (
-    <div className={`flex items-center gap-3 justify-center ${className}`}>
-      {!titleOnly && (
-        <div
-          className={`${sizes[size]} rounded-xl bg-gradient-to-br from-purple-600 to-pink-600 flex items-center justify-center `}
-        >
-          <FileText className="text-white w-2/3 h-2/3" />
-        </div>
-      )}
-      <div>
-        <h1
-          className={`${titleSize} font-bold bg-gradient-to-r bg-clip-text text-transparent`}
-        >
-          Resume AI
-        </h1>
-        {showSubtitle && (
-          <p className={`${subtitleSize} -mt-0.5 `}>AI Resume Optimizer</p>
-        )}
-      </div>
-    </div>
-  );
-}
-
 // Base Modal Component
 export function Modal({ isOpen, onClose, title, children }) {
   return (
@@ -599,7 +568,11 @@ export function BackButton({ onClick, className = "", returnTo = "Home" }) {
         className="flex items-center gap-2 text-gray-600 hover:text-purple-600 transition-colors text-sm sm:text-base"
       >
         <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5" />
-        <span className="font-medium">Back to {returnTo}</span>
+        {returnTo == "Back" || returnTo == "back" ? (
+          <span className="font-medium">Go Back</span>
+        ) : (
+          <span className="font-medium">Back to {returnTo}</span>
+        )}
       </button>
     </div>
   );
@@ -788,5 +761,29 @@ export function ToggleWithIcon({
         </Motion.div>
       </button>
     </div>
+  );
+}
+
+// Action Button Component
+export function ActionButton({
+  icon: Icon,
+  label,
+  onClick,
+  variant = "default",
+}) {
+  const variants = {
+    default:
+      "bg-gray-50 hover:bg-purple-200/90 text-gray-700 hover:text-purple-600",
+    danger: "bg-red-50 hover:bg-red-300/40 text-red-600 hover:text-red-700",
+  };
+
+  return (
+    <button
+      onClick={onClick}
+      className={`w-full flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl transition-all font-medium text-sm sm:text-base ${variants[variant]}`}
+    >
+      <Icon className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" />
+      <span className="truncate">{label}</span>
+    </button>
   );
 }

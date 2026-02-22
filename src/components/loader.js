@@ -83,13 +83,14 @@ const SIZE_CONFIG = {
 };
 
 export default function Loader({
-  color = "bg-purple-600",
+  color = "purple-600",
   size = "md",
   type = "dots",
 }) {
   const config = SIZE_CONFIG[size] || SIZE_CONFIG.md;
 
   if (type === "pulse") {
+    color = "bg-" + color;
     return (
       <div
         className={`flex items-center justify-center ${config.pulse.container}`}
@@ -112,9 +113,7 @@ export default function Loader({
 
   if (type === "spinner") {
     // Extract color value for border
-    const borderColor = color.startsWith("bg-")
-      ? color.replace("bg-", "")
-      : "purple-600";
+    const borderColor = "border-t-" + color;
 
     return (
       <div
@@ -137,6 +136,7 @@ export default function Loader({
   }
 
   if (type === "bars") {
+    color = "bg-" + color;
     return (
       <div
         className={`flex items-center ${config.bars.gap} ${config.bars.container}`}
@@ -159,7 +159,7 @@ export default function Loader({
       </div>
     );
   }
-
+  color = "bg-" + color;
   // Default: dots
   return (
     <div

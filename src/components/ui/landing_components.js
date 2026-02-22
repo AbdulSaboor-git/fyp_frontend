@@ -20,150 +20,8 @@ import {
   Github,
 } from "lucide-react";
 import { logoutUser } from "@/lib/auth";
-
-// ==========================================
-// FOOTER COMPONENT
-// ==========================================
-export function Footer() {
-  const router = useRouter();
-
-  const footerSections = [
-    {
-      title: "Product",
-      links: [
-        { label: "Features", href: "/features" },
-        { label: "Pricing", href: "/pricing" },
-        { label: "Resume Optimizer", href: "/optimize-resume" },
-        { label: "Resume Builder", href: "/build-resume" },
-        { label: "Job Search", href: "/job-search" },
-        { label: "ATS Checker", href: "/ats-checker" },
-      ],
-    },
-    {
-      title: "Resources",
-      links: [
-        { label: "How It Works", href: "/#how-it-works" },
-        { label: "Resume Templates", href: "/templates" },
-        { label: "Career Blog", href: "/blog" },
-        { label: "Resume Tips", href: "/resume-tips" },
-        { label: "Help Center", href: "/help" },
-        { label: "API Documentation", href: "/api-docs" },
-      ],
-    },
-    {
-      title: "Company",
-      links: [
-        { label: "About Us", href: "/about" },
-        { label: "Contact", href: "/contact" },
-        { label: "Careers", href: "/careers" },
-        { label: "Press Kit", href: "/press" },
-        { label: "Partners", href: "/partners" },
-      ],
-    },
-    {
-      title: "Legal",
-      links: [
-        { label: "Privacy Policy", href: "/privacy" },
-        { label: "Terms of Service", href: "/terms" },
-        { label: "Cookie Policy", href: "/cookies" },
-        { label: "GDPR", href: "/gdpr" },
-      ],
-    },
-  ];
-
-  return (
-    <footer className="bg-gray-900 text-gray-300">
-      <div className="max-w-7xl mx-auto px-6 py-12">
-        <div className="grid md:grid-cols-2 lg:grid-cols-6 gap-8 mb-8">
-          {/* Brand Column */}
-          <div className="lg:col-span-2">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-600 to-pink-600 flex items-center justify-center shadow-lg">
-                <FileText className="text-white w-6 h-6" />
-              </div>
-              <div>
-                <h1 className="text-xl font-bold text-white">Resume AI</h1>
-                <p className="text-xs text-gray-400">AI Resume Optimizer</p>
-              </div>
-            </div>
-            <p className="text-sm text-gray-400 mb-4 max-w-sm">
-              Transform your resume with AI-powered optimization. Land more
-              interviews and get hired faster.
-            </p>
-            <div className="flex gap-3">
-              <a
-                href="https://twitter.com"
-                className="w-9 h-9 rounded-lg bg-gray-800 hover:bg-purple-600 flex items-center justify-center transition-colors"
-              >
-                <Twitter className="w-4 h-4" />
-              </a>
-              <a
-                href="https://linkedin.com"
-                className="w-9 h-9 rounded-lg bg-gray-800 hover:bg-purple-600 flex items-center justify-center transition-colors"
-              >
-                <Linkedin className="w-4 h-4" />
-              </a>
-              <a
-                href="https://github.com"
-                className="w-9 h-9 rounded-lg bg-gray-800 hover:bg-purple-600 flex items-center justify-center transition-colors"
-              >
-                <Github className="w-4 h-4" />
-              </a>
-            </div>
-          </div>
-
-          {/* Link Columns */}
-          {footerSections.map((section) => (
-            <div key={section.title}>
-              <h3 className="text-white font-semibold mb-4">{section.title}</h3>
-              <ul className="space-y-2">
-                {section.links.map((link) => (
-                  <li key={link.href}>
-                    <button
-                      onClick={() => router.push(link.href)}
-                      className="text-sm text-gray-400 hover:text-purple-400 transition-colors"
-                    >
-                      {link.label}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-
-        {/* Bottom Bar */}
-        <div className="border-t border-gray-800 pt-8 mt-8">
-          <div className="flex flex-col md:flex-row justify-between items-center gap-4">
-            <p className="text-sm text-gray-400">
-              © {new Date().getFullYear()} Resume AI. All rights reserved.
-            </p>
-            <div className="flex gap-6">
-              <button
-                onClick={() => router.push("/privacy")}
-                className="text-sm text-gray-400 hover:text-purple-400"
-              >
-                Privacy
-              </button>
-              <button
-                onClick={() => router.push("/terms")}
-                className="text-sm text-gray-400 hover:text-purple-400"
-              >
-                Terms
-              </button>
-              <button
-                onClick={() => router.push("/cookies")}
-                className="text-sm text-gray-400 hover:text-purple-400"
-              >
-                Cookies
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </footer>
-  );
-}
+import { PrimaryButton, SecondaryButton } from "./components";
+import { BrandLogoOnly } from "./logo";
 
 // ==========================================
 // HERO COMPONENT
@@ -177,57 +35,61 @@ export function Hero({
   stats,
 }) {
   return (
-    <section className="relative overflow-hidden bg-gradient-to-b from-purple-50 via-white to-transparent py-20 lg:py-28">
+    <section className="relative overflow-hidden bg-gradient-to-b from-purple-50 via-white to-transparent py-12 sm:py-16 lg:py-28">
       {/* Background Decoration */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-40 -right-40 w-96 h-96 bg-purple-200 rounded-full blur-3xl opacity-20" />
-        <div className="absolute -bottom-40 -left-40 w-96 h-96 bg-pink-200 rounded-full blur-3xl opacity-20" />
+        <div className="absolute -top-20 sm:-top-40 -right-20 sm:-right-40 w-48 sm:w-96 h-48 sm:h-96 bg-purple-200 rounded-full blur-3xl opacity-20" />
+        <div className="absolute -bottom-20 sm:-bottom-40 -left-20 sm:-left-40 w-48 sm:w-96 h-48 sm:h-96 bg-pink-200 rounded-full blur-3xl opacity-20" />
       </div>
 
-      <div className="max-w-7xl mx-auto px-6 relative">
-        <div className="grid lg:grid-cols-2 gap-12 items-center">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 relative">
+        <div className="grid lg:grid-cols-2 gap-8 sm:gap-12 items-center">
           {/* Left Content */}
           <Motion.div
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.6 }}
-            className="space-y-6"
+            className="space-y-4 sm:space-y-6 text-center lg:text-left"
           >
-            <h1 className="text-4xl lg:text-6xl font-extrabold text-gray-900 leading-tight">
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-extrabold text-gray-900 leading-tight">
               {title}
             </h1>
-            <p className="text-xl text-gray-600 leading-relaxed max-w-xl">
+            <p className="text-base sm:text-lg lg:text-xl text-gray-600 leading-relaxed max-w-xl mx-auto lg:mx-0">
               {subtitle}
             </p>
 
-            <div className="flex flex-wrap gap-4 pt-4">
-              <button
+            <div className="flex flex-col sm:flex-row flex-wrap gap-3 sm:gap-4 pt-4 justify-center lg:justify-start">
+              <PrimaryButton
+                className="w-full sm:w-auto"
                 onClick={primaryCTA.onClick}
-                className="inline-flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-purple-600 to-pink-600 text-white font-bold rounded-xl shadow-xl hover:shadow-2xl transition-all transform hover:scale-105"
               >
-                {primaryCTA.icon}
-                {primaryCTA.text}
-              </button>
+                <span className="flex items-center justify-center gap-2">
+                  {primaryCTA.icon}
+                  {primaryCTA.text}
+                </span>
+              </PrimaryButton>
 
               {secondaryCTA && (
-                <button
+                <SecondaryButton
                   onClick={secondaryCTA.onClick}
-                  className="inline-flex items-center gap-2 px-8 py-4 bg-white text-purple-600 font-bold rounded-xl shadow-lg hover:shadow-xl border-2 border-purple-600 transition-all"
+                  className="w-full sm:w-auto text-purple-600 border-purple-600 hover:border-purple-600"
                 >
                   {secondaryCTA.text}
-                </button>
+                </SecondaryButton>
               )}
             </div>
 
             {/* Stats */}
             {stats && (
-              <div className="flex flex-wrap gap-8 pt-6">
+              <div className="flex flex-wrap justify-center lg:justify-start gap-6 sm:gap-8 pt-6">
                 {stats.map((stat, idx) => (
-                  <div key={idx}>
-                    <div className="text-3xl font-bold text-purple-600">
+                  <div key={idx} className="text-center lg:text-left">
+                    <div className="text-2xl sm:text-3xl font-bold text-purple-600">
                       {stat.value}
                     </div>
-                    <div className="text-sm text-gray-600">{stat.label}</div>
+                    <div className="text-xs sm:text-sm text-gray-600">
+                      {stat.label}
+                    </div>
                   </div>
                 ))}
               </div>
@@ -239,29 +101,36 @@ export function Hero({
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.7 }}
-            className="relative"
+            className="relative mt-8 lg:mt-0"
           >
-            <div className="relative w-full aspect-square max-w-lg mx-auto">
+            <div className="relative w-full aspect-square max-w-md lg:max-w-lg mx-auto">
               {/* Placeholder for hero image */}
-              <div className="w-full h-full border border-t-cyan-200 border-l-cyan-200 border-r-purple-300 border-b-purple-300 bg-gradient-to-br from-purple-100 via-blue-50  to-pink-100 shadow-xl rounded-3xl flex items-center justify-center">
-                <FileText className="w-32 h-32 text-purple-600 opacity-50" />
+              <div
+                className="w-full h-full border border-t-cyan-200 border-l-cyan-200 border-r-purple-300 border-b-purple-300 bg-gradient-to-br from-purple-100 via-blue-50 to-pink-100 
+              shadow-black/15 shadow-xl rounded-3xl flex items-center justify-center"
+              >
+                <BrandLogoOnly className={"h-32 opacity-50"} />
               </div>
               {/* Floating elements */}
               <Motion.div
                 animate={{ y: [0, -10, 0] }}
                 transition={{ duration: 3, repeat: Infinity }}
-                className="absolute -top-6 -right-6 bg-white p-4 rounded-2xl shadow-xl"
+                className="absolute -top-4 sm:-top-6 -right-4 sm:-right-6 bg-white p-3 sm:p-4 rounded-xl sm:rounded-2xl shadow-xl"
               >
                 <div className="text-xs text-gray-600">ATS Score</div>
-                <div className="text-2xl font-bold text-green-600">95%</div>
+                <div className="text-xl sm:text-2xl font-bold text-green-600">
+                  95%
+                </div>
               </Motion.div>
               <Motion.div
                 animate={{ y: [0, 10, 0] }}
                 transition={{ duration: 4, repeat: Infinity }}
-                className="absolute -bottom-6 -left-6 bg-white p-4 rounded-2xl shadow-xl"
+                className="absolute -bottom-4 sm:-bottom-6 -left-4 sm:-left-6 bg-white p-3 sm:p-4 rounded-xl sm:rounded-2xl shadow-xl"
               >
                 <div className="text-xs text-gray-600">Interviews</div>
-                <div className="text-2xl font-bold text-purple-600">3x</div>
+                <div className="text-xl sm:text-2xl font-bold text-purple-600">
+                  3x
+                </div>
               </Motion.div>
             </div>
           </Motion.div>
@@ -290,15 +159,19 @@ export function FeatureCard({ icon, title, description, color, index }) {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ delay: index * 0.1 }}
-      className="group bg-white rounded-2xl p-6 shadow-lg hover:shadow-2xl transition-all duration-300 border border-gray-100 hover:border-purple-200"
+      className="group bg-gray-50 rounded-xl sm:rounded-2xl p-5 sm:p-6 shadow-black/15 shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100 hover:border-purple-200"
     >
       <div
-        className={`w-14 h-14 rounded-xl bg-gradient-to-br ${colorClasses[color]} flex items-center justify-center text-white mb-4 group-hover:scale-110 transition-transform`}
+        className={`w-12 h-12 sm:w-14 sm:h-14 rounded-lg sm:rounded-xl bg-gradient-to-br ${colorClasses[color]} flex items-center justify-center text-white mb-3 sm:mb-4 group-hover:scale-110 transition-transform`}
       >
         {icon}
       </div>
-      <h3 className="text-xl font-bold text-gray-900 mb-2">{title}</h3>
-      <p className="text-gray-600 leading-relaxed">{description}</p>
+      <h3 className="text-lg sm:text-xl font-bold text-gray-900 mb-2">
+        {title}
+      </h3>
+      <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
+        {description}
+      </p>
     </Motion.div>
   );
 }
@@ -308,9 +181,9 @@ export function FeatureCard({ icon, title, description, color, index }) {
 // ==========================================
 export function StatsSection({ stats }) {
   return (
-    <section className="py-16 bg-gradient-to-r from-purple-600 to-pink-600">
-      <div className="max-w-7xl mx-auto px-6">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+    <section className="py-12 sm:py-16 bg-gradient-to-r from-purple-600 to-pink-600">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8">
           {stats.map((stat, idx) => (
             <Motion.div
               key={idx}
@@ -323,10 +196,12 @@ export function StatsSection({ stats }) {
               <div className="flex justify-center mb-2 text-white/80">
                 {stat.icon}
               </div>
-              <div className="text-3xl lg:text-4xl font-bold mb-1">
+              <div className="text-2xl sm:text-3xl lg:text-4xl font-bold mb-1">
                 {stat.value}
               </div>
-              <div className="text-sm text-white/90">{stat.label}</div>
+              <div className="text-xs sm:text-sm text-white/90">
+                {stat.label}
+              </div>
             </Motion.div>
           ))}
         </div>
@@ -353,23 +228,28 @@ export function TestimonialCard({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ delay: index * 0.1 }}
-      className="bg-white rounded-2xl p-6 shadow-lg hover:shadow-xl transition-shadow"
+      className="bg-white rounded-xl sm:rounded-2xl p-5 sm:p-6 shadow-black/15 shadow-lg hover:shadow-xl transition-shadow"
     >
-      <div className="flex gap-1 mb-4">
+      <div className="flex gap-1 mb-3 sm:mb-4">
         {[...Array(rating)].map((_, i) => (
-          <Star key={i} className="w-5 h-5 fill-yellow-400 text-yellow-400" />
+          <Star
+            key={i}
+            className="w-4 h-4 sm:w-5 sm:h-5 fill-yellow-400 text-yellow-400"
+          />
         ))}
       </div>
-      <p className="text-gray-700 mb-6 leading-relaxed">
+      <p className="text-sm sm:text-base text-gray-700 mb-5 sm:mb-6 leading-relaxed">
         &quot;{content}&quot;
       </p>
       <div className="flex items-center gap-3">
-        <div className="w-12 h-12 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white font-bold">
+        <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white font-bold text-sm sm:text-base">
           {name.charAt(0)}
         </div>
         <div>
-          <div className="font-semibold text-gray-900">{name}</div>
-          <div className="text-sm text-gray-600">
+          <div className="text-sm sm:text-base font-semibold text-gray-900">
+            {name}
+          </div>
+          <div className="text-xs sm:text-sm text-gray-600">
             {role} at {company}
           </div>
         </div>
@@ -398,47 +278,47 @@ export function PricingCard({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ delay: index * 0.1 }}
-      className={`relative rounded-2xl p-8 ${
+      className={`relative rounded-xl sm:rounded-2xl p-6 sm:p-8 ${
         highlighted
-          ? "bg-gradient-to-br from-purple-600 to-pink-600 text-white shadow-2xl scale-105"
-          : "bg-white text-gray-900 shadow-lg"
-      } transition-all hover:shadow-2xl`}
+          ? "bg-gradient-to-br from-purple-600 to-pink-600 text-white shadow-xl shadow-black/15 hover:shadow-xl sm:scale-105"
+          : "bg-gradient-to-br from-purple-200 to-pink-200 border border-purple-300/30 text-gray-900 shadow-black/15 shadow-lg hover:shadow-xl"
+      } transition-all`}
     >
       {highlighted && (
-        <div className="absolute -top-4 left-1/2 transform -translate-x-1/2 bg-yellow-400 text-gray-900 px-4 py-1 rounded-full text-sm font-bold">
+        <div className="absolute -top-3 sm:-top-4 left-1/2 transform -translate-x-1/2 bg-yellow-400 text-gray-900 px-3 sm:px-4 py-1 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap">
           Most Popular
         </div>
       )}
 
-      <div className="text-center mb-8">
+      <div className="text-center mb-6 sm:mb-8">
         <h3
-          className={`text-2xl font-bold mb-2 ${highlighted ? "text-white" : "text-gray-900"}`}
+          className={`text-xl sm:text-2xl font-bold mb-2 ${highlighted ? "text-white" : "text-gray-900"}`}
         >
           {name}
         </h3>
         <div className="flex items-baseline justify-center gap-1">
-          <span className="text-4xl font-extrabold">{price}</span>
+          <span className="text-3xl sm:text-4xl font-extrabold">{price}</span>
           <span
-            className={`text-sm ${highlighted ? "text-white/80" : "text-gray-600"}`}
+            className={`text-xs sm:text-sm ${highlighted ? "text-white/80" : "text-gray-600"}`}
           >
             /{period}
           </span>
         </div>
         <p
-          className={`mt-2 text-sm ${highlighted ? "text-white/90" : "text-gray-600"}`}
+          className={`mt-2 text-xs sm:text-sm ${highlighted ? "text-white/90" : "text-gray-600"}`}
         >
           {description}
         </p>
       </div>
 
-      <ul className="space-y-3 mb-8">
+      <ul className="space-y-2.5 sm:space-y-3 mb-6 sm:mb-8">
         {features.map((feature, idx) => (
-          <li key={idx} className="flex items-start gap-3">
+          <li key={idx} className="flex items-start gap-2 sm:gap-3">
             <Check
-              className={`w-5 h-5 flex-shrink-0 mt-0.5 ${highlighted ? "text-white" : "text-green-600"}`}
+              className={`w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0 mt-0.5 ${highlighted ? "text-white" : "text-green-600"}`}
             />
             <span
-              className={`text-sm ${highlighted ? "text-white/95" : "text-gray-700"}`}
+              className={`text-xs sm:text-sm ${highlighted ? "text-white/95" : "text-gray-700"}`}
             >
               {feature}
             </span>
@@ -448,10 +328,10 @@ export function PricingCard({
 
       <button
         onClick={onClick}
-        className={`w-full py-3 rounded-lg font-semibold transition-all ${
+        className={`w-full py-2.5 sm:py-3 rounded-lg font-semibold text-sm sm:text-base transition-all ${
           highlighted
-            ? "bg-white text-purple-600 hover:bg-gray-100"
-            : "bg-purple-600 text-white hover:bg-purple-700"
+            ? "bg-white text-purple-600 hover:bg-gradient-to-br hover:from-pink-100 hover:to-pink-200"
+            : "bg-purple-600 text-white hover:bg-gradient-to-br hover:from-purple-600 hover:to-purple-700"
         }`}
       >
         {cta}
@@ -476,11 +356,13 @@ export function FAQItem({ question, answer, index }) {
     >
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full px-6 py-4 flex items-center justify-between text-left hover:bg-gray-50 transition-colors"
+        className="w-full px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between text-left hover:bg-gradient-to-b hover:from-gray-100 hover:to-gray-300 transition-all"
       >
-        <span className="font-semibold text-gray-900">{question}</span>
+        <span className="font-semibold text-sm sm:text-base text-gray-900 pr-4">
+          {question}
+        </span>
         <ChevronDown
-          className={`w-5 h-5 text-gray-600 transition-transform ${isOpen ? "rotate-180" : ""}`}
+          className={`w-5 h-5 text-gray-600 transition-transform flex-shrink-0 ${isOpen ? "rotate-180" : ""}`}
         />
       </button>
       <Motion.div
@@ -488,7 +370,9 @@ export function FAQItem({ question, answer, index }) {
         animate={{ height: isOpen ? "auto" : 0 }}
         className="overflow-hidden"
       >
-        <div className="px-6 pb-4 text-gray-700 leading-relaxed">{answer}</div>
+        <div className="px-4 sm:px-6 pb-3 sm:pb-4 text-sm sm:text-base text-gray-700 leading-relaxed">
+          {answer}
+        </div>
       </Motion.div>
     </Motion.div>
   );
@@ -499,35 +383,38 @@ export function FAQItem({ question, answer, index }) {
 // ==========================================
 export function CTASection({ title, subtitle, primaryCTA, secondaryCTA }) {
   return (
-    <section className="py-20 bg-gradient-to-r from-purple-600 to-pink-600">
-      <div className="max-w-4xl mx-auto px-6 text-center">
+    <section className="py-12 sm:py-16 lg:py-20 bg-gradient-to-r from-purple-600 to-pink-600">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center">
         <Motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="space-y-6"
+          className="space-y-4 sm:space-y-6"
         >
-          <h2 className="text-4xl lg:text-5xl font-extrabold text-white leading-tight">
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white leading-tight px-4">
             {title}
           </h2>
-          <p className="text-xl text-white/90 max-w-2xl mx-auto">{subtitle}</p>
+          <p className="text-base sm:text-lg lg:text-xl text-white/90 max-w-2xl mx-auto px-4">
+            {subtitle}
+          </p>
 
-          <div className="flex flex-wrap justify-center gap-4 pt-6">
-            <button
+          <div className="flex flex-col sm:flex-row flex-wrap justify-center gap-3 sm:gap-4 pt-4 sm:pt-6 px-4">
+            <PrimaryButton
               onClick={primaryCTA.onClick}
-              className="inline-flex items-center gap-2 px-8 py-4 bg-white text-purple-600 font-bold rounded-xl shadow-xl hover:shadow-2xl transition-all transform hover:scale-105"
+              className="from-white to-white text-purple-600 hover:from-white hover:to-white max-w-fit"
+              icon={primaryCTA.icon}
             >
               {primaryCTA.text}
-              {primaryCTA.icon}
-            </button>
+            </PrimaryButton>
 
             {secondaryCTA && (
-              <button
+              <SecondaryButton
                 onClick={secondaryCTA.onClick}
-                className="inline-flex items-center gap-2 px-8 py-4 bg-transparent text-white font-bold rounded-xl border-2 border-white hover:bg-white hover:text-purple-600 transition-all"
+                hover={false}
+                className="max-w-fit bg-transparent text-white rounded-xl border-white hover:border-white hover:bg-white hover:text-purple-600 transition-all"
               >
                 {secondaryCTA.text}
-              </button>
+              </SecondaryButton>
             )}
           </div>
         </Motion.div>

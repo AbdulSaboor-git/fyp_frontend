@@ -14,14 +14,23 @@ import {
 // -----------------
 export function Section({ title, expanded, toggle, children }) {
   return (
-    <div className="bg-white rounded-2xl shadow-md border border-gray-100 overflow-hidden hover:shadow-lg transition-shadow duration-300">
+    <div className="bg-gradient-to-b from-20% from-purple-300 to-pink-300/50 rounded-2xl shadow-black/15 shadow-md border border-gray-300 overflow-hidden hover:shadow-lg transition-shadow duration-300">
       <button
         onClick={toggle}
-        className="w-full flex justify-between items-center px-6 py-4 text-left bg-gradient-to-r from-purple-50 to-blue-50 hover:from-purple-100 hover:to-blue-100 transition-all duration-300"
+        className={`w-full flex justify-between items-center px-6 py-4 text-left 
+            
+          ${
+            expanded
+              ? "bg-gradient-to-b from-purple-400/50 to-transparent hover:from-purple-400/90"
+              : "bg-purple-100 hover:bg-purple-200"
+          }
+          transition-all duration-300`}
       >
-        <span className="font-bold text-gray-800 text-lg">{title}</span>
-        <span className="text-purple-600 text-xl">
-          {expanded ? <IoChevronUp /> : <IoChevronDown />}
+        <span className="font-bold text-base text-gray-700">{title}</span>
+        <span
+          className={`text-purple-600 text-base sm:text-xl ${expanded ? "-rotate-180" : ""} transition-transform duration-300`}
+        >
+          {<IoChevronDown />}
         </span>
       </button>
       <Motion.div
@@ -42,54 +51,28 @@ export function Section({ title, expanded, toggle, children }) {
 // -----------------
 // Text Input
 // -----------------
-export function InputField({
-  label,
-  value,
-  onChange,
-  placeholder,
-  type = "text",
-}) {
-  return (
-    <div className="flex flex-col">
-      <label className="text-sm font-semibold text-gray-700 mb-1.5">
-        {label}
-      </label>
-      <input
-        type={type}
-        placeholder={placeholder || ""}
-        value={value || ""}
-        onChange={(e) => onChange(e.target.value)}
-        className="w-full px-4 py-2.5 rounded-xl border-2 border-gray-200 focus:border-purple-500 focus:ring-2 focus:ring-purple-100 outline-none transition-all duration-200 placeholder:text-gray-400"
-      />
-    </div>
-  );
-}
-
-// -----------------
-// Textarea
-// -----------------
-export function TextareaField({
-  label,
-  value,
-  onChange,
-  placeholder,
-  rows = 3,
-}) {
-  return (
-    <div className="flex flex-col">
-      <label className="text-sm font-semibold text-gray-700 mb-1.5">
-        {label}
-      </label>
-      <textarea
-        value={value || ""}
-        onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder || ""}
-        rows={rows}
-        className="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-purple-500 focus:ring-2 focus:ring-purple-100 outline-none resize-none transition-all duration-200 placeholder:text-gray-400"
-      />
-    </div>
-  );
-}
+// export function InputField({
+//   label,
+//   value,
+//   onChange,
+//   placeholder,
+//   type = "text",
+// }) {
+//   return (
+//     <div className="flex flex-col">
+//       <label className="text-sm font-semibold text-gray-700 mb-1.5">
+//         {label}
+//       </label>
+//       <input
+//         type={type}
+//         placeholder={placeholder || ""}
+//         value={value || ""}
+//         onChange={(e) => onChange(e.target.value)}
+//         className="w-full px-4 py-2.5 rounded-xl border-2 border-gray-200 focus:border-purple-500 focus:ring-2 focus:ring-purple-100 outline-none transition-all duration-200 placeholder:text-gray-400"
+//       />
+//     </div>
+//   );
+// }
 
 // -----------------
 // Add Button
@@ -112,7 +95,7 @@ export function RemoveButton({ onClick }) {
   return (
     <button
       onClick={onClick}
-      className="p-2 text-red-500 hover:text-white hover:bg-red-500 rounded-lg transition-all duration-200 border-2 border-red-200 hover:border-red-500"
+      className="p-2 text-red-500 hover:text-white hover:bg-red-500 rounded-lg transition-all duration-200 "
       title="Remove"
     >
       <IoTrash className="text-lg" />
