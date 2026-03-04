@@ -14,19 +14,22 @@ import {
 // -----------------
 export function Section({ title, expanded, toggle, children }) {
   return (
-    <div className="bg-gradient-to-b from-20% from-purple-300 to-pink-300/50 rounded-2xl shadow-black/15 shadow-md border border-gray-300 overflow-hidden hover:shadow-lg transition-shadow duration-300">
+    <div
+      className="bg-gradient-to-b from-20% from-purple-300/30 to-pink-300/30 rounded-2xl shadow-sm border 
+    border-purple-200 hover:border-purple-300 overflow-hidden hover:shadow-lg transition-shadow duration-300"
+    >
       <button
         onClick={toggle}
         className={`w-full flex justify-between items-center px-6 py-4 text-left 
             
           ${
             expanded
-              ? "bg-gradient-to-b from-purple-400/50 to-transparent hover:from-purple-400/90"
-              : "bg-purple-100 hover:bg-purple-200"
+              ? "bg-gradient-to-b from-purple-400/40 to-transparent hover:from-purple-500/50"
+              : "bg-gradient-to-r from-purple-100 to-purple-50 hover:from-purple-200"
           }
           transition-all duration-300`}
       >
-        <span className="font-bold text-base text-gray-700">{title}</span>
+        <span className="font-bold text-base text-gray-800/90">{title}</span>
         <span
           className={`text-purple-600 text-base sm:text-xl ${expanded ? "-rotate-180" : ""} transition-transform duration-300`}
         >
@@ -81,7 +84,8 @@ export function AddButton({ onClick, text }) {
   return (
     <button
       onClick={onClick}
-      className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-purple-600 bg-purple-50 rounded-lg hover:bg-purple-100 hover:text-purple-700 transition-all duration-200 border-2 border-purple-200 hover:border-purple-300"
+      className="inline-flex flex-row-reverse items-center gap-1 text-sm font-semibold text-purple-600 hover:text-purple-700 
+      transition-all duration-200"
     >
       <IoAdd className="text-lg" /> {text}
     </button>
@@ -150,13 +154,16 @@ export function FileUploadButton({
 // -----------------
 export function SectionCard({ children, onRemove }) {
   return (
-    <div className="relative p-5 bg-gradient-to-br from-gray-50 to-white rounded-xl border-2 border-gray-200 hover:border-purple-300 transition-all duration-300 shadow-sm hover:shadow-md">
+    <div
+      className="relative p-5 bg-gradient-to-br from-gray-50 to-white rounded-xl 
+      transition-all duration-300 shadow-sm"
+    >
       {onRemove && (
         <div className="absolute top-3 right-3">
           <RemoveButton onClick={onRemove} />
         </div>
       )}
-      <div className="space-y-4 pr-8">{children}</div>
+      <div className="space-y-3 pt-6">{children}</div>
     </div>
   );
 }

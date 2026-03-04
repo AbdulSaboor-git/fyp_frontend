@@ -16,7 +16,7 @@ export function AuthLayout({ children, backgroundImage = "/images/bg.jpg" }) {
     >
       {/* Gradient Overlay */}
       <div className="absolute inset-0 backdrop-blur-md bg-gradient-to-br from-purple-950/30 via-transparent to-pink-900/30" />
-      <div className=" z-10 absolute top-8 left-8 hidden md:block">
+      <div className=" z-10 fixed top-8 left-8 hidden md:block">
         <BrandLogo size="lg" theme="dark" />
       </div>
 
@@ -35,7 +35,7 @@ export function AuthCard({ children, className = "" }) {
       initial={{ opacity: 0, y: 40 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6 }}
-      className={`bg-white/85 backdrop-blur-xl rounded-3xl shadow-xl border border-white/30 ${className}`}
+      className={`bg-purple-50/95 backdrop-blur-lg rounded-3xl shadow-xl border border-purple-400/50 ${className}`}
     >
       {children}
     </Motion.div>
@@ -81,11 +81,12 @@ export function InputField({
   error = null,
   autoComplete = "",
   id = "",
+  variant = "default",
 }) {
   return (
     <div className="w-full">
       {label && (
-        <label className="block text-gray-700 font-semibold mb-2 text-sm">
+        <label className="block text-gray-700 font-semibold mb-1 text-sm">
           {label}
         </label>
       )}
@@ -105,11 +106,12 @@ export function InputField({
           disabled={disabled}
           autoComplete={autoComplete}
           spellCheck="false"
-          className={`w-full px-4 ${icon ? "pl-12" : ""} py-3 text-sm rounded-xl border-2 transition-all outline-none ${
+          className={`w-full px-4 ${icon ? "pl-12" : ""} py-3 border-2 text-sm rounded-xl transition-all outline-none text-gray-700 ${
             error
               ? "border-red-300 focus:border-red-500 focus:ring-2 focus:ring-red-100"
-              : "border-gray-300 focus:border-purple-500 focus:ring-2 focus:ring-purple-100"
-          } ${disabled ? "bg-gray-100 cursor-not-allowed" : "bg-white"}`}
+              : "border-purple-600/20 focus:border-purple-500 focus:ring-2 focus:ring-purple-50"
+          } ${disabled ? "bg-gray-100 cursor-not-allowed" : "bg-white"} 
+          ${variant === "secondary" ? "border-[1px] focus:ring-2 focus:ring-white" : ""}`}
         />
       </div>
       {error && (
@@ -134,11 +136,12 @@ export function TextareaField({
   onChange,
   placeholder,
   rows = 3,
+  variant = "default",
 }) {
   return (
     <div className="flex flex-col w-full">
       {label && (
-        <label className="text-sm font-semibold text-gray-700 mb-1.5">
+        <label className="text-sm font-semibold text-gray-700 mb-1">
           {label}
         </label>
       )}
@@ -147,7 +150,10 @@ export function TextareaField({
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder || ""}
         rows={rows}
-        className="w-full px-4 py-3 bg-white rounded-xl border-2 border-gray-300 focus:border-purple-500 focus:ring-2 focus:ring-purple-100 outline-none resize-none transition-all duration-200 placeholder:text-gray-400"
+        className={`w-full px-4 py-3 text-sm text-gray-700 bg-white rounded-xl border-2 
+        border-purple-600/20 scrollbar-hidden focus:border-purple-500 
+        focus:ring-2 focus:ring-purple-100 outline-none resize-none transition-all duration-200 placeholder:text-gray-400
+        ${variant === "secondary" ? "border-[1px] focus:ring-2 focus:ring-white" : ""}`}
       />
     </div>
   );
@@ -167,11 +173,12 @@ export function PasswordInput({
   onTogglePassword,
   error = null,
   id = "",
+  variant = "default",
 }) {
   return (
     <div>
       {label && (
-        <label className="block text-gray-700 font-semibold mb-2 text-sm">
+        <label className="block text-gray-700 font-semibold mb-1 text-sm">
           {label}
         </label>
       )}
@@ -185,11 +192,12 @@ export function PasswordInput({
           required={required}
           disabled={disabled}
           spellCheck="false"
-          className={`w-full px-4 py-3 text-sm rounded-xl border-2 pr-12 transition-all outline-none ${
+          className={`w-full px-4 py-3 text-gray-700 text-sm rounded-xl border-2 pr-12 transition-all outline-none ${
             error
               ? "border-red-300 focus:border-red-500 focus:ring-2 focus:ring-red-100"
-              : "border-gray-200 focus:border-purple-500 focus:ring-2 focus:ring-purple-100"
-          } ${disabled ? "bg-gray-100 cursor-not-allowed" : "bg-white"}`}
+              : "border-purple-600/20 focus:border-purple-500 focus:ring-2 focus:ring-purple-100"
+          } ${disabled ? "bg-gray-100 cursor-not-allowed" : "bg-white"} 
+          ${variant === "secondary" ? "border-[1px] focus:ring-2 focus:ring-white" : ""}`}
         />
         {value && (
           <button
@@ -270,7 +278,7 @@ export function PrimaryButton({
       type={type}
       onClick={onClick}
       disabled={disabled || loading}
-      className={`w-full px-6 py-3 rounded-xl font-semibold text-gray-50 text-sm sm:text-base transition-all 
+      className={`w-full px-6 py-3 rounded-xl font-semibold text-gray-50 text-sm md:text-base transition-all 
         ${!disabled && shadow && "shadow-md hover:shadow-lg"} ${
           disabled || loading
             ? "bg-purple-400 cursor-not-allowed"
@@ -314,7 +322,7 @@ export function SecondaryButton({
       onClick={onClick}
       disabled={disabled}
       className={`w-full px-6 py-3 bg-gray-50 border-2 border-gray-300 text-gray-700 hover:bg-gray-50 hover:border-gray-400/60 
-        rounded-xl font-semibold transition-all text-sm sm:text-base ${
+        rounded-xl font-semibold transition-all text-sm md:text-base ${
           disabled ? "opacity-50 cursor-not-allowed" : ""
         } 
       ${!disabled && shadow && " shadow-md hover:shadow-lg "}
@@ -331,9 +339,9 @@ export function SecondaryButton({
 export function Divider({ text = "or" }) {
   return (
     <div className="flex items-center justify-center my-6">
-      <div className="flex-1 border-t border-gray-300" />
+      <div className="flex-1 border-t border-gray-400" />
       <span className="px-4 text-gray-500 text-sm font-medium">{text}</span>
-      <div className="flex-1 border-t border-gray-300" />
+      <div className="flex-1 border-t border-gray-400" />
     </div>
   );
 }
@@ -520,7 +528,21 @@ export function SuccessCheck({ size = 64 }) {
 }
 
 // Base Modal Component
-export function Modal({ isOpen, onClose, title, children }) {
+export function Modal({
+  size = "md",
+  isOpen,
+  onClose,
+  title,
+  subtitle,
+  children,
+}) {
+  const sizeClasses = {
+    sm: "max-w-md",
+    md: "max-w-2xl",
+    lg: "max-w-4xl",
+    xl: "max-w-6xl",
+  };
+
   return (
     <AnimatePresence>
       {isOpen && (
@@ -535,22 +557,28 @@ export function Modal({ isOpen, onClose, title, children }) {
           />
 
           {/* Modal */}
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 ">
             <Motion.div
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="bg-white/70 backdrop-blur-sm rounded-2xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto"
+              className={`bg-purple-50 backdrop-blur-sm rounded-2xl shadow-2xl ${sizeClasses[size]} w-full max-h-[90vh] overflow-y-auto scrollbar-hidden`}
             >
-              <div className="sticky top-0 px-6 py-4 flex items-center justify-between">
-                <h3 className="text-xl font-bold text-gray-900">{title}</h3>
-                <button
-                  onClick={onClose}
-                  className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-                >
-                  <X className="w-5 h-5" />
-                </button>
+              <div className="sticky top-0 bg-purple-50 z-10 px-6 py-4 space-y-2 flex flex-col ">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-xl font-bold text-gray-900">{title}</h3>
+                  <button
+                    onClick={onClose}
+                    className="p-2 text-gray-700 hover:text-purple-600 rounded-lg transition-colors"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+                {subtitle && (
+                  <div className="text-sm text-gray-600">{subtitle}</div>
+                )}
               </div>
+
               <div className="p-6">{children}</div>
             </Motion.div>
           </div>
@@ -562,7 +590,9 @@ export function Modal({ isOpen, onClose, title, children }) {
 
 export function BackButton({ onClick, className = "", returnTo = "Home" }) {
   return (
-    <div className="mb-6 sm:mb-8 flex items-center justify-between">
+    <div
+      className={`mb-6 sm:mb-8 flex items-center justify-between ${className}`}
+    >
       <button
         onClick={onClick}
         className="flex items-center gap-2 text-gray-600 hover:text-purple-600 transition-colors text-sm sm:text-base"

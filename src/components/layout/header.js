@@ -77,7 +77,7 @@ export default function Header({ user }) {
                     )}{" "}
                   </div>
                   <div className="hidden sm:flex flex-col text-left">
-                    <span className="text-sm font-medium">
+                    <span className="text-sm text-gray-700 font-semibold">
                       {user?.name ?? "User"}
                     </span>
                     <span className="text-xs text-gray-500">

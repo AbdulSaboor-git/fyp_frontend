@@ -15,9 +15,9 @@ import {
   LinkText,
   CardSection,
   Alert,
-  BrandLogo,
   FormContainer,
 } from "@/components/ui/components";
+import BrandLogo from "@/components/ui/logo";
 
 export default function SignupPage() {
   const router = useRouter();
@@ -117,6 +117,7 @@ export default function SignupPage() {
               id="name"
               icon={<User className="w-5 h-5" />}
               error={errors.name}
+              variant="secondary"
             />
 
             <InputField
@@ -134,6 +135,7 @@ export default function SignupPage() {
               id="email"
               icon={<Mail className="w-5 h-5" />}
               error={errors.email}
+              variant="secondary"
             />
 
             <PasswordInput
@@ -150,6 +152,7 @@ export default function SignupPage() {
               onTogglePassword={() => setShowPassword(!showPassword)}
               id="password"
               error={errors.password}
+              variant="secondary"
             />
 
             <PasswordInput
@@ -168,6 +171,7 @@ export default function SignupPage() {
               }
               id="confirmPassword"
               error={errors.confirmPassword}
+              variant="secondary"
             />
 
             {/* {form.password && form.password.length < 8 && (

@@ -5,6 +5,8 @@ import {
   Section,
   AddButton,
   RemoveButton,
+  SectionCard,
+  Badge,
 } from "@/app/(protected)/optimize-resume/components/resume_editor_components";
 import { getUserProfileFromLocalStorage } from "@/lib/auth";
 import Header from "@/components/layout/header";
@@ -22,6 +24,7 @@ import { useReactToPrint } from "react-to-print";
 import ResumeTemplate_1 from "../resume_templates/ResumeTemplate_1";
 import ResumeTemplate_2 from "../resume_templates/ResumeTemplate_2";
 import ResumeTemplate_3 from "../resume_templates/ResumeTemplate_3";
+import TemplateSelectorModal from "./components/TemplateSelectorModal";
 
 // ---------------------------
 // UUID Generator (matches Python uuid4)
@@ -297,8 +300,9 @@ export default function ResumeBuilderPage() {
   const [selectedTemplate, setSelectedTemplate] = useState(TEMPLATES[0].id);
   const [showPreview, setShowPreview] = useState(true);
   const resumeRef = useRef(null);
-  const [pageZoom, setPageZoom] = useState(0.8);
+  const [pageZoom, setPageZoom] = useState(0.7);
   const [minZoom, setMinZoom] = useState(50);
+  const [showTemplateSelector, setShowTemplateSelector] = useState(false);
 
   useEffect(() => {
     const u = getUserProfileFromLocalStorage();
@@ -523,17 +527,17 @@ export default function ResumeBuilderPage() {
     <div className="min-h-screen bg-gradient-to-br from-purple-50 via-blue-50 to-pink-50">
       <Header user={user} />
 
-      <div className="p-4 sm:p-6 lg:p-8 pb-2 sm:pb-4 lg:pb-6">
+      <div className="p-4 sm:p-6 lg:p-8 pb-2 sm:pb-4 lg:pb-14">
         <div className="max-w-[1800px] mx-auto relative">
           {/* Top Bar */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
             <BackButton
-              className="w-fit"
+              className="min-w-fit"
               returnTo="Home"
               onClick={() => router.push("/")}
             />
 
-            <div className="flex flex-wrap items-center gap-3 justify-end">
+            <div className="flex flex-wrap items-center gap-3 justify-end w-full">
               {/* Toggle Preview (Mobile) */}
               <SecondaryButton
                 onClick={() => setShowPreview(!showPreview)}
@@ -547,75 +551,32 @@ export default function ResumeBuilderPage() {
                 className="max-w-fit inline-flex items-center gap-2 "
               >
                 <RefreshCw className="w-4 h-4" />
-                Reset Resume Data
+                Reset Data
               </SecondaryButton>
-
-              {/* Print Button */}
-              {/* <button
-                onClick={handlePrint || handleFallbackPrint}
-                className="inline-flex items-center gap-2 px-4 py-2 sm:px-6 sm:py-3 bg-gradient-to-r from-green-600 to-emerald-600 text-white rounded-xl font-semibold hover:from-green-700 hover:to-emerald-700 transition-all shadow-lg hover:shadow-xl"
-              >
-                <Download className="w-4 h-4 sm:w-5 sm:h-5" />
-                <span className="hidden sm:inline">Download PDF</span>
-                <span className="sm:hidden">PDF</span>
-              </button>
-
               <PrimaryButton
-                className="text-xs sm:text-sm max-w-fit"
-                onClick={() => {}}
+                icon={<FileText className="w-4 h-4" />}
+                onClick={() => setShowTemplateSelector(true)}
+                className="max-w-fit "
               >
-                <span className="hidden sm:inline">Upload Resume</span>
-                <span className="sm:hidden">Upload</span>
-              </PrimaryButton> */}
+                Change Template
+              </PrimaryButton>
             </div>
           </div>
 
-          {/* Template Selector */}
-          <Motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="bg-white rounded-2xl p-4 sm:p-6 shadow-lg mb-6"
-          >
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div>
-                <h2 className="text-lg sm:text-xl font-bold text-gray-900 mb-1">
-                  Choose Template
-                </h2>
-                <p className="text-xs sm:text-sm text-gray-600">
-                  Select a professional template for your resume
-                </p>
-              </div>
-
-              <div className="flex flex-wrap gap-3">
-                {TEMPLATES.map((template) => (
-                  <button
-                    key={template.id}
-                    onClick={() => setSelectedTemplate(template.id)}
-                    className={`flex items-center gap-2 px-4 py-3 rounded-xl border-2 transition-all font-medium ${
-                      selectedTemplate === template.id
-                        ? "bg-gradient-to-r from-purple-600 to-pink-600 text-white border-transparent shadow-lg"
-                        : "bg-white text-gray-700 border-gray-300 hover:border-purple-400"
-                    }`}
-                  >
-                    <FileText className="w-4 h-4" />
-                    <div className="text-left">
-                      <div className="text-sm font-semibold">
-                        {template.name}
-                      </div>
-                      <div className="text-xs opacity-90">
-                        {template.description}
-                      </div>
-                    </div>
-                  </button>
-                ))}
-              </div>
-            </div>
-          </Motion.div>
+          {/* Template Selector Modal */}
+          <TemplateSelectorModal
+            isOpen={showTemplateSelector}
+            onClose={() => setShowTemplateSelector(false)}
+            templates={TEMPLATES}
+            selectedTemplate={selectedTemplate}
+            onSelectTemplate={setSelectedTemplate}
+            size="lg"
+          />
 
           {/* Main Grid */}
           <div className="grid grid-cols-1 lg:grid-cols-[45%_55%] gap-4">
             {/* Left Panel - Form Editor */}
-            <div className={`space-y-4`}>
+            <div className={`space-y-2`}>
               {/* CONTACT */}
               <Section
                 title="Contact Information"
@@ -662,32 +623,34 @@ export default function ResumeBuilderPage() {
 
                 {/* Phone Numbers */}
                 <div>
-                  <label className="text-sm font-medium text-gray-700 mb-2 block">
+                  <label className="block text-gray-700 font-semibold mb-1 text-sm">
                     Phone Numbers
                   </label>
-                  {resumeData.contact.phones.map((phone, idx) => (
-                    <div key={idx} className="flex w-full gap-2 mb-2">
-                      <InputField
-                        type="text"
-                        value={phone}
-                        onChange={(e) => {
-                          const newPhones = [...resumeData.contact.phones];
-                          newPhones[idx] = e.target.value;
-                          updateField("contact.phones", newPhones);
-                        }}
-                        placeholder="+1 (555) 123-4567"
-                        // className="flex-1 px-4 py-2 rounded-xl border border-gray-300 focus:border-purple-500 focus:ring-1 focus:ring-purple-200 outline-none transition"
-                      />
-                      <RemoveButton
-                        onClick={() => {
-                          const newPhones = resumeData.contact.phones.filter(
-                            (_, i) => i !== idx,
-                          );
-                          updateField("contact.phones", newPhones);
-                        }}
-                      />
-                    </div>
-                  ))}
+                  <div className="space-y-1 mb-2">
+                    {resumeData.contact.phones.map((phone, idx) => (
+                      <div key={idx} className="flex w-full gap-2">
+                        <InputField
+                          type="text"
+                          value={phone}
+                          onChange={(e) => {
+                            const newPhones = [...resumeData.contact.phones];
+                            newPhones[idx] = e.target.value;
+                            updateField("contact.phones", newPhones);
+                          }}
+                          placeholder="+1 (555) 123-4567"
+                          // className="flex-1 px-4 py-2 rounded-xl border border-gray-300 focus:border-purple-500 focus:ring-1 focus:ring-purple-200 outline-none transition"
+                        />
+                        <RemoveButton
+                          onClick={() => {
+                            const newPhones = resumeData.contact.phones.filter(
+                              (_, i) => i !== idx,
+                            );
+                            updateField("contact.phones", newPhones);
+                          }}
+                        />
+                      </div>
+                    ))}
+                  </div>
                   <AddButton
                     onClick={() =>
                       updateField("contact.phones", [
@@ -701,48 +664,50 @@ export default function ResumeBuilderPage() {
 
                 {/* Profiles */}
                 <div>
-                  <label className="text-sm font-medium text-gray-700 mb-2 block">
+                  <label className="block text-gray-700 font-semibold mb-1 text-sm">
                     Social Profiles
                   </label>
-                  {resumeData.contact.profiles.map((profile, idx) => (
-                    <div key={idx} className="grid grid-cols-2 gap-2 mb-2">
-                      <InputField
-                        type="text"
-                        value={profile.platform}
-                        onChange={(e) => {
-                          const newProfiles = [...resumeData.contact.profiles];
-                          newProfiles[idx].platform = e.target.value;
-                          updateField("contact.profiles", newProfiles);
-                        }}
-                        placeholder="LinkedIn"
-                        // className="px-4 py-2 rounded-xl border border-gray-300 focus:border-purple-500 focus:ring-1 focus:ring-purple-200 outline-none transition"
-                      />
-                      <div className="flex gap-2">
+                  <div className="space-y-1 mb-2">
+                    {resumeData.contact.profiles.map((profile, idx) => (
+                      <div key={idx} className="grid grid-cols-2 gap-1 ">
                         <InputField
                           type="text"
-                          value={profile.url}
+                          value={profile.platform}
                           onChange={(e) => {
                             const newProfiles = [
                               ...resumeData.contact.profiles,
                             ];
-                            newProfiles[idx].url = e.target.value;
+                            newProfiles[idx].platform = e.target.value;
                             updateField("contact.profiles", newProfiles);
                           }}
-                          placeholder="https://linkedin.com/in/..."
-                          // className="flex-1 px-4 py-2 rounded-xl border border-gray-300 focus:border-purple-500 focus:ring-1 focus:ring-purple-200 outline-none transition"
+                          placeholder="LinkedIn"
                         />
-                        <RemoveButton
-                          onClick={() => {
-                            const newProfiles =
-                              resumeData.contact.profiles.filter(
-                                (_, i) => i !== idx,
-                              );
-                            updateField("contact.profiles", newProfiles);
-                          }}
-                        />
+                        <div className="flex gap-2">
+                          <InputField
+                            type="text"
+                            value={profile.url}
+                            onChange={(e) => {
+                              const newProfiles = [
+                                ...resumeData.contact.profiles,
+                              ];
+                              newProfiles[idx].url = e.target.value;
+                              updateField("contact.profiles", newProfiles);
+                            }}
+                            placeholder="https://linkedin.com/in/..."
+                          />
+                          <RemoveButton
+                            onClick={() => {
+                              const newProfiles =
+                                resumeData.contact.profiles.filter(
+                                  (_, i) => i !== idx,
+                                );
+                              updateField("contact.profiles", newProfiles);
+                            }}
+                          />
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
                   <AddButton
                     onClick={() =>
                       updateField("contact.profiles", [
@@ -777,16 +742,10 @@ export default function ResumeBuilderPage() {
                 toggle={() => toggleSection("experience")}
               >
                 {resumeData.experience.map((job, idx) => (
-                  <div
+                  <SectionCard
                     key={job.id}
-                    className="p-4 bg-gray-50 rounded-xl space-y-3 relative"
+                    onRemove={() => removeFromArray("experience", idx)}
                   >
-                    <div className="absolute top-1 right-4">
-                      <RemoveButton
-                        onClick={() => removeFromArray("experience", idx)}
-                      />
-                    </div>
-
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                       <InputField
                         label="Job Title"
@@ -860,39 +819,40 @@ export default function ResumeBuilderPage() {
                       />
                     </div>
 
-                    <div>
-                      <label className="text-sm font-medium text-gray-700 mb-2 block">
+                    <div className="">
+                      <label className="block text-gray-700 font-semibold mb-1 text-sm">
                         Responsibilities
                       </label>
-                      {job.description?.map((desc, dIdx) => (
-                        <div key={dIdx} className="flex gap-2">
-                          <TextareaField
-                            value={desc}
-                            onChange={(e) =>
-                              updateNestedArray(
-                                "experience",
-                                idx,
-                                "description",
-                                dIdx,
-                                e,
-                              )
-                            }
-                            placeholder="Describe your responsibility..."
-                            // className="flex-1 px-4 py-2 rounded-xl border border-gray-300 focus:border-purple-500 focus:ring-1 focus:ring-purple-200 outline-none resize-none transition"
-                            rows="2"
-                          />
-                          <RemoveButton
-                            onClick={() =>
-                              removeFromNestedArray(
-                                "experience",
-                                idx,
-                                "description",
-                                dIdx,
-                              )
-                            }
-                          />
-                        </div>
-                      ))}
+                      <div className="space-y-1 mb-2">
+                        {job.description?.map((desc, dIdx) => (
+                          <div key={dIdx} className="flex gap-2">
+                            <TextareaField
+                              value={desc}
+                              onChange={(e) =>
+                                updateNestedArray(
+                                  "experience",
+                                  idx,
+                                  "description",
+                                  dIdx,
+                                  e,
+                                )
+                              }
+                              placeholder="Describe your responsibility..."
+                              rows="2"
+                            />
+                            <RemoveButton
+                              onClick={() =>
+                                removeFromNestedArray(
+                                  "experience",
+                                  idx,
+                                  "description",
+                                  dIdx,
+                                )
+                              }
+                            />
+                          </div>
+                        ))}
+                      </div>
                       <AddButton
                         onClick={() =>
                           addToNestedArray("experience", idx, "description", "")
@@ -902,38 +862,40 @@ export default function ResumeBuilderPage() {
                     </div>
 
                     <div>
-                      <label className="text-sm font-medium text-gray-700 mb-2 block">
+                      <label className="block text-gray-700 font-semibold mb-1 text-sm">
                         Key Achievements
                       </label>
-                      {job.achievements?.map((ach, aIdx) => (
-                        <div key={aIdx} className="flex gap-2">
-                          <TextareaField
-                            value={ach}
-                            onChange={(e) =>
-                              updateNestedArray(
-                                "experience",
-                                idx,
-                                "achievements",
-                                aIdx,
-                                e,
-                              )
-                            }
-                            placeholder="Key achievement..."
-                            // className="flex-1 px-4 py-2 rounded-xl border border-gray-300 focus:border-purple-500 focus:ring-1 focus:ring-purple-200 outline-none resize-none transition"
-                            rows="2"
-                          />
-                          <RemoveButton
-                            onClick={() =>
-                              removeFromNestedArray(
-                                "experience",
-                                idx,
-                                "achievements",
-                                aIdx,
-                              )
-                            }
-                          />
-                        </div>
-                      ))}
+                      <div className="space-y-1 mb-2 ">
+                        {job.achievements?.map((ach, aIdx) => (
+                          <div key={aIdx} className="flex gap-2">
+                            <TextareaField
+                              value={ach}
+                              onChange={(e) =>
+                                updateNestedArray(
+                                  "experience",
+                                  idx,
+                                  "achievements",
+                                  aIdx,
+                                  e,
+                                )
+                              }
+                              placeholder="Key achievement..."
+                              // className="flex-1 px-4 py-2 rounded-xl border border-gray-300 focus:border-purple-500 focus:ring-1 focus:ring-purple-200 outline-none resize-none transition"
+                              rows="2"
+                            />
+                            <RemoveButton
+                              onClick={() =>
+                                removeFromNestedArray(
+                                  "experience",
+                                  idx,
+                                  "achievements",
+                                  aIdx,
+                                )
+                              }
+                            />
+                          </div>
+                        ))}
+                      </div>
                       <AddButton
                         onClick={() =>
                           addToNestedArray(
@@ -946,7 +908,7 @@ export default function ResumeBuilderPage() {
                         text="Add Achievement"
                       />
                     </div>
-                  </div>
+                  </SectionCard>
                 ))}
                 <AddButton
                   onClick={() => addToArray("experience", templates.job)}
@@ -961,16 +923,10 @@ export default function ResumeBuilderPage() {
                 toggle={() => toggleSection("education")}
               >
                 {resumeData.education.map((edu, idx) => (
-                  <div
+                  <SectionCard
                     key={edu.id}
-                    className="p-4 bg-gray-50 rounded-xl space-y-3 relative"
+                    onRemove={() => removeFromArray("education", idx)}
                   >
-                    <div className="absolute top-1 right-4">
-                      <RemoveButton
-                        onClick={() => removeFromArray("education", idx)}
-                      />
-                    </div>
-
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                       <InputField
                         label="Institution"
@@ -1074,38 +1030,39 @@ export default function ResumeBuilderPage() {
                     </div>
 
                     <div>
-                      <label className="text-sm font-medium text-gray-700 mb-2 block">
+                      <label className="block text-gray-700 font-semibold mb-1 text-sm">
                         Relevant Coursework
                       </label>
-                      {edu.coursework?.map((course, cIdx) => (
-                        <div key={cIdx} className="flex gap-2 mb-2">
-                          <input
-                            type="text"
-                            value={course}
-                            onChange={(e) =>
-                              updateNestedArray(
-                                "education",
-                                idx,
-                                "coursework",
-                                cIdx,
-                                e.target.value,
-                              )
-                            }
-                            placeholder="Course name"
-                            className="flex-1 px-4 py-2 rounded-xl border border-gray-300 focus:border-purple-500 focus:ring-1 focus:ring-purple-200 outline-none transition"
-                          />
-                          <RemoveButton
-                            onClick={() =>
-                              removeFromNestedArray(
-                                "education",
-                                idx,
-                                "coursework",
-                                cIdx,
-                              )
-                            }
-                          />
-                        </div>
-                      ))}
+                      <div className="space-y-1 mb-2 ">
+                        {edu.coursework?.map((course, cIdx) => (
+                          <div key={cIdx} className="flex gap-2">
+                            <InputField
+                              type="text"
+                              value={course}
+                              onChange={(e) =>
+                                updateNestedArray(
+                                  "education",
+                                  idx,
+                                  "coursework",
+                                  cIdx,
+                                  e.target.value,
+                                )
+                              }
+                              placeholder="Course name"
+                            />
+                            <RemoveButton
+                              onClick={() =>
+                                removeFromNestedArray(
+                                  "education",
+                                  idx,
+                                  "coursework",
+                                  cIdx,
+                                )
+                              }
+                            />
+                          </div>
+                        ))}
+                      </div>
                       <AddButton
                         onClick={() =>
                           addToNestedArray("education", idx, "coursework", "")
@@ -1113,7 +1070,7 @@ export default function ResumeBuilderPage() {
                         text="Add Course"
                       />
                     </div>
-                  </div>
+                  </SectionCard>
                 ))}
                 <AddButton
                   onClick={() => addToArray("education", templates.education)}
@@ -1128,7 +1085,7 @@ export default function ResumeBuilderPage() {
                 toggle={() => toggleSection("skills")}
               >
                 {resumeData.skills.map((skill, idx) => (
-                  <div key={idx} className="grid grid-cols-3 gap-3 items-end">
+                  <div key={idx} className="grid grid-cols-3 gap-2 items-end">
                     <InputField
                       label="Skill Name"
                       value={skill.name}
@@ -1150,7 +1107,7 @@ export default function ResumeBuilderPage() {
                       }
                       placeholder="Programming"
                     />
-                    <div className="flex gap-2 items-center">
+                    <div className="flex gap-2 items-end">
                       <InputField
                         label="Proficiency"
                         value={skill.proficiency}
@@ -1183,7 +1140,7 @@ export default function ResumeBuilderPage() {
                 toggle={() => toggleSection("tools")}
               >
                 {resumeData.tools.map((tool, idx) => (
-                  <div key={idx} className="grid grid-cols-2 gap-3 items-end">
+                  <div key={idx} className="grid grid-cols-2 gap-2 items-end">
                     <InputField
                       label="Tool Name"
                       value={tool.name}
@@ -1192,7 +1149,7 @@ export default function ResumeBuilderPage() {
                       }
                       placeholder="Docker"
                     />
-                    <div className="flex gap-2 items-center">
+                    <div className="flex gap-2 items-end">
                       <InputField
                         label="Category"
                         value={tool.category}
@@ -1225,16 +1182,10 @@ export default function ResumeBuilderPage() {
                 toggle={() => toggleSection("projects")}
               >
                 {resumeData.projects.map((project, idx) => (
-                  <div
+                  <SectionCard
                     key={project.id}
-                    className="p-4 bg-gray-50 rounded-xl space-y-3 relative"
+                    onRemove={() => removeFromArray("projects", idx)}
                   >
-                    <div className="absolute top-1 right-4">
-                      <RemoveButton
-                        onClick={() => removeFromArray("projects", idx)}
-                      />
-                    </div>
-
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                       <InputField
                         label="Project Name"
@@ -1317,38 +1268,39 @@ export default function ResumeBuilderPage() {
                     </div>
 
                     <div>
-                      <label className="text-sm font-medium text-gray-700 mb-2 block">
+                      <label className="block text-gray-700 font-semibold mb-1 text-sm">
                         Technologies Used
                       </label>
-                      {project.technologies?.map((tech, tIdx) => (
-                        <div key={tIdx} className="flex gap-2 mb-2">
-                          <input
-                            type="text"
-                            value={tech}
-                            onChange={(e) =>
-                              updateNestedArray(
-                                "projects",
-                                idx,
-                                "technologies",
-                                tIdx,
-                                e.target.value,
-                              )
-                            }
-                            placeholder="React"
-                            className="flex-1 px-4 py-2 rounded-xl border border-gray-300 focus:border-purple-500 focus:ring-1 focus:ring-purple-200 outline-none transition"
-                          />
-                          <RemoveButton
-                            onClick={() =>
-                              removeFromNestedArray(
-                                "projects",
-                                idx,
-                                "technologies",
-                                tIdx,
-                              )
-                            }
-                          />
-                        </div>
-                      ))}
+                      <div className="space-y-1 mb-2">
+                        {project.technologies?.map((tech, tIdx) => (
+                          <div key={tIdx} className="flex gap-2">
+                            <InputField
+                              type="text"
+                              value={tech}
+                              onChange={(e) =>
+                                updateNestedArray(
+                                  "projects",
+                                  idx,
+                                  "technologies",
+                                  tIdx,
+                                  e.target.value,
+                                )
+                              }
+                              placeholder="React"
+                            />
+                            <RemoveButton
+                              onClick={() =>
+                                removeFromNestedArray(
+                                  "projects",
+                                  idx,
+                                  "technologies",
+                                  tIdx,
+                                )
+                              }
+                            />
+                          </div>
+                        ))}
+                      </div>
                       <AddButton
                         onClick={() =>
                           addToNestedArray("projects", idx, "technologies", "")
@@ -1358,38 +1310,39 @@ export default function ResumeBuilderPage() {
                     </div>
 
                     <div>
-                      <label className="text-sm font-medium text-gray-700 mb-2 block">
+                      <label className="block text-gray-700 font-semibold mb-1 text-sm">
                         Key Highlights
                       </label>
-                      {project.highlights?.map((highlight, hIdx) => (
-                        <div key={hIdx} className="flex gap-2">
-                          <TextareaField
-                            value={highlight}
-                            onChange={(e) =>
-                              updateNestedArray(
-                                "projects",
-                                idx,
-                                "highlights",
-                                hIdx,
-                                e,
-                              )
-                            }
-                            placeholder="Achievement or feature..."
-                            // className="flex-1 px-4 py-2 rounded-xl border border-gray-300 focus:border-purple-500 focus:ring-1 focus:ring-purple-200 outline-none resize-none transition"
-                            rows="2"
-                          />
-                          <RemoveButton
-                            onClick={() =>
-                              removeFromNestedArray(
-                                "projects",
-                                idx,
-                                "highlights",
-                                hIdx,
-                              )
-                            }
-                          />
-                        </div>
-                      ))}
+                      <div className="space-y-1 mb-2">
+                        {project.highlights?.map((highlight, hIdx) => (
+                          <div key={hIdx} className="flex gap-2">
+                            <TextareaField
+                              value={highlight}
+                              onChange={(e) =>
+                                updateNestedArray(
+                                  "projects",
+                                  idx,
+                                  "highlights",
+                                  hIdx,
+                                  e.target.value,
+                                )
+                              }
+                              rows={2}
+                              placeholder="Achievement or feature..."
+                            />
+                            <RemoveButton
+                              onClick={() =>
+                                removeFromNestedArray(
+                                  "projects",
+                                  idx,
+                                  "highlights",
+                                  hIdx,
+                                )
+                              }
+                            />
+                          </div>
+                        ))}
+                      </div>
                       <AddButton
                         onClick={() =>
                           addToNestedArray("projects", idx, "highlights", "")
@@ -1397,7 +1350,7 @@ export default function ResumeBuilderPage() {
                         text="Add Highlight"
                       />
                     </div>
-                  </div>
+                  </SectionCard>
                 ))}
                 <AddButton
                   onClick={() => addToArray("projects", templates.project)}
@@ -1412,16 +1365,10 @@ export default function ResumeBuilderPage() {
                 toggle={() => toggleSection("certifications")}
               >
                 {resumeData.certifications.map((cert, idx) => (
-                  <div
+                  <SectionCard
                     key={cert.id}
-                    className="p-4 bg-gray-50 rounded-xl space-y-3 relative"
+                    onRemove={() => removeFromArray("certifications", idx)}
                   >
-                    <div className="absolute top-1 right-4">
-                      <RemoveButton
-                        onClick={() => removeFromArray("certifications", idx)}
-                      />
-                    </div>
-
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                       <InputField
                         label="Certification Name"
@@ -1506,7 +1453,7 @@ export default function ResumeBuilderPage() {
                       }
                       placeholder="https://..."
                     />
-                  </div>
+                  </SectionCard>
                 ))}
                 <AddButton
                   onClick={() =>
@@ -1523,7 +1470,7 @@ export default function ResumeBuilderPage() {
                 toggle={() => toggleSection("languages")}
               >
                 {resumeData.languages.map((lang, idx) => (
-                  <div key={idx} className="grid grid-cols-2 gap-3 items-end">
+                  <div key={idx} className="grid grid-cols-2 gap-2 items-end">
                     <InputField
                       label="Language"
                       value={lang.language}
@@ -1537,7 +1484,7 @@ export default function ResumeBuilderPage() {
                       }
                       placeholder="English"
                     />
-                    <div className="flex gap-2 items-center">
+                    <div className="flex gap-2 items-end">
                       <InputField
                         label="Proficiency"
                         value={lang.proficiency}
@@ -1569,24 +1516,26 @@ export default function ResumeBuilderPage() {
                 expanded={expandedSections.awards}
                 toggle={() => toggleSection("awards")}
               >
-                {resumeData.awards.map((award, idx) => (
-                  <div key={idx} className="flex gap-2 ">
-                    <TextareaField
-                      value={award}
-                      onChange={(e) => {
-                        const newAwards = [...resumeData.awards];
-                        newAwards[idx] = e;
-                        updateField("awards", newAwards);
-                      }}
-                      placeholder="Award name and description..."
-                      // className="flex-1 px-4 py-2 rounded-xl border border-gray-300 focus:border-purple-500 focus:ring-1 focus:ring-purple-200 outline-none resize-none transition"
-                      rows="2"
-                    />
-                    <RemoveButton
-                      onClick={() => removeFromArray("awards", idx)}
-                    />
-                  </div>
-                ))}
+                <div className="space-y-1 mb-2">
+                  {resumeData.awards.map((award, idx) => (
+                    <div key={idx} className="flex gap-2 ">
+                      <TextareaField
+                        value={award}
+                        onChange={(e) => {
+                          const newAwards = [...resumeData.awards];
+                          newAwards[idx] = e;
+                          updateField("awards", newAwards);
+                        }}
+                        placeholder="Award name and description..."
+                        rows="2"
+                      />
+                      <RemoveButton
+                        onClick={() => removeFromArray("awards", idx)}
+                      />
+                    </div>
+                  ))}
+                </div>
+
                 <AddButton
                   onClick={() => addToArray("awards", "")}
                   text="Add Award"
@@ -1599,24 +1548,26 @@ export default function ResumeBuilderPage() {
                 expanded={expandedSections.achievements}
                 toggle={() => toggleSection("achievements")}
               >
-                {resumeData.achievements.map((achievement, idx) => (
-                  <div key={idx} className="flex gap-2">
-                    <TextareaField
-                      value={achievement}
-                      onChange={(e) => {
-                        const newAchievements = [...resumeData.achievements];
-                        newAchievements[idx] = e;
-                        updateField("achievements", newAchievements);
-                      }}
-                      placeholder="Notable achievement..."
-                      // className="flex-1 px-4 py-2 rounded-xl border border-gray-300 focus:border-purple-500 focus:ring-1 focus:ring-purple-200 outline-none resize-none transition"
-                      rows="2"
-                    />
-                    <RemoveButton
-                      onClick={() => removeFromArray("achievements", idx)}
-                    />
-                  </div>
-                ))}
+                <div className="space-y-1 mb-2">
+                  {resumeData.achievements.map((achievement, idx) => (
+                    <div key={idx} className="flex gap-2">
+                      <TextareaField
+                        value={achievement}
+                        onChange={(e) => {
+                          const newAchievements = [...resumeData.achievements];
+                          newAchievements[idx] = e;
+                          updateField("achievements", newAchievements);
+                        }}
+                        placeholder="Notable achievement..."
+                        // className="flex-1 px-4 py-2 rounded-xl border border-gray-300 focus:border-purple-500 focus:ring-1 focus:ring-purple-200 outline-none resize-none transition"
+                        rows="2"
+                      />
+                      <RemoveButton
+                        onClick={() => removeFromArray("achievements", idx)}
+                      />
+                    </div>
+                  ))}
+                </div>
                 <AddButton
                   onClick={() => addToArray("achievements", "")}
                   text="Add Achievement"
@@ -1630,16 +1581,10 @@ export default function ResumeBuilderPage() {
                 toggle={() => toggleSection("volunteer")}
               >
                 {resumeData.volunteer.map((vol, idx) => (
-                  <div
+                  <SectionCard
                     key={vol.id}
-                    className="p-4 bg-gray-50 rounded-xl space-y-3 relative"
+                    onRemove={() => removeFromArray("volunteer", idx)}
                   >
-                    <div className="absolute top-1 right-4">
-                      <RemoveButton
-                        onClick={() => removeFromArray("volunteer", idx)}
-                      />
-                    </div>
-
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                       <InputField
                         label="Organization"
@@ -1711,38 +1656,40 @@ export default function ResumeBuilderPage() {
                     />
 
                     <div>
-                      <label className="text-sm font-medium text-gray-700 mb-2 block">
+                      <label className="block text-gray-700 font-semibold mb-1 text-sm">
                         Achievements
                       </label>
-                      {vol.achievements?.map((ach, aIdx) => (
-                        <div key={aIdx} className="flex gap-2">
-                          <TextareaField
-                            value={ach}
-                            onChange={(e) =>
-                              updateNestedArray(
-                                "volunteer",
-                                idx,
-                                "achievements",
-                                aIdx,
-                                e,
-                              )
-                            }
-                            placeholder="Achievement..."
-                            // className="flex-1 px-4 py-2 rounded-xl border border-gray-300 focus:border-purple-500 focus:ring-1 focus:ring-purple-200 outline-none resize-none transition"
-                            rows="2"
-                          />
-                          <RemoveButton
-                            onClick={() =>
-                              removeFromNestedArray(
-                                "volunteer",
-                                idx,
-                                "achievements",
-                                aIdx,
-                              )
-                            }
-                          />
-                        </div>
-                      ))}
+                      <div className="space-y-1 mb-2">
+                        {vol.achievements?.map((ach, aIdx) => (
+                          <div key={aIdx} className="flex gap-2">
+                            <TextareaField
+                              value={ach}
+                              onChange={(e) =>
+                                updateNestedArray(
+                                  "volunteer",
+                                  idx,
+                                  "achievements",
+                                  aIdx,
+                                  e,
+                                )
+                              }
+                              placeholder="Achievement..."
+                              // className="flex-1 px-4 py-2 rounded-xl border border-gray-300 focus:border-purple-500 focus:ring-1 focus:ring-purple-200 outline-none resize-none transition"
+                              rows="2"
+                            />
+                            <RemoveButton
+                              onClick={() =>
+                                removeFromNestedArray(
+                                  "volunteer",
+                                  idx,
+                                  "achievements",
+                                  aIdx,
+                                )
+                              }
+                            />
+                          </div>
+                        ))}
+                      </div>
                       <AddButton
                         onClick={() =>
                           addToNestedArray("volunteer", idx, "achievements", "")
@@ -1750,7 +1697,7 @@ export default function ResumeBuilderPage() {
                         text="Add Achievement"
                       />
                     </div>
-                  </div>
+                  </SectionCard>
                 ))}
                 <AddButton
                   onClick={() => addToArray("volunteer", templates.volunteer)}
@@ -1765,7 +1712,7 @@ export default function ResumeBuilderPage() {
                 toggle={() => toggleSection("hobbies")}
               >
                 {resumeData.hobbies.map((hobby, idx) => (
-                  <div key={idx} className="grid grid-cols-2 gap-3 items-end">
+                  <div key={idx} className="grid grid-cols-2 gap-2 items-end">
                     <InputField
                       label="Hobby"
                       value={hobby.name}
@@ -1774,7 +1721,7 @@ export default function ResumeBuilderPage() {
                       }
                       placeholder="Photography"
                     />
-                    <div className="flex gap-2 items-center">
+                    <div className="flex gap-2 items-end">
                       <InputField
                         label="Description"
                         value={hobby.description}
@@ -1807,16 +1754,10 @@ export default function ResumeBuilderPage() {
                 toggle={() => toggleSection("publications")}
               >
                 {resumeData.publications.map((pub, idx) => (
-                  <div
+                  <SectionCard
                     key={pub.id}
-                    className="p-4 bg-gray-50 rounded-xl space-y-3 relative"
+                    onRemove={() => removeFromArray("publications", idx)}
                   >
-                    <div className="absolute top-1 right-4">
-                      <RemoveButton
-                        onClick={() => removeFromArray("publications", idx)}
-                      />
-                    </div>
-
                     <InputField
                       label="Title"
                       value={pub.title}
@@ -1832,38 +1773,39 @@ export default function ResumeBuilderPage() {
                     />
 
                     <div>
-                      <label className="text-sm font-medium text-gray-700 mb-2 block">
+                      <label className="block text-gray-700 font-semibold mb-1 text-sm">
                         Authors
                       </label>
-                      {pub.authors?.map((author, aIdx) => (
-                        <div key={aIdx} className="flex gap-2 mb-2">
-                          <input
-                            type="text"
-                            value={author}
-                            onChange={(e) =>
-                              updateNestedArray(
-                                "publications",
-                                idx,
-                                "authors",
-                                aIdx,
-                                e.target.value,
-                              )
-                            }
-                            placeholder="Author name"
-                            className="flex-1 px-4 py-2 rounded-xl border border-gray-300 focus:border-purple-500 focus:ring-1 focus:ring-purple-200 outline-none transition"
-                          />
-                          <RemoveButton
-                            onClick={() =>
-                              removeFromNestedArray(
-                                "publications",
-                                idx,
-                                "authors",
-                                aIdx,
-                              )
-                            }
-                          />
-                        </div>
-                      ))}
+                      <div className="space-y-1 mb-2">
+                        {pub.authors?.map((author, aIdx) => (
+                          <div key={aIdx} className="flex gap-2">
+                            <InputField
+                              type="text"
+                              value={author}
+                              onChange={(e) =>
+                                updateNestedArray(
+                                  "publications",
+                                  idx,
+                                  "authors",
+                                  aIdx,
+                                  e.target.value,
+                                )
+                              }
+                              placeholder="Author name"
+                            />
+                            <RemoveButton
+                              onClick={() =>
+                                removeFromNestedArray(
+                                  "publications",
+                                  idx,
+                                  "authors",
+                                  aIdx,
+                                )
+                              }
+                            />
+                          </div>
+                        ))}
+                      </div>
                       <AddButton
                         onClick={() =>
                           addToNestedArray("publications", idx, "authors", "")
@@ -1929,7 +1871,7 @@ export default function ResumeBuilderPage() {
                         placeholder="10.1000/xyz123"
                       />
                     </div>
-                  </div>
+                  </SectionCard>
                 ))}
                 <AddButton
                   onClick={() =>
@@ -1948,7 +1890,7 @@ export default function ResumeBuilderPage() {
                   animate={{ opacity: 1, x: 0 }}
                   className="sticky top-[90px]"
                 >
-                  <div className="flex flex-col-reverse gap-2 sm:flex-col relative">
+                  <div className="relative flex flex-col-reverse gap-2 sm:flex-col">
                     <div className="flex flex-col gap-2">
                       <div className="flex items-center justify-between px-3">
                         <h2 className="text-base sm:text-lg font-bold text-gray-700 flex items-center gap-2">
@@ -1965,7 +1907,7 @@ export default function ResumeBuilderPage() {
                       </div>
 
                       {/* Preview Container with Scale */}
-                      <div className="bg-gray-100 rounded-xl overflow-auto scrollbar-hidden lg:h-[75vh]">
+                      <div className="rounded-xl overflow-auto scrollbar-hidden lg:h-[75vh]">
                         <div
                           className="origin-top m-3"
                           style={{
@@ -1984,7 +1926,7 @@ export default function ResumeBuilderPage() {
                       </div>
                     </div>
                     {/* Template Info */}
-                    <div className="text-purple-800 flex flex-col lg:flex-row items-start lg:items-center gap-3 lg:fixed lg:bottom-0 lg:right-0 p-3 bg-purple-50">
+                    <div className="lg:w-full text-purple-800 flex flex-col lg:flex-row items-start lg:justify-end lg:items-center gap-3 lg:fixed lg:bottom-0 lg:right-0 px-2 py-1 bg-purple-50">
                       <div className="text-xs flex items-center gap-2">
                         <span className="font-semibold min-w-fit">
                           Active Template:

@@ -213,6 +213,7 @@ export default function LoginPage() {
               autoComplete="email"
               id="email"
               icon={<Mail className="w-5 h-5" />}
+              variant="secondary"
             />
 
             <PasswordInput
@@ -225,6 +226,7 @@ export default function LoginPage() {
               showPassword={showPassword}
               onTogglePassword={() => setShowPassword(!showPassword)}
               id="password"
+              variant="secondary"
             />
 
             <div className="flex justify-end">
