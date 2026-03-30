@@ -40,7 +40,7 @@ import ResumeEditForm from "@/app/(protected)/tools/resume-parser/_shared/compon
 import ResumePreview, {
   PRINT_STYLES,
 } from "@/app/(protected)/tools/resume-parser/_shared/components/ResumePreview";
-import TemplateSelectorModal from "@/app/(protected)/tools/resume-parser/_shared/components/TemplateSelectorModal";
+import TemplateSelectorModal from "@/app/(protected)/tools/resume-parser/_shared/components/templateSelectorModal";
 
 // Local (builder-only) components
 import ResumeImportModal from "./components/ResumeImportModal";

@@ -48,7 +48,7 @@ import ResumeEditForm from "../_shared/components/ResumeEditForm";
 import ResumePreview, {
   PRINT_STYLES,
 } from "../_shared/components/ResumePreview";
-import TemplateSelectorModal from "../_shared/components/TemplateSelectorModal";
+import TemplateSelectorModal from "../_shared/components/templateSelectorModal";
 import { getUserProfile } from "@/lib/auth";
 import LoadingPage from "@/app/loading";
 
