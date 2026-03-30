@@ -47,7 +47,7 @@ export default function ResumeTemplate_1({ resumeData }) {
   return (
     <div className="resume-template bg-white text-black font-serif">
       {/* Page Container - US Letter dimensions */}
-      <div className="w-[8.5in] min-h-[11in] mx-auto p-[0in]">
+      <div className="w-[8.5in] min-h-[11in] mx-auto p-[0.5in]">
         {/* HEADER / CONTACT SECTION */}
         <header className="mb-2 pb-1">
           {/* Name */}
@@ -616,7 +616,7 @@ export default function ResumeTemplate_1({ resumeData }) {
       </div>
 
       {/* Print Styles */}
-      <style jsx>{`
+      <style>{`
         @media print {
           .resume-template {
             background: white !important;
@@ -657,7 +657,7 @@ export default function ResumeTemplate_1({ resumeData }) {
 
           /* Add page margins for print */
           @page {
-            margin: 0.5in;
+            margin: 0in;
             size: letter;
           }
         }

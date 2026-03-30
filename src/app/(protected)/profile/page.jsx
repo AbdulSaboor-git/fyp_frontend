@@ -18,7 +18,11 @@ import {
 import { getUserProfile, logoutUser } from "@/lib/auth";
 import { useRouter } from "next/navigation";
 import LoadingPage from "@/app/loading";
-import { ActionButton, BackButton } from "@/components/ui/components";
+import {
+  ActionButton,
+  BackButton,
+  PathTrack,
+} from "@/components/ui/components";
 import Header from "@/components/layout/header";
 import {
   ChangePasswordModal,
@@ -53,12 +57,19 @@ export default function ProfilePage() {
     return <LoadingPage />;
   }
 
+  const path = [
+    { label: "Home", onClick: () => router.push("/") },
+    { label: "Profile" },
+  ];
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 via-white to-pink-50">
       <Header user={user} />
-      <div className="max-w-7xl mx-auto py-4 sm:pb-12 sm:pt-6 px-4 sm:px-6">
-        <BackButton returnTo="Home" onClick={() => router.push("/")} />
-        <div className="grid lg:grid-cols-3 gap-6 sm:gap-8">
+      <div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 py-4 sm:pb-12 sm:pt-6">
+        {/* <BackButton returnTo="Home" onClick={() => router.push("/")} /> */}
+        <PathTrack path={path} className="mb-6" />
+
+        <div className="grid w-full max-w-5xl mx-auto lg:grid-cols-3 gap-6 sm:gap-8">
           {/* Left Column - Profile Card */}
           <div className="lg:col-span-1">
             <Motion.div

@@ -16,7 +16,7 @@ export default function Header({ user }) {
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
 
   const navLinks = [
-    { label: "Features", href: "/features" },
+    { label: "Tools", href: "/tools" },
     { label: "Pricing", href: "/pricing" },
     { label: "How It Works", href: "/#how-it-works" },
     { label: "About", href: "/about" },
@@ -94,7 +94,7 @@ export default function Header({ user }) {
                   <Motion.div
                     initial={{ opacity: 0, y: -10 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className=".profile-dropdown absolute right-0 mt-2 w-56 bg-white backdrop-blur-sm rounded-xl shadow-black/15 shadow-lg border border-gray-400/40 py-2"
+                    className=" absolute right-0 mt-2 w-56 bg-white backdrop-blur-sm rounded-xl shadow-black/15 shadow-lg border border-gray-400/40 py-2"
                   >
                     <button
                       onClick={() => {

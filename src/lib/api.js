@@ -10,7 +10,12 @@ export async function apiFetch(path, options = {}) {
   const buildHeaders = (token) => {
     const base = { ...(options.headers || {}) };
 
-    if (!(options.body instanceof FormData)) {
+    const isFormData =
+      typeof FormData !== "undefined" && options.body instanceof FormData;
+
+    if (isFormData) {
+      delete base["Content-Type"];
+    } else {
       base["Content-Type"] = "application/json";
     }
 

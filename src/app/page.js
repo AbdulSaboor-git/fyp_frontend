@@ -271,7 +271,7 @@ export default function LandingPage() {
         subtitle="Transform your resume in minutes. Get past ATS systems, impress recruiters, and land 3x more interviews with our intelligent resume optimizer."
         primaryCTA={{
           text: "Optimize Your Resume Free",
-          onClick: () => router.push(user ? "/optimize-resume" : "/register"),
+          onClick: () => router.push("/tools/optimize-resume"),
           icon: <Sparkles className="w-5 h-5" />,
         }}
         secondaryCTA={{

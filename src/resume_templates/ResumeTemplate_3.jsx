@@ -63,7 +63,7 @@ export default function ResumeTemplate_3({ resumeData }) {
 
   return (
     <div className="resume-template bg-white text-black">
-      <div className="w-[8.5in] min-h-[11in] mx-auto p-[0in]">
+      <div className="w-[8.5in] min-h-[11in] mx-auto p-[0.5in]">
         {/* HEADER */}
         <header className="mb-[12px]">
           {resumeData.contact?.name && (
@@ -389,7 +389,7 @@ export default function ResumeTemplate_3({ resumeData }) {
         </div>
       </div>
 
-      <style jsx>{`
+      <style>{`
         .resume-template {
           font-family: Georgia, "Times New Roman", serif;
         }
@@ -404,7 +404,7 @@ export default function ResumeTemplate_3({ resumeData }) {
           }
           @page {
             size: letter;
-            margin: 0.5in;
+            margin: 0in;
           }
           * {
             break-inside: avoid;

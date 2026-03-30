@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion as Motion } from "framer-motion";
-import { ArrowLeft, FileText, X } from "lucide-react";
+import { ArrowLeft, ChevronRight, FileText, X } from "lucide-react";
 import Loader from "../loader";
 import BrandLogo from "./logo";
 
@@ -588,23 +588,51 @@ export function Modal({
   );
 }
 
-export function BackButton({ onClick, className = "", returnTo = "Home" }) {
+export function BackButton({ onClick, className = "", returnTo = "" }) {
   return (
-    <div
-      className={`mb-6 sm:mb-8 flex items-center justify-between ${className}`}
-    >
+    <div className={`flex items-center justify-between ${className}`}>
       <button
         onClick={onClick}
         className="flex items-center gap-2 text-gray-600 hover:text-purple-600 transition-colors text-sm sm:text-base"
       >
         <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5" />
-        {returnTo == "Back" || returnTo == "back" ? (
+        {returnTo == "Back" || returnTo == "back" || returnTo === "" ? (
           <span className="font-medium">Go Back</span>
         ) : (
           <span className="font-medium">Back to {returnTo}</span>
         )}
       </button>
     </div>
+  );
+}
+
+export function PathTrack({ path = [], className = "" }) {
+  if (!path || path.length === 0) return null;
+
+  return (
+    <nav
+      className={`flex items-center gap-2 text-sm sm:text-base ${className}`}
+    >
+      {path.map((segment, index) => (
+        <div key={index} className="flex items-center gap-1 cursor-default">
+          {segment.onClick ? (
+            <button
+              onClick={segment.onClick}
+              className="text-gray-600 hover:text-purple-600 font-medium transition-colors truncate max-w-xs"
+            >
+              {segment.label}
+            </button>
+          ) : (
+            <span className="text-gray-600 font-medium truncate max-w-xs">
+              {segment.label}
+            </span>
+          )}
+          {index < path.length - 1 && (
+            <span className="text-gray-400">{<ChevronRight size={18} />}</span>
+          )}
+        </div>
+      ))}
+    </nav>
   );
 }
 

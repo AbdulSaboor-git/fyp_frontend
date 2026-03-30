@@ -8,20 +8,20 @@ export default function ProtectedLayout({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    const u = getCurrentUser();
-    if (u) {
-      setUser(u);
-      setLoading(false);
-    } else {
-      // Not logged in → redirect
-      logoutUser();
-    }
-  }, []);
+  // useEffect(() => {
+  //   const u = getCurrentUser();
+  //   if (u) {
+  //     setUser(u);
+  //     setLoading(false);
+  //   } else {
+  //     // Not logged in → redirect
+  //     logoutUser();
+  //   }
+  // }, []);
 
-  if (loading && !user) {
-    return <LoadingPage />;
-  }
+  // if (loading && !user) {
+  //   return <LoadingPage />;
+  // }
 
   return <main className="">{children}</main>;
 }

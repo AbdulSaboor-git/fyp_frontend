@@ -12,7 +12,7 @@ export default function Footer() {
     {
       title: "Product",
       links: [
-        { label: "Features", href: "/features" },
+        { label: "Tools", href: "/tools" },
         { label: "Pricing", href: "/pricing" },
         { label: "Resume Optimizer", href: "/optimize-resume" },
         { label: "Resume Builder", href: "/build-resume" },
