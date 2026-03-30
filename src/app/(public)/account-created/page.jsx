@@ -11,10 +11,10 @@ import {
   CardSection,
   SuccessCheck,
   Alert,
-  BrandLogo,
   PrimaryButton,
 } from "@/components/ui/components";
 import LoadingPage from "@/app/loading";
+import BrandLogo from "@/components/ui/logo";
 
 export default function AccountCreated() {
   const router = useRouter();
