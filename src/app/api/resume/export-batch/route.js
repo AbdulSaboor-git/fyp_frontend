@@ -229,6 +229,8 @@ export async function POST(request) {
 
   const zip = new JSZip();
   const errors = [];
+  let singlePdfBuffer = null;
+  let singlePdfName = null;
 
   try {
     for (const item of resumes) {
@@ -260,7 +262,13 @@ export async function POST(request) {
             resumeData.contact?.name?.replace(/[^a-z0-9]/gi, "_") || "resume"
           }_${id?.slice(0, 8) || "export"}.pdf`;
 
-        zip.file(safeName, pdfBuffer);
+        // For single resume, store the PDF buffer; for multiple, add to zip
+        if (resumes.length === 1) {
+          singlePdfBuffer = pdfBuffer;
+          singlePdfName = safeName;
+        } else {
+          zip.file(safeName, pdfBuffer);
+        }
       } catch (err) {
         console.error(`PDF failed for ${id}:`, err);
         errors.push({ id, error: err.message });
@@ -270,6 +278,25 @@ export async function POST(request) {
     await browser.close();
   }
 
+  // If only 1 resume was generated successfully, return it as a single PDF
+  if (resumes.length === 1) {
+    if (!singlePdfBuffer) {
+      return NextResponse.json(
+        { error: "PDF generation failed", details: errors },
+        { status: 500 },
+      );
+    }
+
+    return new NextResponse(singlePdfBuffer, {
+      status: 200,
+      headers: {
+        "Content-Type": "application/pdf",
+        "Content-Disposition": `attachment; filename="${singlePdfName}"`,
+      },
+    });
+  }
+
+  // For multiple resumes, return as zip
   if (Object.keys(zip.files).length === 0) {
     return NextResponse.json(
       { error: "All PDF generations failed", details: errors },
