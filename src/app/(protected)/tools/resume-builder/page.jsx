@@ -35,39 +35,27 @@ import {
   TEMPLATES,
   DEFAULT_TEMPLATE_ID,
 } from "@/resume_templates/hooks/templateRegistry";
-import { createDefaultResumeData } from "@/app/(protected)/tools/resume-parser/_shared/constants/schema";
 import ResumeEditForm from "@/app/(protected)/tools/resume-parser/_shared/components/ResumeEditForm";
 import ResumePreview, {
   PRINT_STYLES,
 } from "@/app/(protected)/tools/resume-parser/_shared/components/ResumePreview";
 import TemplateSelectorModal from "@/app/(protected)/tools/resume-parser/_shared/components/templateSelectorModal";
 
-// Dev fixtures (null in production)
-import { getDevResumeData } from "@/__dev__/fixtures/resumeFixtures";
-import ResumeImportDropzone from "../resume-parser/_shared/components/ResumeImportDropzone";
-import ImportResume from "./components/import_resume";
+import ImportAndParseResume from "@/components/ui/import_and_parse_resume";
+import AutoBreadcrumb from "@/components/layout/autoBreadcrumb";
 
 const PAGE_STATE = { SETUP: "setup", RESULTS: "results" };
 
 export default function ResumeBuilderPage() {
-  const router = useRouter();
-  const [user, setUser] = useState(null);
   const [selectedTemplate, setSelectedTemplate] = useState(DEFAULT_TEMPLATE_ID);
   const [showPreview, setShowPreview] = useState(true);
   const [showTemplateSelector, setShowTemplateSelector] = useState(false);
-  const [showImportModal, setShowImportModal] = useState(true);
   const [pageZoom, setPageZoom] = useState(0.7);
   const resumeRef = useRef(null);
   const [pageState, setPageState] = useState(PAGE_STATE.SETUP);
 
   // Resume editor state — seeded with dev fixture if env flag is set
   const editor = useResumeEditor();
-
-  useEffect(() => {
-    getUserProfileFromLocalStorage().then((profile) => {
-      if (profile) setUser(profile);
-    });
-  }, []);
 
   // Print handler
   const handlePrint = useReactToPrint({
@@ -105,18 +93,8 @@ export default function ResumeBuilderPage() {
       },
     ]);
 
-  const path = [
-    { label: "Home", onClick: () => router.push("/") },
-    { label: "Tools", onClick: () => router.push("/tools") },
-    {
-      label: "Resume Builder",
-    },
-  ];
-
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 via-blue-50 to-pink-50">
-      <Header user={user} />
-
       <div className="p-4 sm:p-6 lg:p-8 pb-2 sm:pb-4 lg:pb-14">
         <div className="max-w-7xl mx-auto relative">
           {/* Top bar */}
@@ -126,7 +104,7 @@ export default function ResumeBuilderPage() {
               // returnTo=""
               onClick={() => router.back()}
             /> */}
-            <PathTrack path={path} />
+            <AutoBreadcrumb />
             {/* {pageState === PAGE_STATE.RESULTS && (
               <div className="flex flex-wrap items-center gap-3 justify-end w-full">
                 <SecondaryButton
@@ -164,12 +142,14 @@ export default function ResumeBuilderPage() {
             size="lg"
           />
           {pageState === PAGE_STATE.SETUP && (
-            <ImportResume
+            <ImportAndParseResume
               handleResumeImport={handleResumeImport}
               handleBuildManually={handleBuildManually}
               selectedTemplate={selectedTemplate}
               setSelectedTemplate={setSelectedTemplate}
               setShowTemplateSelector={setShowTemplateSelector}
+              allowStartWithBlank={true}
+              allowTemplateSelection={true}
             />
           )}
 

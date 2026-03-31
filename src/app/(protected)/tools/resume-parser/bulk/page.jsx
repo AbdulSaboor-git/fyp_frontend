@@ -51,6 +51,8 @@ import ResumePreview, {
 import TemplateSelectorModal from "../_shared/components/templateSelectorModal";
 import { getUserProfile } from "@/lib/auth";
 import LoadingPage from "@/app/loading";
+import AutoBreadcrumb from "@/components/layout/autoBreadcrumb";
+import ImportAndParseResume from "@/components/ui/import_and_parse_resume";
 
 const MAX_FILES = 5;
 const ALLOWED_EXTS = /\.(pdf|docx)$/i;
@@ -210,9 +212,6 @@ export default function BulkParserPage() {
   const [savingIds, setSavingIds] = useState(new Set()); // queueItemIds currently saving
   const fileInputRef = useRef(null);
 
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
-
   const validateAndAddFiles = (newFiles) => {
     const errors = [];
     const valid = [];
@@ -235,6 +234,7 @@ export default function BulkParserPage() {
     if (!selectedFiles.length) return;
     queue.initQueue(selectedFiles);
     setPageState(PAGE_STATE.RESULTS);
+    scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const toggleSelect = (id) => {
@@ -369,34 +369,12 @@ export default function BulkParserPage() {
     );
   };
 
-  useEffect(() => {
-    async function fetchData() {
-      const data = await getUserProfile();
-      if (data) {
-        setUser(data);
-      }
-      setLoading(false);
-    }
-    fetchData();
-  }, []);
-
   // if (loading || !user) {
   //   return <LoadingPage />;
   // }
 
-  const path = [
-    { label: "Home", onClick: () => router.push("/") },
-    { label: "Tools", onClick: () => router.push("/tools") },
-    {
-      label: "Resume Parser",
-      onClick: () => router.push("/tools/resume-parser"),
-    },
-    { label: "Bulk" },
-  ];
-
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 via-blue-50 to-pink-50">
-      <Header user={user} />
       <AuthGate />
 
       <AnimatePresence>
@@ -415,7 +393,7 @@ export default function BulkParserPage() {
           {/* Top bar */}
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
             {/* <BackButton returnTo="" onClick={() => router.back()} /> */}
-            <PathTrack path={path} />
+            <AutoBreadcrumb />
 
             {/* <div className="flex items-center gap-1.5 text-sm text-gray-500">
               <span>Resume Parser</span>
@@ -452,198 +430,18 @@ export default function BulkParserPage() {
           {/* ── SETUP ──────────────────────────────────────────────────── */}
           <AnimatePresence mode="wait">
             {pageState === PAGE_STATE.SETUP && (
-              <Motion.div
-                key="setup"
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -16 }}
-                className="max-w-2xl mx-auto"
-              >
-                <div className="bg-white rounded-2xl shadow-sm border border-purple-100 overflow-hidden">
-                  <div className="bg-gradient-to-r from-purple-600 to-violet-600 px-6 py-5 text-white">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
-                        <FileText className="w-5 h-5" />
-                      </div>
-                      <div>
-                        <h1 className="text-lg font-bold">
-                          Bulk Resume Parser
-                        </h1>
-                        <p className="text-purple-200 text-sm">
-                          Parse up to {MAX_FILES} resumes at once
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="p-6 space-y-6">
-                    {/* Drop zone */}
-                    <div>
-                      <div className="flex items-center justify-between mb-2">
-                        <p className="text-sm font-semibold text-gray-700">
-                          Upload Resumes
-                        </p>
-                        <p className="text-xs text-gray-400">
-                          {selectedFiles.length}/{MAX_FILES} selected
-                        </p>
-                      </div>
-                      <div
-                        onClick={() =>
-                          selectedFiles.length < MAX_FILES &&
-                          fileInputRef.current?.click()
-                        }
-                        onDragOver={(e) => {
-                          e.preventDefault();
-                          setDragOver(true);
-                        }}
-                        onDragLeave={() => setDragOver(false)}
-                        onDrop={(e) => {
-                          e.preventDefault();
-                          setDragOver(false);
-                          validateAndAddFiles(Array.from(e.dataTransfer.files));
-                        }}
-                        className={[
-                          "rounded-xl border-2 border-dashed transition-all duration-200 cursor-pointer",
-                          dragOver
-                            ? "border-purple-500 bg-purple-50"
-                            : "border-gray-200 hover:border-purple-300 hover:bg-purple-50/30",
-                          selectedFiles.length >= MAX_FILES
-                            ? "opacity-50 pointer-events-none"
-                            : "",
-                        ].join(" ")}
-                      >
-                        <input
-                          ref={fileInputRef}
-                          type="file"
-                          multiple
-                          accept=".pdf,.docx"
-                          className="hidden"
-                          onChange={(e) =>
-                            validateAndAddFiles(
-                              Array.from(e.target.files || []),
-                            )
-                          }
-                        />
-                        <div className="flex flex-col items-center justify-center py-8 gap-2 text-center">
-                          <Upload className="w-8 h-8 text-gray-400" />
-                          <p className="text-sm font-semibold text-gray-600">
-                            {selectedFiles.length >= MAX_FILES
-                              ? `Maximum ${MAX_FILES} files selected`
-                              : "Drop resumes here or click to browse"}
-                          </p>
-                          <p className="text-xs text-gray-400">
-                            PDF or DOCX · max 5 MB each
-                          </p>
-                        </div>
-                      </div>
-
-                      {fileErrors.length > 0 && (
-                        <div className="mt-2 space-y-1">
-                          {fileErrors.map((err, i) => (
-                            <p
-                              key={i}
-                              className="text-xs text-red-600 flex items-center gap-1"
-                            >
-                              <AlertCircle className="w-3 h-3 shrink-0" /> {err}
-                            </p>
-                          ))}
-                        </div>
-                      )}
-
-                      {selectedFiles.length > 0 && (
-                        <div className="mt-3 space-y-1.5">
-                          {selectedFiles.map((f, idx) => (
-                            <div
-                              key={idx}
-                              className="flex items-center justify-between px-3 py-2 bg-gray-50 rounded-lg"
-                            >
-                              <div className="flex items-center gap-2 min-w-0">
-                                <FileText className="w-4 h-4 text-purple-500 shrink-0" />
-                                <span className="text-sm text-gray-700 truncate">
-                                  {f.name}
-                                </span>
-                                <span className="text-xs text-gray-400 shrink-0">
-                                  {fmtSize(f.size)}
-                                </span>
-                              </div>
-                              <button
-                                onClick={() =>
-                                  setSelectedFiles((p) =>
-                                    p.filter((_, i) => i !== idx),
-                                  )
-                                }
-                                className="p-1 hover:text-red-500 text-gray-400 transition-colors shrink-0"
-                              >
-                                <X className="w-4 h-4" />
-                              </button>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Template */}
-                    <div>
-                      <div className="flex items-center justify-between mb-2">
-                        <p className="text-sm font-semibold text-gray-700">
-                          Apply Template to All
-                        </p>
-                        <button
-                          onClick={() => setShowTemplateSelector(true)}
-                          className="text-xs text-purple-600 font-medium hover:underline"
-                        >
-                          Preview →
-                        </button>
-                      </div>
-                      <div className="grid grid-cols-1 gap-2">
-                        {TEMPLATES.map((t) => (
-                          <button
-                            key={t.id}
-                            onClick={() => setGlobalTemplate(t.id)}
-                            className={`flex items-center justify-between px-4 py-3 rounded-xl border-2 text-left transition-all ${globalTemplate === t.id ? "border-purple-500 bg-purple-50" : "border-gray-200 hover:border-purple-300"}`}
-                          >
-                            <div>
-                              <p className="text-sm font-semibold text-gray-800">
-                                {t.name}
-                              </p>
-                              <p className="text-xs text-gray-500">
-                                {t.description}
-                              </p>
-                            </div>
-                            {globalTemplate === t.id && (
-                              <div className="w-5 h-5 rounded-full bg-purple-600 flex items-center justify-center shrink-0">
-                                <svg
-                                  className="w-3 h-3 text-white"
-                                  fill="currentColor"
-                                  viewBox="0 0 20 20"
-                                >
-                                  <path
-                                    fillRule="evenodd"
-                                    d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                                    clipRule="evenodd"
-                                  />
-                                </svg>
-                              </div>
-                            )}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    <button
-                      onClick={handleStartParsing}
-                      disabled={!selectedFiles.length}
-                      className="w-full py-3 rounded-xl bg-purple-600 text-white font-semibold hover:bg-purple-700 transition-all disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-                    >
-                      <FileText className="w-4 h-4" />
-                      Parse{" "}
-                      {selectedFiles.length > 0
-                        ? `${selectedFiles.length} Resume${selectedFiles.length > 1 ? "s" : ""}`
-                        : "Resumes"}
-                    </button>
-                  </div>
-                </div>
-              </Motion.div>
+              <ImportAndParseResume
+                bulkImport={true}
+                maxFiles={MAX_FILES}
+                allowStartWithBlank={false}
+                allowTemplateSelection={true}
+                selectedTemplate={globalTemplate}
+                setShowTemplateSelector={setShowTemplateSelector}
+                setSelectedTemplate={setGlobalTemplate}
+                selectedFiles={selectedFiles}
+                setSelectedFiles={setSelectedFiles}
+                handleResumeImport={handleStartParsing}
+              />
             )}
 
             {/* ── RESULTS ────────────────────────────────────────────── */}

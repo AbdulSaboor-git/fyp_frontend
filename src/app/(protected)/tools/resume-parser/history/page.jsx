@@ -32,6 +32,7 @@ import { useGuestResumes } from "../_shared/hooks/useGuestResumes";
 import { getTemplate } from "@/resume_templates/hooks/templateRegistry";
 import { getUserProfile } from "@/lib/auth";
 import LoadingPage from "@/app/loading";
+import AutoBreadcrumb from "@/components/layout/autoBreadcrumb";
 
 function isLoggedIn() {
   if (typeof window === "undefined") return false;
@@ -121,9 +122,6 @@ export default function HistoryPage() {
   const [deleting, setDeleting] = useState(null);
   const [page, setPage] = useState(1);
 
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
-
   // Load on mount and when filters change
   useEffect(() => {
     if (loggedIn) {
@@ -165,42 +163,18 @@ export default function HistoryPage() {
     setDeleting(null);
   };
 
-  useEffect(() => {
-    async function fetchData() {
-      const data = await getUserProfile();
-      if (data) {
-        setUser(data);
-      }
-      setLoading(false);
-    }
-    fetchData();
-  }, []);
-
   // if (loading || !user) {
   //   return <LoadingPage />;
   // }
 
-  const path = [
-    { label: "Home", onClick: () => router.push("/") },
-    { label: "Tools", onClick: () => router.push("/tools") },
-    {
-      label: "Resume Parser",
-      onClick: () => router.push("/tools/resume-parser"),
-    },
-    { label: "History" },
-  ];
-
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 via-blue-50 to-pink-50">
-      <Header user={user} />
-
       <div className="p-4 sm:p-6 lg:p-8 pb-14">
         <div className="max-w-7xl mx-auto">
           {/* Top bar */}
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
             {/* <BackButton returnTo="" onClick={() => router.back()} /> */}
-            <PathTrack path={path} />
-
+            <AutoBreadcrumb />
             <h1 className="text-xl font-bold text-gray-800 flex items-center gap-2">
               <FileText className="w-5 h-5 text-purple-600" />
               Resume History

@@ -1,6 +1,6 @@
 // ==========================================
 // HEADER COMPONENT
-
+"use client";
 import { ChevronDown, FileText, X, Menu, User, LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -8,9 +8,11 @@ import { motion as Motion } from "framer-motion";
 import { logoutUser } from "@/lib/auth";
 import { PrimaryButton } from "@/components/ui/components";
 import BrandLogo from "../ui/logo";
+import { useAuth } from "@/context/AuthProvider";
 
 // ==========================================
-export default function Header({ user }) {
+export default function Header() {
+  const { user, loading } = useAuth();
   const router = useRouter();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
@@ -57,7 +59,20 @@ export default function Header({ user }) {
 
           {/* Desktop Auth Buttons */}
           <div className="hidden lg:flex items-center gap-4">
-            {user ? (
+            {loading ? (
+              <div className="flex items-center gap-3 px-4 py-2">
+                {/* avatar skeleton */}
+                <div className="w-9 h-9 rounded-full skeleton" />
+
+                {/* text skeleton */}
+                <div className="hidden sm:flex flex-col gap-2">
+                  <div className="h-3 w-24 rounded skeleton" />
+                  <div className="h-3 w-32 rounded skeleton" />
+                </div>
+                {/* chevron skeleton */}
+                <div className="w-4 h-4 rounded skeleton" />
+              </div>
+            ) : user ? (
               <div className="relative">
                 <button
                   onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
@@ -67,15 +82,16 @@ export default function Header({ user }) {
                     {user?.avatarUrl ? (
                       <img
                         src={user.avatarUrl}
-                        className=" w-full h-full object-cover rounded-full"
+                        className="w-full h-full object-cover rounded-full"
                         alt="profile picture"
                       />
                     ) : (
                       <span className="text-sm">
                         {(user?.name || "U").charAt(0)}
                       </span>
-                    )}{" "}
+                    )}
                   </div>
+
                   <div className="hidden sm:flex flex-col text-left">
                     <span className="text-sm text-gray-700 font-semibold">
                       {user?.name ?? "User"}
@@ -86,7 +102,9 @@ export default function Header({ user }) {
                   </div>
 
                   <ChevronDown
-                    className={`w-4 h-4 text-gray-600 ${profileDropdownOpen ? "-rotate-180" : ""} transition-all duration-200`}
+                    className={`w-4 h-4 text-gray-600 ${
+                      profileDropdownOpen ? "-rotate-180" : ""
+                    } transition-all duration-200`}
                   />
                 </button>
 
@@ -190,7 +208,7 @@ export default function Header({ user }) {
                     )}{" "}
                   </div>
                   <div className="flex flex-col">
-                    <span className="text-sm font-medium">
+                    <span className="text-sm text-gray-700  font-medium">
                       {user?.name ?? "User"}
                     </span>
                     <span className="text-xs text-gray-500">

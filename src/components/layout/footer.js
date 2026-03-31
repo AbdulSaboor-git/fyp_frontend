@@ -1,6 +1,6 @@
 // ==========================================
 // FOOTER COMPONENT
-
+"use client";
 import { FileText, Github, Linkedin, Twitter } from "lucide-react";
 import { useRouter } from "next/navigation";
 

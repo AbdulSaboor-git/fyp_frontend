@@ -33,6 +33,7 @@ import Header from "@/components/layout/header";
 import { BackButton, PathTrack } from "@/components/ui/components";
 import { IoBag } from "react-icons/io5";
 import { getUserProfile } from "@/lib/auth";
+import AutoBreadcrumb from "@/components/layout/autoBreadcrumb";
 
 // =============================================================================
 // TOOLS REGISTRY — add new tools here only
@@ -272,9 +273,7 @@ function ToolCard({ tool, index }) {
 // =============================================================================
 export default function ToolsPage() {
   const [activeCategory, setActiveCategory] = useState("all");
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const router = useRouter();
+
   const filtered = TOOLS.filter(
     (t) => activeCategory === "all" || t.category === activeCategory,
   );
@@ -287,25 +286,20 @@ export default function ToolsPage() {
     (t) => t.status === "available" || t.status === "beta",
   ).length;
 
-  const path = [
-    { label: "Home", onClick: () => router.push("/") },
-    { label: "Tools" },
-  ];
-
-  useEffect(() => {
-    async function fetchData() {
-      const data = await getUserProfile();
-      if (data) {
-        setUser(data);
-      }
-      setLoading(false);
-    }
-    fetchData();
-  }, []);
+  // useEffect(() => {
+  //   async function fetchData() {
+  //     const data = await getUserProfile();
+  //     if (data) {
+  //       setUser(data);
+  //     }
+  //     setLoading(false);
+  //   }
+  //   fetchData();
+  // }, []);
 
   return (
     <div className="min-h-screen bg-[#fafafa]">
-      <Header user={user} />
+      {/* <Header user={user} /> */}
 
       {/* Hero */}
       <div className="relative overflow-hidden border-b border-gray-100 bg-white">
@@ -330,7 +324,7 @@ export default function ToolsPage() {
         />
 
         <div className="relative max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 py-16 text-center">
-          <PathTrack path={path} />
+          <AutoBreadcrumb />
 
           <Motion.div
             initial={{ opacity: 0, y: 16 }}

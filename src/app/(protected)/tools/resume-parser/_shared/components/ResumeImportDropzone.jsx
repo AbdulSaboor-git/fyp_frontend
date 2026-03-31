@@ -24,9 +24,11 @@ import {
   AlertCircle,
   Loader2,
   X,
+  FileText,
 } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { normalizeParserOutput } from "../constants/schema";
+const ALLOWED_EXTS = /\.(pdf|docx)$/i;
 
 const fmtSize = (bytes) => {
   if (bytes < 1024) return `${bytes} B`;
@@ -63,13 +65,42 @@ export default function ResumeImportDropzone({
   disabled = false,
   label,
   compact = false,
+  bulkImport = false,
+  maxFiles = 5,
+  selectedFiles = [],
+  setSelectedFiles,
 }) {
   const fileInputRef = useRef(null);
   const [dragOver, setDragOver] = useState(false);
   const [file, setFile] = useState(null);
   const [status, setStatus] = useState(DROPZONE_STATUS.IDLE);
   const [errorMsg, setErrorMsg] = useState("");
+  const [fileErrors, setFileErrors] = useState([]);
   const [confidence, setConfidence] = useState(null);
+
+  const validateAndAddFiles = (newFiles) => {
+    const errors = [];
+    const valid = [];
+    for (const f of newFiles) {
+      if (!ALLOWED_EXTS.test(f.name)) {
+        errors.push(`${f.name}: Only PDF and DOCX files are supported.`);
+        continue;
+      }
+      if (f.size > 5 * 1024 * 1024) {
+        errors.push(`${f.name}: File must be under 5 MB.`);
+        continue;
+      }
+      valid.push(f);
+    }
+    if (errors.length > 0) {
+      setStatusWithCallback(DROPZONE_STATUS.ERROR);
+    } else {
+      setStatusWithCallback(DROPZONE_STATUS.IDLE);
+    }
+    setFileErrors(errors);
+    setSelectedFiles((prev) => [...prev, ...valid].slice(0, maxFiles));
+    onError?.(errors.join(" "));
+  };
 
   const setStatusWithCallback = (s) => {
     setStatus(s);
@@ -94,8 +125,9 @@ export default function ResumeImportDropzone({
   const onDrop = (e) => {
     e.preventDefault();
     setDragOver(false);
+    bulkImport && validateAndAddFiles(Array.from(e.dataTransfer.files));
     const f = e.dataTransfer.files[0];
-    if (f) handleFileSelect(f);
+    if (f && !bulkImport) handleFileSelect(f);
   };
 
   const clearFile = (e) => {
@@ -170,11 +202,25 @@ export default function ResumeImportDropzone({
 
   return (
     <div className="space-y-3 ">
-      {label && <p className="text-sm font-semibold text-gray-700">{label}</p>}
+      <div className="flex gap-2 items-center justify-between">
+        {label && (
+          <p className="text-sm font-semibold text-gray-700">{label}</p>
+        )}
+        {bulkImport && (
+          <p className="text-xs text-gray-400">
+            {selectedFiles.length}/{maxFiles} selected
+          </p>
+        )}
+      </div>
 
       {/* Drop Zone */}
       <div
-        onClick={() => isInteractive && fileInputRef.current?.click()}
+        onClick={() =>
+          isInteractive &&
+          (bulkImport
+            ? selectedFiles.length < maxFiles && fileInputRef.current?.click()
+            : fileInputRef.current?.click())
+        }
         onDragOver={(e) => {
           if (!isInteractive) return;
           e.preventDefault();
@@ -192,21 +238,36 @@ export default function ResumeImportDropzone({
               : isError
                 ? "border-red-300 bg-red-50/30"
                 : "border-gray-200 bg-gray-50 hover:border-purple-300 hover:bg-purple-50/40",
+          selectedFiles.length >= maxFiles
+            ? "opacity-50 pointer-events-none"
+            : "",
           isParsing ? "opacity-80" : "",
         ].join(" ")}
       >
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept=".pdf,.docx"
-          className="hidden"
-          onChange={(e) =>
-            e.target.files?.[0] && handleFileSelect(e.target.files[0])
-          }
-        />
-
+        {bulkImport ? (
+          <input
+            ref={fileInputRef}
+            type="file"
+            multiple
+            accept=".pdf,.docx"
+            className="hidden"
+            onChange={(e) =>
+              validateAndAddFiles(Array.from(e.target.files || []))
+            }
+          />
+        ) : (
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".pdf,.docx"
+            className="hidden"
+            onChange={(e) =>
+              e.target.files?.[0] && handleFileSelect(e.target.files[0])
+            }
+          />
+        )}
         {/* Clear button */}
-        {file && isInteractive && (
+        {file && isInteractive && !bulkImport && (
           <button
             onClick={clearFile}
             className="absolute top-2 right-2 p-1 rounded-full bg-white shadow text-gray-400 hover:text-red-500 transition-colors z-10"
@@ -267,7 +328,18 @@ export default function ResumeImportDropzone({
 
           {/* Text */}
           <AnimatePresence mode="wait">
-            {isParsing ? (
+            {bulkImport ? (
+              <>
+                <p className="text-sm font-semibold text-gray-600">
+                  {selectedFiles.length >= maxFiles
+                    ? `Maximum ${maxFiles} files selected`
+                    : "Drop resumes here or click to browse"}
+                </p>
+                <p className="text-xs text-gray-400">
+                  PDF or DOCX · max 5 MB each
+                </p>
+              </>
+            ) : isParsing ? (
               <Motion.div
                 key="p-text"
                 initial={{ opacity: 0 }}
@@ -326,7 +398,27 @@ export default function ResumeImportDropzone({
 
       {/* Error banner */}
       <AnimatePresence>
-        {isError && errorMsg && (
+        {bulkImport && fileErrors.length > 0 && (
+          <div className="mt-2 space-y-1">
+            {fileErrors.map((err, i) => (
+              <div
+                key={i}
+                className="text-xs text-red-600 flex items-center gap-1"
+              >
+                <Motion.div
+                  initial={{ opacity: 0, y: -4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0 }}
+                  className="flex items-start gap-2 text-xs text-red-600 bg-red-50 border border-red-100 rounded-lg px-3 py-2.5"
+                >
+                  <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                  <span>{err}</span>
+                </Motion.div>
+              </div>
+            ))}
+          </div>
+        )}
+        {!bulkImport && isError && errorMsg && (
           <Motion.div
             initial={{ opacity: 0, y: -4 }}
             animate={{ opacity: 1, y: 0 }}
@@ -339,23 +431,52 @@ export default function ResumeImportDropzone({
         )}
       </AnimatePresence>
 
+      {bulkImport && selectedFiles.length > 0 && (
+        <div className="mt-3 space-y-1.5">
+          {selectedFiles.map((f, idx) => (
+            <div
+              key={idx}
+              className="flex items-center justify-between px-3 py-2 bg-gray-50 rounded-lg"
+            >
+              <div className="flex items-center gap-2 min-w-0">
+                <FileText className="w-4 h-4 text-purple-500 shrink-0" />
+                <span className="text-sm text-gray-700 truncate">{f.name}</span>
+                <span className="text-xs text-gray-400 shrink-0">
+                  {fmtSize(f.size)}
+                </span>
+              </div>
+              <button
+                onClick={() =>
+                  setSelectedFiles((p) => p.filter((_, i) => i !== idx))
+                }
+                className="p-1 hover:text-red-500 text-gray-400 transition-colors shrink-0"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+
       {/* Parse button */}
-      <button
-        onClick={handleParse}
-        disabled={!file || isParsing || isSuccess || disabled}
-        className="w-full py-2.5 rounded-xl bg-purple-600 text-white text-sm font-semibold
+      {!bulkImport && (
+        <button
+          onClick={handleParse}
+          disabled={!file || isParsing || isSuccess || disabled}
+          className="w-full py-2.5 rounded-xl bg-purple-600 text-white text-sm font-semibold
           hover:bg-purple-700 active:scale-[0.98] transition-all duration-150
           disabled:opacity-40 disabled:cursor-not-allowed disabled:scale-100
           flex items-center justify-center gap-2"
-      >
-        {isParsing ? (
-          <>
-            <Loader2 className="w-4 h-4 animate-spin" /> Parsing…
-          </>
-        ) : (
-          "Parse Resume"
-        )}
-      </button>
+        >
+          {isParsing ? (
+            <>
+              <Loader2 className="w-4 h-4 animate-spin" /> Parsing…
+            </>
+          ) : (
+            "Parse Resume"
+          )}
+        </button>
+      )}
     </div>
   );
 }

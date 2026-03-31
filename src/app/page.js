@@ -26,26 +26,9 @@ import {
 } from "lucide-react";
 import { getUserProfileFromLocalStorage } from "@/lib/auth";
 import LoadingPage from "./loading";
-import Header from "@/components/layout/header";
-import Footer from "@/components/layout/footer";
 
 export default function LandingPage() {
   const router = useRouter();
-  const [user, setUser] = useState(null);
-  const [loadingUser, setLoadingUser] = useState(true);
-
-  useEffect(() => {
-    const u = getUserProfileFromLocalStorage();
-    u.then((profile) => {
-      if (profile) {
-        setUser(profile);
-        setLoadingUser(false);
-      } else {
-        setUser(null);
-        setLoadingUser(false);
-      }
-    });
-  }, []);
 
   const features = [
     {
@@ -248,15 +231,8 @@ export default function LandingPage() {
     },
   ];
 
-  if (loadingUser) {
-    return <LoadingPage />;
-  }
-
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 via-blue-50 to-pink-50">
-      {/* HEADER */}
-      <Header user={user} />
-
       {/* HERO SECTION */}
       <Hero
         title={
@@ -456,7 +432,7 @@ export default function LandingPage() {
         subtitle="Join thousands of successful job seekers who transformed their careers with Resume AI"
         primaryCTA={{
           text: "Start Optimizing Free",
-          onClick: () => router.push(user ? "/optimize-resume" : "/register"),
+          onClick: () => router.push("/optimize-resume"),
           icon: <ArrowRight className="w-5 h-5" />,
         }}
         secondaryCTA={{
@@ -464,9 +440,6 @@ export default function LandingPage() {
           onClick: () => router.push("/pricing"),
         }}
       />
-
-      {/* FOOTER */}
-      <Footer />
     </div>
   );
 }

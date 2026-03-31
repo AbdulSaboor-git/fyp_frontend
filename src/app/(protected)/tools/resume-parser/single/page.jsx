@@ -48,6 +48,8 @@ import ResumePreview, {
 import TemplateSelectorModal from "../_shared/components/templateSelectorModal";
 import { getUserProfile } from "@/lib/auth";
 import LoadingPage from "@/app/loading";
+import AutoBreadcrumb from "@/components/layout/autoBreadcrumb";
+import ImportAndParseResume from "@/components/ui/import_and_parse_resume";
 
 const PAGE_STATE = { SETUP: "setup", RESULTS: "results" };
 
@@ -154,35 +156,13 @@ export default function SingleParserPage() {
   const isResults = pageState === PAGE_STATE.RESULTS;
   const isSaved = !!savedResumeId;
 
-  useEffect(() => {
-    async function fetchData() {
-      const data = await getUserProfile();
-      if (data) {
-        setUser(data);
-      }
-      setLoading(false);
-    }
-    fetchData();
-  }, []);
-
   // if (loading || !user) {
   //   return <LoadingPage />;
   // }
 
-  const path = [
-    { label: "Home", onClick: () => router.push("/") },
-    { label: "Tools", onClick: () => router.push("/tools") },
-    {
-      label: "Resume Parser",
-      onClick: () => router.push("/tools/resume-parser"),
-    },
-    { label: "Single" },
-  ];
-
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 via-blue-50 to-pink-50">
       <AuthGate />
-      <Header user={user} />
 
       <div className="p-4 sm:p-6 lg:p-8 pb-14">
         <div className="max-w-7xl mx-auto">
@@ -190,7 +170,7 @@ export default function SingleParserPage() {
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
             {/* <BackButton returnTo="" onClick={() => router.back()} /> */}
 
-            <PathTrack path={path} />
+            <AutoBreadcrumb />
 
             {/* <div className="flex justify-start items-center gap-1.5 text-sm text-gray-500">
               <span>Resume Parser</span>
@@ -305,89 +285,14 @@ export default function SingleParserPage() {
           {/* ── SETUP ──────────────────────────────────────────────────── */}
           <AnimatePresence mode="wait">
             {pageState === PAGE_STATE.SETUP && (
-              <Motion.div
-                key="setup"
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -16 }}
-                transition={{ duration: 0.3 }}
-                className="max-w-xl mx-auto"
-              >
-                <div className="bg-white rounded-2xl shadow-sm border border-purple-100 overflow-hidden">
-                  <div className="bg-gradient-to-r from-purple-600 to-violet-600 px-6 py-5 text-white">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
-                        <FileText className="w-5 h-5" />
-                      </div>
-                      <div>
-                        <h1 className="text-lg font-bold">
-                          Single Resume Parser
-                        </h1>
-                        <p className="text-purple-200 text-sm">
-                          Upload a resume to parse and format it
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="p-6 space-y-6">
-                    <ResumeImportDropzone
-                      label="Upload Resume"
-                      onParsed={handleParsed}
-                      onError={(msg) => console.warn("Parse error:", msg)}
-                    />
-
-                    <div>
-                      <p className="text-sm font-semibold text-gray-700 mb-2">
-                        Select Template
-                      </p>
-                      <div className="grid grid-cols-1 gap-2">
-                        {TEMPLATES.map((t) => (
-                          <button
-                            key={t.id}
-                            onClick={() => setSelectedTemplate(t.id)}
-                            className={`flex items-center justify-between px-4 py-3 rounded-xl border-2 text-left transition-all ${
-                              selectedTemplate === t.id
-                                ? "border-purple-500 bg-purple-50"
-                                : "border-gray-200 hover:border-purple-300"
-                            }`}
-                          >
-                            <div>
-                              <p className="text-sm font-semibold text-gray-800">
-                                {t.name}
-                              </p>
-                              <p className="text-xs text-gray-500">
-                                {t.description}
-                              </p>
-                            </div>
-                            {selectedTemplate === t.id && (
-                              <div className="w-5 h-5 rounded-full bg-purple-600 flex items-center justify-center shrink-0">
-                                <svg
-                                  className="w-3 h-3 text-white"
-                                  fill="currentColor"
-                                  viewBox="0 0 20 20"
-                                >
-                                  <path
-                                    fillRule="evenodd"
-                                    d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                                    clipRule="evenodd"
-                                  />
-                                </svg>
-                              </div>
-                            )}
-                          </button>
-                        ))}
-                      </div>
-                      <button
-                        onClick={() => setShowTemplateSelector(true)}
-                        className="mt-2 text-xs text-purple-600 font-medium hover:underline"
-                      >
-                        Preview templates →
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </Motion.div>
+              <ImportAndParseResume
+                selectedTemplate={selectedTemplate}
+                setSelectedTemplate={setSelectedTemplate}
+                setShowTemplateSelector={setShowTemplateSelector}
+                handleResumeImport={handleParsed}
+                allowStartWithBlank={false}
+                allowTemplateSelection={true}
+              />
             )}
 
             {/* ── RESULTS ──────────────────────────────────────────────── */}

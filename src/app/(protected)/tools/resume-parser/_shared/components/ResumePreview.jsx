@@ -79,7 +79,7 @@ export default function ResumePreview({
       className="sticky top-[90px]"
     >
       <div className="relative flex flex-col-reverse gap-4 md:flex-col">
-        <div className="flex flex-col gap-6 lg:gap-8">
+        <div className="flex flex-col gap-6 lg:gap-4">
           {/* Header row */}
           <div
             className="lg:sticky lg:top-24 px-6 py-3  rounded-full shadow-sm border border-white bg-purple-50/30 backdrop-blur-sm lg:z-50 

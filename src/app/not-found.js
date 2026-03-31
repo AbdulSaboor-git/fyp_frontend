@@ -1,44 +1,29 @@
 "use client";
 
 import { motion as Motion } from "framer-motion";
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { FileQuestion, Home } from "lucide-react";
-import Header from "@/components/layout/header";
-import { getUserProfile } from "@/lib/auth";
-import LoadingPage from "./loading";
-import { BackButton, PrimaryButton } from "@/components/ui/components";
+import {
+  BackButton,
+  PathTrack,
+  PrimaryButton,
+} from "@/components/ui/components";
+import AutoBreadcrumb from "@/components/layout/autoBreadcrumb";
 
 export default function NotFoundPage() {
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
   const router = useRouter();
-
-  useEffect(() => {
-    async function fetchData() {
-      const data = await getUserProfile();
-      if (data) {
-        setUser(data);
-      }
-      setLoading(false);
-    }
-    fetchData();
-  }, []);
-
-  if (loading) {
-    return <LoadingPage />;
-  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 via-white to-pink-50 relative overflow-hidden">
-      <Header user={user} />
-      <div className="max-w-7xl mx-auto p-4 sm:p-6">
-        <BackButton
+      <div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 ">
+        {/* <BackButton
           onClick={() => {
             router.back();
           }}
           returnTo="back"
-        />
+        /> */}
+
+        <AutoBreadcrumb />
 
         {/* Main Content */}
         <div className="relative z-10 min-h-[calc(100vh-180px)] sm:min-h-[calc(100vh-200px)] flex items-center justify-center px-4">

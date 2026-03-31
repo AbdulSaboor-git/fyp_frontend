@@ -4,7 +4,9 @@ import { useState } from "react";
 import { motion as Motion } from "framer-motion";
 import Header from "@/components/layout/header";
 import { PrimaryButton, SecondaryButton } from "@/components/ui/components";
-
+import AutoBreadcrumb from "@/components/layout/autoBreadcrumb";
+import ImportAndParseResume from "@/components/ui/import_and_parse_resume";
+const PAGE_STATE = { SETUP: "setup", RESULTS: "results" };
 // ---------------- MOCK DATA ----------------
 const mockAnalysis = {
   score: 78,
@@ -140,15 +142,27 @@ function UploadSection({ onAnalyze }) {
 
 export default function ResumeQualityChecker() {
   const [analysis, setAnalysis] = useState(null);
+  const [pageState, setPageState] = useState(PAGE_STATE.SETUP);
+
+  const handleResumeImport = (parsedData) => {
+    setPageState(PAGE_STATE.RESULTS);
+    scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 via-white to-pink-50">
-      <Header />
+      <div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
+        <AutoBreadcrumb />
 
-      <div className="max-w-7xl mx-auto p-6 space-y-6">
-        {!analysis ? (
-          <UploadSection onAnalyze={() => setAnalysis(mockAnalysis)} />
-        ) : (
+        {pageState === PAGE_STATE.SETUP && (
+          <ImportAndParseResume
+            handleResumeImport={handleResumeImport}
+            allowStartWithBlank={false}
+            allowTemplateSelection={false}
+          />
+        )}
+
+        {pageState === PAGE_STATE.RESULTS && (
           <>
             {/* TOP DASHBOARD */}
             <div className="grid lg:grid-cols-3 gap-6 items-center">

@@ -21,6 +21,8 @@ import {
   FormContainer,
 } from "@/components/ui/components";
 import BrandLogo from "@/components/ui/logo";
+import { useAuth } from "@/context/AuthProvider";
+import { getUserProfile, getUserProfileFromLocalStorage } from "@/lib/auth";
 
 export default function LoginPage() {
   const [form, setForm] = useState({ email: "", password: "" });
@@ -28,7 +30,7 @@ export default function LoginPage() {
   const [verifyEmail, setVerifyEmail] = useState(false);
   const [loading, setLoading] = useState(false);
   const [googleReady, setGoogleReady] = useState(false);
-
+  const { setUser } = useAuth();
   const googleButtonRef = useRef(null);
   const router = useRouter();
 
@@ -46,6 +48,19 @@ export default function LoginPage() {
     window.addEventListener("google-gsi-loaded", handleLoaded);
     return () => window.removeEventListener("google-loaded", handleLoaded);
   }, []);
+
+  async function onLogin(data) {
+    localStorage.setItem("resumeai-accessToken", data.accessToken);
+    localStorage.setItem("resumeai-refreshToken", data.refreshToken);
+
+    const user = await getUserProfile(); // <-- must await
+
+    if (user) {
+      setUser(user);
+    }
+
+    router.push("/");
+  }
 
   useEffect(() => {
     let interval;
@@ -89,11 +104,7 @@ export default function LoginPage() {
           return;
         }
 
-        localStorage.setItem("resumeai-accessToken", data.accessToken);
-        localStorage.setItem("resumeai-refreshToken", data.refreshToken);
-
-        // toast.success("Welcome back!");
-        router.push("/");
+        onLogin(data);
       } catch (err) {
         toast.error("Google login failed");
       } finally {
@@ -169,11 +180,7 @@ export default function LoginPage() {
         return;
       }
 
-      localStorage.setItem("resumeai-accessToken", data.accessToken);
-      localStorage.setItem("resumeai-refreshToken", data.refreshToken);
-
-      // toast.success("Welcome back!");
-      router.push("/");
+      onLogin(data);
     } catch {
       toast.error("Something went wrong!");
     } finally {

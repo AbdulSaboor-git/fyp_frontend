@@ -2,6 +2,9 @@ import "./globals.css";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import Script from "next/script";
+import { AuthProvider } from "@/context/AuthProvider";
+import Header from "@/components/layout/header";
+import Footer from "@/components/layout/footer";
 
 export const metadata = {
   title: "Create Next App",
@@ -11,16 +14,17 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <head>
-        {/* Google Identity Services */}
+      <body style={{ background: "#ffffff" }}>
         <Script
           src="https://accounts.google.com/gsi/client"
           strategy="afterInteractive"
         />
-      </head>
 
-      <body>
-        {children}
+        <AuthProvider>
+          <Header />
+          {children}
+          <Footer />
+        </AuthProvider>
 
         <ToastContainer
           position="top-center"
