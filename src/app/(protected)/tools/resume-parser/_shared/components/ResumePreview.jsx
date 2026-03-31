@@ -134,7 +134,7 @@ export default function ResumePreview({
           </div>
 
           {/* Preview container */}
-          <div className="overflow-auto scrollbar-hidden">
+          <div className="overflow-auto scrollbar-hidden pb-6">
             <div
               className="origin-top-left mx-3"
               style={{

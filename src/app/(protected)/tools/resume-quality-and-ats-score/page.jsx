@@ -165,7 +165,7 @@ export default function ResumeQualityChecker() {
         {pageState === PAGE_STATE.RESULTS && (
           <>
             {/* TOP DASHBOARD */}
-            <div className="grid lg:grid-cols-3 gap-6 items-center">
+            <div className="grid lg:grid-cols-3 gap-6 mt-8 items-center">
               <div className="bg-white p-6 rounded-2xl shadow flex justify-center">
                 <CircularScore score={analysis.score} />
               </div>

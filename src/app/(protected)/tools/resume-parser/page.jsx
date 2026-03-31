@@ -161,7 +161,9 @@ function ModeCard({ mode, index }) {
         </div>
 
         {/* Text */}
-        <h2 className="text-2xl font-black text-gray-800  mb-2">{mode.label}</h2>
+        <h2 className="text-2xl font-black text-gray-800  mb-2">
+          {mode.label}
+        </h2>
         <p className="text-gray-500 text-sm leading-relaxed mb-6">
           {mode.description}
         </p>
@@ -220,7 +222,7 @@ export default function ResumeParserPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
-            className="my-14"
+            className="lg:my-14"
           >
             <div className="inline-flex items-center gap-2 bg-violet-50 border border-violet-200 text-violet-700 text-xs font-semibold px-3 py-1.5 rounded-full mb-5">
               <Sparkles className="w-3.5 h-3.5" />

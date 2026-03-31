@@ -9,6 +9,7 @@ import {
   SecondaryButton,
 } from "@/components/ui/components";
 import AutoBreadcrumb from "@/components/layout/autoBreadcrumb";
+import ImportAndParseResume from "@/components/ui/import_and_parse_resume";
 
 // ---------------- MOCK ----------------
 const mockJD = {
@@ -169,11 +170,14 @@ function Inputs({ jdText, setJdText, onUseMock }) {
   );
 }
 
+const PAGE_STATE = { INPUT: "input", RESULTS: "results" };
+
 // ---------------- MAIN ----------------
 export default function SkillGapAnalyzerPage() {
   const [resume] = useState(mockResume);
   const [jd, setJd] = useState(null);
   const [jdText, setJdText] = useState("");
+  const [pageState, setPageState] = useState(PAGE_STATE.INPUT);
 
   const { matched, missing } = useMemo(() => {
     if (!jd) return { matched: [], missing: [] };
@@ -185,12 +189,15 @@ export default function SkillGapAnalyzerPage() {
     return pct(matched.length, total);
   }, [matched, missing]);
 
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-white to-pink-50">
-      <div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 py-16 space-y-6">
-        <AutoBreadcrumb />
+  const onResumeParse = (parsed) => {
+    setPageState(PAGE_STATE.RESULTS);
+  };
 
-        <div className="flex items-end justify-between">
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-white to-pink-50 pb-8">
+      <div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
+        <AutoBreadcrumb />
+        <div className="flex items-end justify-between mt-8">
           <div>
             <h1 className="text-2xl font-bold text-gray-900">
               Skill Gap Analyzer
@@ -200,11 +207,15 @@ export default function SkillGapAnalyzerPage() {
               skills.
             </p>
           </div>
-          <div className="hidden md:flex gap-3">
+          {/* <div className="hidden md:flex gap-3">
             <Pill text="Resume Loaded" variant="success" />
             {jd && <Pill text="JD Loaded" variant="warn" />}
-          </div>
+          </div> */}
         </div>
+
+        {pageState === PAGE_STATE.INPUT && (
+          <ImportAndParseResume handleResumeImport={onResumeParse} />
+        )}
 
         {/* INPUTS */}
         <Inputs
@@ -214,63 +225,73 @@ export default function SkillGapAnalyzerPage() {
         />
 
         {/* DASHBOARD */}
-        <div className="grid lg:grid-cols-4 gap-4">
-          <KPI
-            label="Coverage"
-            value={`${coverage}%`}
-            hint="Matched / Required"
-          />
-          <KPI label="Matched Skills" value={matched.length} />
-          <KPI label="Missing Skills" value={missing.length} />
-          <KPI label="Target Role" value={jd?.title || "—"} />
-        </div>
-
-        {/* MAIN GRID */}
-        <div className="grid lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-2 space-y-6">
-            <GapHeat matched={matched} missing={missing} />
-
-            <div className="grid md:grid-cols-2 gap-6">
-              <SkillList
-                title="Matched Skills"
-                items={matched}
-                variant="success"
+        {pageState === PAGE_STATE.RESULTS && (
+          <>
+            <div className="grid lg:grid-cols-4 gap-4">
+              <KPI
+                label="Coverage"
+                value={`${coverage}%`}
+                hint="Matched / Required"
               />
-              <SkillList
-                title="Missing Skills"
-                items={missing}
-                variant="danger"
-              />
+              <KPI label="Matched Skills" value={matched.length} />
+              <KPI label="Missing Skills" value={missing.length} />
+              <KPI label="Target Role" value={jd?.title || "—"} />
             </div>
-          </div>
 
-          <div className="space-y-6">
-            <ActionPanel missing={missing} />
+            {/* MAIN GRID */}
+            <div className="grid lg:grid-cols-3 gap-6">
+              <div className="lg:col-span-2 space-y-6">
+                <GapHeat matched={matched} missing={missing} />
 
-            {/* Resume Snapshot */}
-            <div className="p-5 bg-white rounded-2xl shadow space-y-3">
-              <h3 className="font-semibold text-gray-900">Resume Snapshot</h3>
-              <p className="text-sm text-gray-600">{resume.contact?.title}</p>
-              <div className="flex flex-wrap gap-2">
-                {normalize(resume.skills)
-                  .slice(0, 8)
-                  .map((s) => (
-                    <Pill key={s} text={s} />
-                  ))}
+                <div className="grid md:grid-cols-2 gap-6">
+                  <SkillList
+                    title="Matched Skills"
+                    items={matched}
+                    variant="success"
+                  />
+                  <SkillList
+                    title="Missing Skills"
+                    items={missing}
+                    variant="danger"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-6">
+                <ActionPanel missing={missing} />
+
+                {/* Resume Snapshot */}
+                <div className="p-5 bg-white rounded-2xl shadow space-y-3">
+                  <h3 className="font-semibold text-gray-900">
+                    Resume Snapshot
+                  </h3>
+                  <p className="text-sm text-gray-600">
+                    {resume.contact?.title}
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {normalize(resume.skills)
+                      .slice(0, 8)
+                      .map((s) => (
+                        <Pill key={s} text={s} />
+                      ))}
+                  </div>
+                </div>
               </div>
             </div>
-          </div>
-        </div>
 
-        {/* FOOTER CTA */}
-        <div className="flex justify-center gap-4">
-          <PrimaryButton
-            onClick={() => (window.location.href = "/optimize-resume")}
-          >
-            Optimize Resume
-          </PrimaryButton>
-          <SecondaryButton onClick={() => setJd(null)}>Reset</SecondaryButton>
-        </div>
+            {/* FOOTER CTA */}
+            <div className="flex justify-center gap-4">
+              <PrimaryButton
+                onClick={() => (window.location.href = "/optimize-resume")}
+              >
+                Optimize Resume
+              </PrimaryButton>
+              <SecondaryButton onClick={() => setJd(null)}>
+                Reset
+              </SecondaryButton>
+            </div>
+          </>
+        )}
       </div>
     </div>
   );
