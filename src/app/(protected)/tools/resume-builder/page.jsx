@@ -42,12 +42,10 @@ import ResumePreview, {
 } from "@/app/(protected)/tools/resume-parser/_shared/components/ResumePreview";
 import TemplateSelectorModal from "@/app/(protected)/tools/resume-parser/_shared/components/templateSelectorModal";
 
-// Local (builder-only) components
-import ResumeImportModal from "./components/ResumeImportModal";
-
 // Dev fixtures (null in production)
 import { getDevResumeData } from "@/__dev__/fixtures/resumeFixtures";
 import ResumeImportDropzone from "../resume-parser/_shared/components/ResumeImportDropzone";
+import ImportResume from "./components/import_resume";
 
 const PAGE_STATE = { SETUP: "setup", RESULTS: "results" };
 
@@ -117,17 +115,6 @@ export default function ResumeBuilderPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 via-blue-50 to-pink-50">
-      {/* Import modal — shown on page load */}
-      {/* {showImportModal && (
-        <ResumeImportModal
-          onImport={handleResumeImport}
-          onBuildManually={() => {
-            editor.resetToDefault();
-            setShowImportModal(false);
-          }}
-        />
-      )} */}
-
       <Header user={user} />
 
       <div className="p-4 sm:p-6 lg:p-8 pb-2 sm:pb-4 lg:pb-14">
@@ -140,7 +127,7 @@ export default function ResumeBuilderPage() {
               onClick={() => router.back()}
             /> */}
             <PathTrack path={path} />
-            {pageState === PAGE_STATE.RESULTS && (
+            {/* {pageState === PAGE_STATE.RESULTS && (
               <div className="flex flex-wrap items-center gap-3 justify-end w-full">
                 <SecondaryButton
                   onClick={() => setShowPreview(!showPreview)}
@@ -164,7 +151,7 @@ export default function ResumeBuilderPage() {
                   Change Template
                 </PrimaryButton>
               </div>
-            )}
+            )} */}
           </div>
 
           {/* Template selector modal */}
@@ -177,108 +164,18 @@ export default function ResumeBuilderPage() {
             size="lg"
           />
           {pageState === PAGE_STATE.SETUP && (
-            <Motion.div
-              key="setup"
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -16 }}
-              transition={{ duration: 0.3 }}
-              className="max-w-xl mx-auto"
-            >
-              <div className="bg-white rounded-2xl shadow-sm border border-purple-100 overflow-hidden">
-                <div className="bg-gradient-to-r from-purple-600 to-violet-600 px-6 py-5 text-white">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
-                      <FileText className="w-5 h-5" />
-                    </div>
-                    <div>
-                      <h1 className="text-lg font-bold">
-                        Single Resume Parser
-                      </h1>
-                      <p className="text-purple-200 text-sm">
-                        Upload a resume to parse and format it
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="p-6 space-y-6">
-                  <ResumeImportDropzone
-                    label="Upload Resume"
-                    onParsed={handleResumeImport}
-                    onError={(msg) => console.warn("Parse error:", msg)}
-                  />
-                  <div className="space-y-3">
-                    <Divider text="or" />
-                    <div className="text-sm font-semibold text-gray-700">
-                      Build from scratch
-                    </div>
-                    <button
-                      onClick={() => {
-                        handleBuildManually();
-                      }}
-                      className="w-full py-2.5 rounded-xl border-2 border-gray-200 text-gray-700 text-sm font-semibold hover:border-purple-300 hover:bg-purple-50/50 hover:text-purple-700 active:scale-[0.98] transition-all duration-150 flex items-center justify-center gap-2"
-                    >
-                      <PenLine className="w-4 h-4" />
-                      Start with blank form
-                    </button>
-                  </div>
-                  <div>
-                    <p className="text-sm font-semibold text-gray-700 mb-2">
-                      Select Template
-                    </p>
-                    <div className="grid grid-cols-1 gap-2">
-                      {TEMPLATES.map((t) => (
-                        <button
-                          key={t.id}
-                          onClick={() => setSelectedTemplate(t.id)}
-                          className={`flex items-center justify-between px-4 py-3 rounded-xl border-2 text-left transition-all ${
-                            selectedTemplate === t.id
-                              ? "border-purple-500 bg-purple-50"
-                              : "border-gray-200 hover:border-purple-300"
-                          }`}
-                        >
-                          <div>
-                            <p className="text-sm font-semibold text-gray-800">
-                              {t.name}
-                            </p>
-                            <p className="text-xs text-gray-500">
-                              {t.description}
-                            </p>
-                          </div>
-                          {selectedTemplate === t.id && (
-                            <div className="w-5 h-5 rounded-full bg-purple-600 flex items-center justify-center shrink-0">
-                              <svg
-                                className="w-3 h-3 text-white"
-                                fill="currentColor"
-                                viewBox="0 0 20 20"
-                              >
-                                <path
-                                  fillRule="evenodd"
-                                  d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                                  clipRule="evenodd"
-                                />
-                              </svg>
-                            </div>
-                          )}
-                        </button>
-                      ))}
-                    </div>
-                    <button
-                      onClick={() => setShowTemplateSelector(true)}
-                      className="mt-2 text-xs text-purple-600 font-medium hover:underline"
-                    >
-                      Preview templates →
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </Motion.div>
+            <ImportResume
+              handleResumeImport={handleResumeImport}
+              handleBuildManually={handleBuildManually}
+              selectedTemplate={selectedTemplate}
+              setSelectedTemplate={setSelectedTemplate}
+              setShowTemplateSelector={setShowTemplateSelector}
+            />
           )}
 
           {/* Main grid */}
           {pageState === PAGE_STATE.RESULTS && (
-            <div className="grid grid-cols-1 lg:grid-cols-[45%_55%] gap-4">
+            <div className="grid grid-cols-1 lg:grid-cols-[45%_55%] gap-10 lg:gap-4">
               {/* Left — edit form */}
               <div>
                 <ResumeEditForm
@@ -309,6 +206,7 @@ export default function ResumeBuilderPage() {
                   printRef={resumeRef}
                   onPrint={handlePrint}
                   onExport={handleExport}
+                  onReset={editor.resetToDefault}
                 />
               )}
             </div>

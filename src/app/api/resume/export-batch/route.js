@@ -229,8 +229,8 @@ export async function POST(request) {
 
   const zip = new JSZip();
   const errors = [];
-  let singlePdfBuffer = null;
-  let singlePdfName = null;
+  let singleResumePdfBuffer = null;
+  let singleResumePdfFileName = null;
 
   try {
     for (const item of resumes) {
@@ -247,7 +247,7 @@ export async function POST(request) {
 
         await page.setContent(html, { waitUntil: "networkidle0" });
 
-        const pdfBuffer = await page.pdf({
+        const resumePdfBuffer = await page.pdf({
           format: "Letter",
           printBackground: true,
           preferCSSPageSize: true, // honours @page { margin: 0 } from CSS
@@ -256,18 +256,25 @@ export async function POST(request) {
 
         await page.close();
 
-        const safeName =
+        // Generate timestamp in format YYYYMMDDHHMMSS
+        const now = new Date();
+        const timestamp = now
+          .toISOString()
+          .replace(/[-T:.Z]/g, "")
+          .slice(0, 14);
+
+        const pdfFileName =
           fileName ||
           `${
             resumeData.contact?.name?.replace(/[^a-z0-9]/gi, "_") || "resume"
-          }_${id?.slice(0, 8) || "export"}.pdf`;
+          }_${timestamp}.pdf`;
 
         // For single resume, store the PDF buffer; for multiple, add to zip
         if (resumes.length === 1) {
-          singlePdfBuffer = pdfBuffer;
-          singlePdfName = safeName;
+          singleResumePdfBuffer = resumePdfBuffer;
+          singleResumePdfFileName = pdfFileName;
         } else {
-          zip.file(safeName, pdfBuffer);
+          zip.file(pdfFileName, resumePdfBuffer);
         }
       } catch (err) {
         console.error(`PDF failed for ${id}:`, err);
@@ -280,18 +287,18 @@ export async function POST(request) {
 
   // If only 1 resume was generated successfully, return it as a single PDF
   if (resumes.length === 1) {
-    if (!singlePdfBuffer) {
+    if (!singleResumePdfBuffer) {
       return NextResponse.json(
         { error: "PDF generation failed", details: errors },
         { status: 500 },
       );
     }
 
-    return new NextResponse(singlePdfBuffer, {
+    return new NextResponse(singleResumePdfBuffer, {
       status: 200,
       headers: {
         "Content-Type": "application/pdf",
-        "Content-Disposition": `attachment; filename="${singlePdfName}"`,
+        "Content-Disposition": `attachment; filename="${singleResumePdfFileName}"`,
       },
     });
   }

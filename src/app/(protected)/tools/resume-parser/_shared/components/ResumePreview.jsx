@@ -18,7 +18,14 @@
 //   readOnly           — if true, hides edit-related chrome (default false)
 // =============================================================================
 
-import { Eye, Printer, LayoutTemplate, Download, Loader2 } from "lucide-react";
+import {
+  Eye,
+  Printer,
+  LayoutTemplate,
+  Download,
+  Loader2,
+  RefreshCw,
+} from "lucide-react";
 import { useState } from "react";
 import { motion as Motion } from "framer-motion";
 import {
@@ -37,6 +44,7 @@ export default function ResumePreview({
   onExport, // async () => void — triggers PDF export, owner handles loading
   minZoom = 30,
   readOnly = false,
+  onReset,
 }) {
   const [exporting, setExporting] = useState(false);
   const TemplateComponent = useTemplateComponent(selectedTemplate);
@@ -70,27 +78,37 @@ export default function ResumePreview({
       animate={{ opacity: 1, x: 0 }}
       className="sticky top-[90px]"
     >
-      <div className="relative flex flex-col-reverse gap-2 sm:flex-col">
-        <div className="flex flex-col gap-2">
+      <div className="relative flex flex-col-reverse gap-4 md:flex-col">
+        <div className="flex flex-col gap-6 lg:gap-8">
           {/* Header row */}
-          <div className="flex items-center justify-between px-3">
-            <h2 className="text-base sm:text-lg font-bold text-gray-700 flex items-center gap-2">
-              <Eye className="w-5 h-5 text-gray-600" />
-              Live Preview
+          <div
+            className="lg:sticky lg:top-24 px-6 py-3  rounded-full shadow-sm border border-white bg-purple-50/30 backdrop-blur-sm lg:z-50 
+          flex lg:items-center justify-between gap-2 lg:gap-4"
+          >
+            <h2 className="text-sm text-gray-500  items-center gap-2 hidden sm:flex">
+              <Eye className="w-4 aspect-square" />
+              Preview
             </h2>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center justify-center lg:justify-end gap-2">
+              <button
+                onClick={onReset}
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-purple-700 rounded-lg font-medium hover:bg-purple-100 transition-all text-sm"
+              >
+                <RefreshCw className="w-4 h-4" />
+                <span className="inline">Reset</span>
+              </button>
               {onChangeTemplate && (
                 <button
                   onClick={onChangeTemplate}
                   className="inline-flex items-center gap-1.5 px-3 py-2 text-purple-700 rounded-lg font-medium hover:bg-purple-100 transition-all text-sm"
                 >
                   <LayoutTemplate className="w-4 h-4" />
-                  <span className="hidden sm:inline">Template</span>
+                  <span className="inline">Template</span>
                 </button>
               )}
               <button
                 onClick={handlePrintClick}
-                className="inline-flex items-center gap-2 px-3 py-2 text-purple-700 rounded-lg font-medium hover:bg-purple-200 transition-all text-sm"
+                className="inline-flex items-center gap-2 px-3 py-2 text-purple-700 rounded-lg font-medium hover:bg-purple-100 transition-all text-sm"
               >
                 <Printer className="w-4 h-4" />
                 Print
@@ -116,9 +134,9 @@ export default function ResumePreview({
           </div>
 
           {/* Preview container */}
-          <div className="rounded-xl overflow-auto scrollbar-hidden lg:h-[75vh]">
+          <div className="overflow-auto scrollbar-hidden">
             <div
-              className="origin-top m-3"
+              className="origin-top-left mx-3"
               style={{
                 transform: `scale(${pageZoom})`,
                 width: `${pageZoom * 100}%`,
@@ -134,7 +152,10 @@ export default function ResumePreview({
         </div>
 
         {/* Footer bar — template name + zoom */}
-        <div className="lg:w-full text-purple-800 flex flex-col lg:flex-row items-start lg:justify-end lg:items-center gap-3 lg:fixed lg:bottom-0 lg:right-0 px-2 py-1 bg-purple-50">
+        <div
+          className="w-full text-gray-600 md:text-purple-800 flex flex-col md:flex-row md:justify-end items-center gap-3 
+        md:fixed md:bottom-0 md:right-0 px-2 py-1 md:bg-purple-50/30 md:backdrop-blur-sm md:border-t md:border-white"
+        >
           <div className="text-xs flex items-center gap-2">
             <span className="font-semibold min-w-fit">Active Template:</span>
             <span className="max-w-xs truncate">{templateMeta.name}</span>
@@ -142,8 +163,8 @@ export default function ResumePreview({
 
           {onZoomChange && (
             <>
-              <div className="hidden sm:block">|</div>
-              <div className="text-xs font-semibold flex items-center justify-start">
+              <div className="hidden md:block">|</div>
+              <div className="text-xs font-semibold w-full md:w-auto flex items-center justify-start">
                 <p className="min-w-fit">Page Zoom:</p>
                 <input
                   type="range"
@@ -151,7 +172,7 @@ export default function ResumePreview({
                   min={minZoom}
                   max={100}
                   step={1}
-                  className="mx-2"
+                  className="mx-2  w-full md:w-auto"
                   onChange={(e) => onZoomChange(e.target.value / 100)}
                 />
                 <input

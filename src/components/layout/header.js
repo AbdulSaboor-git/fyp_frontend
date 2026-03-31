@@ -35,7 +35,7 @@ export default function Header({ user }) {
   }, [profileDropdownOpen]);
 
   return (
-    <header className="sticky top-0 z-50 bg-purple-100/50 backdrop-blur-sm border-b shadow-black/15 shadow-lg border-gray-100">
+    <header className="sticky top-0 z-50 bg-purple-50/30 backdrop-blur-sm border-b shadow-black/10 shadow-md border-white">
       <nav className="max-w-7xl mx-auto px-6 py-4">
         <div className="flex items-center justify-between">
           {/* Logo */}
