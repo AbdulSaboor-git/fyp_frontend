@@ -21,6 +21,7 @@ import {
   Brain,
   ScanLine,
   Layers,
+  History,
 } from "lucide-react";
 import Header from "@/components/layout/header";
 import { getUserProfile } from "@/lib/auth";
@@ -211,7 +212,7 @@ export default function ResumeParserPage() {
   const router = useRouter();
 
   return (
-    <div className="min-h-screen bg-[#fafafa]">
+    <div className="min-h-screen bg-[#fafafa] pb-8">
       <div className="p-4 sm:p-6 lg:p-8">
         <div className="max-w-7xl mx-auto">
           {/* PathTrack */}
@@ -222,7 +223,7 @@ export default function ResumeParserPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
-            className="lg:my-14"
+            className="mt-8"
           >
             <div className="inline-flex items-center gap-2 bg-violet-50 border border-violet-200 text-violet-700 text-xs font-semibold px-3 py-1.5 rounded-full mb-5">
               <Sparkles className="w-3.5 h-3.5" />
@@ -250,7 +251,7 @@ export default function ResumeParserPage() {
             </div>
 
             {/* Stats row */}
-            <div className="flex flex-wrap gap-6 mt-8">
+            <div className="flex flex-wrap gap-6 my-8">
               {STATS.map((s) => (
                 <div key={s.label} className="flex flex-col">
                   <span className="text-2xl font-black text-gray-800 ">
@@ -406,11 +407,41 @@ export default function ResumeParserPage() {
             })}
           </Motion.div>
 
-          {/* Bottom CTA */}
+          {/* Resume History */}
           <Motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.55, duration: 0.4 }}
+            className="mb-16"
+          >
+            <button
+              onClick={() => router.push("/tools/resume-parser/history")}
+              className="w-full bg-white rounded-2xl border border-gray-100 shadow-sm p-6 hover:shadow-md hover:border-gray-200 transition-all duration-200 text-left group"
+            >
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-4">
+                  <div className="w-12 h-12 rounded-xl bg-amber-50 border border-amber-100 flex items-center justify-center group-hover:scale-105 transition-transform">
+                    <History className="w-6 h-6 text-amber-600" />
+                  </div>
+                  <div>
+                    <h3 className="font-black text-gray-800 text-lg mb-0.5">
+                      Resume History
+                    </h3>
+                    <p className="text-sm text-gray-500">
+                      View and manage all your saved resumes
+                    </p>
+                  </div>
+                </div>
+                <ChevronRight className="w-5 h-5 text-gray-400 group-hover:text-gray-600 group-hover:translate-x-1 transition-all" />
+              </div>
+            </button>
+          </Motion.div>
+
+          {/* Bottom CTA */}
+          <Motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.6, duration: 0.4 }}
             className="rounded-2xl overflow-hidden mb-4"
             style={{
               background: "linear-gradient(135deg, #7c3aed 0%, #0ea5e9 100%)",

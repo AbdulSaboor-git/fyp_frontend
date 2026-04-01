@@ -611,7 +611,7 @@ export function PathTrack({ path = [], className = "" }) {
 
   return (
     <nav
-      className={`flex items-center gap-2 text-sm sm:text-base ${className}`}
+      className={`flex flex-wrap items-center gap-2 text-sm sm:text-base ${className}`}
     >
       {path.map((segment, index) => (
         <div key={index} className="flex items-center gap-1 cursor-default">

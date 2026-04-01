@@ -26,7 +26,7 @@ export default function NotFoundPage() {
         <AutoBreadcrumb />
 
         {/* Main Content */}
-        <div className="relative z-10 min-h-[calc(100vh-180px)] sm:min-h-[calc(100vh-200px)] flex items-center justify-center px-4">
+        <div className="relative z-10 min-h-[calc(100vh-180px)] sm:min-h-[calc(100vh-200px)] flex items-center justify-center p-4 sm:p-6 lg:p-8 mt-8">
           <Motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}

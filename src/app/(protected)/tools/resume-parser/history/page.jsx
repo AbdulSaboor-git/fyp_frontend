@@ -112,7 +112,8 @@ function ResumeCard({ resume, onOpen, onDelete, deleting }) {
 // =============================================================================
 export default function HistoryPage() {
   const router = useRouter();
-  const loggedIn = isLoggedIn();
+  const [loggedIn, setLoggedIn] = useState(false);
+  const [mounted, setMounted] = useState(false);
 
   const dbStorage = useSavedResumes();
   const guestStorage = useGuestResumes();
@@ -122,16 +123,22 @@ export default function HistoryPage() {
   const [deleting, setDeleting] = useState(null);
   const [page, setPage] = useState(1);
 
+  // Determine logged-in status on mount only (avoid hydration mismatch)
+  useEffect(() => {
+    setLoggedIn(isLoggedIn());
+    setMounted(true);
+  }, []);
+
   // Load on mount and when filters change
   useEffect(() => {
-    if (loggedIn) {
+    if (loggedIn && mounted) {
       dbStorage.list({
         page,
         source: sourceFilter || undefined,
         search: search || undefined,
       });
     }
-  }, [loggedIn, page, sourceFilter, search]);
+  }, [loggedIn, mounted, page, sourceFilter, search]);
 
   const resumes = loggedIn ? dbStorage.resumes : guestStorage.resumes;
   const loading_db = loggedIn ? dbStorage.loading : false;

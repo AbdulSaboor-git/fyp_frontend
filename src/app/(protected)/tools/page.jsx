@@ -23,7 +23,6 @@ import {
   Sparkles,
   Lock,
   FlaskConical,
-  LayoutGrid,
   SlidersHorizontal,
   FileBadge,
   SearchCheck,
@@ -61,35 +60,22 @@ const TOOLS = [
     href: "/tools/resume-builder",
     icon: FileText,
     category: "resume",
-    status: "beta",
+    status: "available",
     accent: "#7c3aed", // violet
     accentLight: "#ede9fe",
   },
   {
-    id: "resume-parser-single",
+    id: "resume-parser",
     name: "Resume Parser",
-    tagline: "Parse & reformat any resume",
+    tagline: "Parse & reformat any resume - Single or bulk",
     description:
-      "Upload a resume in any format. We extract every detail and reformat it into your chosen professional template.",
-    href: "/tools/resume-parser/single",
+      "Upload one or multiple resumes in any format. We extract every detail and reformat it into your chosen professional template. Parse single resumes or batch up to 5 files at once.",
+    href: "/tools/resume-parser",
     icon: Zap,
     category: "resume",
     status: "available",
     accent: "#0ea5e9", // sky
     accentLight: "#e0f2fe",
-  },
-  {
-    id: "resume-parser-bulk",
-    name: "Bulk Resume Parser",
-    tagline: "Process up to 5 resumes at once",
-    description:
-      "Parse multiple resumes simultaneously. Ideal for recruiters standardising candidate files before review.",
-    href: "/tools/resume-parser/bulk",
-    icon: LayoutGrid,
-    category: "resume",
-    status: "available",
-    accent: "#8b5cf6", // purple
-    accentLight: "#ede9fe",
   },
   {
     id: "job-search-and-insights",
@@ -100,7 +86,7 @@ const TOOLS = [
     href: "/tools/job-search-and-insights",
     icon: SearchCheck,
     category: "analysis",
-    status: "available",
+    status: "beta",
     accent: "#AC43B2", // purple
     accentLight: "#F4E6F4",
   },
