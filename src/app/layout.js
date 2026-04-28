@@ -14,7 +14,7 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body style={{ background: "#ffffff" }}>
+      <body style={{ background: "#ffffff" }} suppressHydrationWarning>
         <Script
           src="https://accounts.google.com/gsi/client"
           strategy="afterInteractive"

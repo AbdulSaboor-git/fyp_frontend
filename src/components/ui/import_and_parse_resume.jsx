@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import ResumeImportDropzone from "@/app/(protected)/tools/resume-parser/_shared/components/ResumeImportDropzone";
+import ResumeImportDropzone from "@/app/(public)/tools/resume-parser/_shared/components/ResumeImportDropzone";
 import { FileText, PenLine } from "lucide-react";
 import { Divider } from "@/components/ui/components";
 import { TEMPLATES } from "@/resume_templates/hooks/templateRegistry";
@@ -17,6 +17,9 @@ export default function ImportAndParseResume({
   maxFiles = 5,
   selectedFiles = [],
   setSelectedFiles,
+  // Optional override for the card header (defaults to "Resume Parser")
+  title,
+  subtitle,
 }) {
   const [error, setError] = useState(null);
   return (
@@ -36,13 +39,12 @@ export default function ImportAndParseResume({
             </div>
             <div>
               <h1 className="text-lg font-bold">
-                {" "}
-                {bulkImport && "Bulk"} Resume Parser
+                {title ?? `${bulkImport ? "Bulk " : ""}Resume Parser`}
               </h1>
               <p className="text-purple-200 text-sm">
-                {bulkImport
+                {subtitle ?? (bulkImport
                   ? `Parse up to ${maxFiles} resumes at once`
-                  : "Upload a resume to parse it"}
+                  : "Upload a resume to parse it")}
               </p>
             </div>
           </div>

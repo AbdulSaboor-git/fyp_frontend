@@ -1,8 +1,10 @@
 import { apiFetch } from "@/lib/api";
+import { logoutUser } from "@/lib/auth";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { motion as Motion } from "framer-motion";
 import { toast } from "react-toastify";
+import { ChevronRight, X, LogOut as LogOutIcon } from "lucide-react";
 
 const {
   Modal,
@@ -16,11 +18,21 @@ const {
 const { Smartphone, Shield, Save, User, Image } = require("lucide-react");
 
 // Info Card Component
-export function InfoCard({ icon: Icon, label, value }) {
+export function InfoCard({ icon: Icon, label, value, highlight = false }) {
   return (
-    <div className="p-3 sm:p-4 bg-white rounded-xl">
+    <div
+      className={`p-4 rounded-xl transition-all ${
+        highlight
+          ? "bg-gradient-to-br from-green-50 to-green-50 border border-green-200"
+          : "bg-white border border-gray-100"
+      }`}
+    >
       <div className="flex items-center gap-2 mb-2">
-        <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-purple-600 flex-shrink-0" />
+        <Icon
+          className={`w-4 h-4 flex-shrink-0 ${
+            highlight ? "text-green-600" : "text-purple-600"
+          }`}
+        />
         <span className="text-xs sm:text-sm text-gray-600 font-medium">
           {label}
         </span>
@@ -42,6 +54,38 @@ export function StatCard({ label, value }) {
   );
 }
 
+// Quick Link Card
+export function QuickLinkCard({
+  icon: Icon,
+  title,
+  description,
+  onClick,
+  color = "from-purple-500 to-purple-600",
+}) {
+  return (
+    <Motion.div
+      whileHover={{ y: -4 }}
+      onClick={onClick}
+      className="cursor-pointer"
+    >
+      <div
+        className={`bg-gradient-to-br ${color} rounded-2xl p-6 text-white shadow-lg hover:shadow-xl transition-all transform hover:scale-105 h-full flex flex-col justify-between`}
+      >
+        <div>
+          <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center mb-3 backdrop-blur-sm">
+            <Icon className="w-6 h-6" />
+          </div>
+          <h3 className="text-lg font-bold mb-2">{title}</h3>
+          <p className="text-sm text-white/90">{description}</p>
+        </div>
+        <div className="flex items-center gap-2 text-white/80 mt-4 text-sm font-medium">
+          View <ChevronRight className="w-4 h-4" />
+        </div>
+      </div>
+    </Motion.div>
+  );
+}
+
 export function InformationPanel({ icon: Icon, title, children }) {
   return (
     <Motion.div
@@ -51,7 +95,7 @@ export function InformationPanel({ icon: Icon, title, children }) {
       className="bg-gradient-to-r from-purple-700/20 to-purple-500/20 rounded-2xl shadow-lg shadow-black/20 border border-purple-300/40 p-6 sm:p-8"
     >
       <div className="flex items-center gap-3 mb-6">
-        <Icon className="w-5 h-5 sm:w-6 sm:h-6 text-purple-600" />
+        <Icon className="w-6 h-6 text-purple-600" />
         <h3 className="text-lg sm:text-xl font-bold text-gray-900">{title}</h3>
       </div>
       {children}
@@ -138,7 +182,7 @@ export function EditProfileModal({ isOpen, onClose, user, setUser }) {
               <img
                 src={formData.avatarUrl}
                 alt="Preview"
-                className="w-20 h-20 sm:w-24 sm:h-24 rounded-full border-4 border-purple-100"
+                className="w-20 h-20 sm:w-24 sm:h-24 rounded-full border-4 border-purple-100 object-cover"
                 onError={(e) => {
                   e.target.src = `https://api.dicebear.com/7.x/avataaars/svg?seed=${formData.name}`;
                 }}
@@ -290,21 +334,7 @@ export function ChangePasswordModal({ isOpen, onClose }) {
           }
           id="confirm-password"
         />
-        {/* <div className="flex items-center justify-between gap-3 mt-2">
-          <label
-            htmlFor="logoutAllDevices"
-            className="text-sm sm:text-base text-gray-700 select-none cursor-pointer"
-          >
-            Log out from all other devices
-          </label>
-          <input
-            type="checkbox"
-            id="logoutAllDevices"
-            checked={logoutAllDevices}
-            onChange={() => setLogoutAllDevices(!logoutAllDevices)}
-            className="w-4 h-4 text-purple-600 border-gray-300 rounded focus:ring-purple-500 mt-0.5 sm:mt-0 flex-shrink-0"
-          />
-        </div> */}
+
         <Toggle
           label="Log out from all other devices"
           checked={logoutAllDevices}
@@ -338,16 +368,179 @@ export function ChangePasswordModal({ isOpen, onClose }) {
   );
 }
 
-// Sessions Modal (Placeholder)
-export function SessionsModal({ isOpen, onClose }) {
+// Enhanced Sessions Modal
+export function SessionsModal({ isOpen, onClose, userId }) {
+  const [sessions, setSessions] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [currentSessionId, setCurrentSessionId] = useState(null);
+
+  useEffect(() => {
+    if (isOpen && userId) {
+      fetchSessions();
+    }
+  }, [isOpen, userId]);
+
+  const fetchSessions = async () => {
+    setLoading(true);
+    try {
+      const response = await apiFetch(`/auth/sessions`);
+      if (response.ok) {
+        const data = await response.json();
+        setSessions(data.sessions || []);
+        setCurrentSessionId(data.currentSessionId);
+      }
+    } catch (error) {
+      console.error("Failed to fetch sessions:", error);
+      toast.error("Failed to load sessions");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleLogoutSession = async (sessionId) => {
+    try {
+      const response = await apiFetch(`/auth/sessions/${sessionId}/logout`, {
+        method: "POST",
+      });
+      if (response.ok) {
+        toast.success("Session logged out successfully");
+        fetchSessions();
+      } else {
+        toast.error("Failed to logout session");
+      }
+    } catch (error) {
+      toast.error("Failed to logout session");
+    }
+  };
+
+  const handleLogoutAllOtherSessions = async () => {
+    try {
+      const response = await apiFetch(`/auth/sessions/logout-all-others`, {
+        method: "POST",
+      });
+      if (response.ok) {
+        toast.success("All other sessions logged out");
+        fetchSessions();
+      } else {
+        toast.error("Failed to logout other sessions");
+      }
+    } catch (error) {
+      toast.error("Failed to logout other sessions");
+    }
+  };
+
+  const getDeviceIcon = (deviceType) => {
+    const icons = {
+      mobile: "📱",
+      tablet: "📱",
+      desktop: "🖥️",
+    };
+    return icons[deviceType] || "🖥️";
+  };
+
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="Active Sessions">
-      <div className="text-center py-8">
-        <Smartphone className="w-12 h-12 sm:w-16 sm:h-16 text-gray-300 mx-auto mb-4" />
-        <p className="text-sm sm:text-base text-gray-600">
-          Session management coming soon
-        </p>
-      </div>
+      {loading ? (
+        <div className="text-center py-8">
+          <Smartphone className="w-12 h-12 text-gray-300 mx-auto mb-4 animate-pulse" />
+          <p className="text-sm text-gray-600">Loading sessions...</p>
+        </div>
+      ) : sessions.length === 0 ? (
+        <div className="text-center py-8">
+          <Smartphone className="w-12 h-12 text-gray-300 mx-auto mb-4" />
+          <p className="text-sm text-gray-600">No active sessions</p>
+        </div>
+      ) : (
+        <div className="space-y-4">
+          <div className="space-y-3 max-h-96 overflow-y-auto">
+            {sessions.map((session) => (
+              <Motion.div
+                key={session.id}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className={`p-4 rounded-lg border transition-all ${
+                  session.id === currentSessionId
+                    ? "bg-gradient-to-r from-green-50 to-green-50 border-green-300"
+                    : "bg-white border-gray-200 hover:border-gray-300"
+                }`}
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-1">
+                      <span className="text-xl">
+                        {getDeviceIcon(session.deviceType)}
+                      </span>
+                      <h4 className="font-semibold text-gray-900 text-sm">
+                        {session.browser || "Unknown Browser"}
+                      </h4>
+                      {session.id === currentSessionId && (
+                        <span className="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full font-medium">
+                          Current
+                        </span>
+                      )}
+                    </div>
+                    <div className="space-y-1 text-xs text-gray-600">
+                      <p>
+                        <span className="font-medium">Device:</span>{" "}
+                        {session.deviceType || "Unknown"} -{" "}
+                        {session.os || "Unknown OS"}
+                      </p>
+                      {session.location && (
+                        <p>
+                          <span className="font-medium">Location:</span>{" "}
+                          {session.location}
+                        </p>
+                      )}
+                      {session.ipAddress && (
+                        <p>
+                          <span className="font-medium">IP:</span>{" "}
+                          {session.ipAddress}
+                        </p>
+                      )}
+                      <p>
+                        <span className="font-medium">Last Activity:</span>{" "}
+                        {new Date(session.lastActivityAt).toLocaleString()}
+                      </p>
+                      <p>
+                        <span className="font-medium">Created:</span>{" "}
+                        {new Date(session.createdAt).toLocaleString()}
+                      </p>
+                    </div>
+                  </div>
+                  {session.id !== currentSessionId && (
+                    <button
+                      onClick={() => handleLogoutSession(session.id)}
+                      className="text-red-600 hover:text-red-700 p-2 hover:bg-red-50 rounded-lg transition"
+                      title="Logout this session"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
+              </Motion.div>
+            ))}
+          </div>
+
+          {sessions.filter((s) => s.id !== currentSessionId).length > 0 && (
+            <div className="pt-4 border-t flex flex-col-reverse sm:flex-row gap-3">
+              <SecondaryButton
+                onClick={onClose}
+                hover={false}
+                className="shadow-sm hover:shadow-md"
+              >
+                Close
+              </SecondaryButton>
+              <PrimaryButton
+                onClick={handleLogoutAllOtherSessions}
+                icon={<LogOutIcon className="w-4 h-4" />}
+                className="bg-red-600 hover:bg-red-700"
+              >
+                Logout All Other Sessions
+              </PrimaryButton>
+            </div>
+          )}
+        </div>
+      )}
     </Modal>
   );
 }

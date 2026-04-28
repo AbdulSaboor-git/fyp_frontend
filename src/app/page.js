@@ -1,445 +1,462 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { motion as Motion } from "framer-motion";
+import React, { useState } from "react";
+import { motion as Motion, AnimatePresence } from "framer-motion";
 import { useRouter } from "next/navigation";
 import {
-  Hero,
-  FeatureCard,
-  StatsSection,
-  CTASection,
-  TestimonialCard,
-  PricingCard,
-  FAQItem,
-} from "@/components/ui/landing_components";
-import {
-  FileText,
-  Sparkles,
-  Target,
-  Zap,
-  TrendingUp,
-  CheckCircle2,
   ArrowRight,
-  Users,
-  Award,
-  Clock,
+  Check,
+  ChevronDown,
+  Star,
+  Upload,
+  Brain,
+  Target,
+  Download,
+  Sparkles,
 } from "lucide-react";
-import { getUserProfileFromLocalStorage } from "@/lib/auth";
-import LoadingPage from "./loading";
+import { PrimaryButton, SecondaryButton } from "@/components/ui/components";
+import { TOOLS, TOOLS_COUNT } from "@/lib/toolsRegistry";
+import ToolCard from "@/components/ui/toolsCard";
 
-export default function LandingPage() {
-  const router = useRouter();
+const HOW_IT_WORKS = [
+  {
+    step: "01",
+    title: "Upload Your Resume",
+    description:
+      "Drop your existing resume in PDF or DOCX, or start building one from scratch using our guided editor.",
+    icon: Upload,
+    color: "#7c3aed",
+  },
+  {
+    step: "02",
+    title: "Choose Your Tool",
+    description: `Pick from ${TOOLS_COUNT} AI-powered tools — optimize for a job, check ATS score, rewrite sections, or generate a cover letter.`,
+    icon: Brain,
+    color: "#0ea5e9",
+  },
+  {
+    step: "03",
+    title: "Review AI Output",
+    description:
+      "See exactly what changed with before/after diffs. Accept, reject, or tweak every suggestion — you stay in control.",
+    icon: Target,
+    color: "#ec4899",
+  },
+  {
+    step: "04",
+    title: "Export & Apply",
+    description:
+      "Download your polished resume as a PDF with professional templates. Apply confidently to more roles, faster.",
+    icon: Download,
+    color: "#3C9E3A",
+  },
+];
 
-  const features = [
-    {
-      icon: <Sparkles className="w-6 h-6" />,
-      title: "AI-Powered Optimization",
-      description:
-        "Our advanced AI analyzes your resume and provides intelligent suggestions to improve content, structure, and keyword optimization.",
-      color: "purple",
-    },
-    {
-      icon: <Target className="w-6 h-6" />,
-      title: "ATS Score Checker",
-      description:
-        "Get instant ATS compatibility scores and recommendations to ensure your resume passes Applicant Tracking Systems.",
-      color: "blue",
-    },
-    {
-      icon: <FileText className="w-6 h-6" />,
-      title: "Resume Builder",
-      description:
-        "Create professional resumes from scratch with our intuitive builder. Choose from multiple templates and customize every detail.",
-      color: "green",
-    },
-    {
-      icon: <Zap className="w-6 h-6" />,
-      title: "Job Matching",
-      description:
-        "Upload your resume and discover relevant job opportunities tailored to your skills, experience, and career goals.",
-      color: "orange",
-    },
-    {
-      icon: <TrendingUp className="w-6 h-6" />,
-      title: "Skill Gap Analysis",
-      description:
-        "Identify missing skills and get personalized recommendations to strengthen your profile for target positions.",
-      color: "pink",
-    },
-    {
-      icon: <CheckCircle2 className="w-6 h-6" />,
-      title: "Multi-Format Export",
-      description:
-        "Download your optimized resume in PDF, DOCX, or ATS-friendly formats. Compatible with all major job platforms.",
-      color: "indigo",
-    },
-  ];
+const TESTIMONIALS = [
+  {
+    name: "Aisha Malik",
+    role: "Software Engineer",
+    content:
+      "The ATS Score Checker told me exactly why I wasn't getting callbacks. Fixed the keywords, got 4 interview calls the next week.",
+    rating: 5,
+  },
+  {
+    name: "Rahul Verma",
+    role: "Product Manager",
+    content:
+      "Bulk parsing saved me hours. I uploaded 5 old resumes and had them all reformatted in under 3 minutes.",
+    rating: 5,
+  },
+  {
+    name: "Sara Ahmed",
+    role: "Marketing Lead",
+    content:
+      "The Section Rewriter turned my bland bullet points into quantified achievements. My resume actually looks impressive now.",
+    rating: 5,
+  },
+];
 
-  const stats = [
-    { label: "Resumes Optimized", value: "50,000+", icon: <FileText /> },
-    { label: "Job Matches Found", value: "25,000+", icon: <Target /> },
-    { label: "Active Users", value: "10,000+", icon: <Users /> },
-    { label: "Success Rate", value: "94%", icon: <Award /> },
-  ];
+const FAQS = [
+  {
+    question: "Do I need to create an account to use the tools?",
+    answer:
+      "No — you can try any tool free for up to 5 uses per tool without signing up. Create a free account to get 20 uses per month per tool and to save your resumes.",
+  },
+  {
+    question: "What file formats are supported?",
+    answer:
+      "You can upload resumes in PDF or DOCX format. The Resume Parser also handles less structured formats. All exports are available as PDF with professional templates.",
+  },
+  {
+    question: "How does the ATS Score Checker work?",
+    answer:
+      "Paste your resume text and a job description. Our AI analyses keyword overlap, formatting compliance, and section completeness, then gives you a score with specific recommendations.",
+  },
+  {
+    question: "Can I parse multiple resumes at once?",
+    answer:
+      "Yes. The Resume Parser supports bulk mode — upload up to 5 resumes at once. Each is parsed, structured, and can be edited individually before export.",
+  },
+  {
+    question: "Is my data secure?",
+    answer:
+      "Your uploaded resumes are used only to process your request and are not shared with third parties. You can delete your account and all associated data at any time.",
+  },
+];
 
-  const testimonials = [
-    {
-      name: "Sarah Johnson",
-      role: "Software Engineer",
-      company: "Google",
-      image: "/avatars/sarah.jpg",
-      content:
-        "Resume AI helped me land my dream job at Google! The ATS optimization feature was a game-changer. My resume went from 60% to 95% compatibility.",
-      rating: 5,
-    },
-    {
-      name: "Michael Chen",
-      role: "Product Manager",
-      company: "Amazon",
-      image: "/avatars/michael.jpg",
-      content:
-        "The AI suggestions were spot-on. I got 3x more interview calls after using Resume AI. Highly recommend for anyone serious about their career.",
-      rating: 5,
-    },
-    {
-      name: "Emily Rodriguez",
-      role: "Marketing Director",
-      company: "Meta",
-      image: "/avatars/emily.jpg",
-      content:
-        "Building my resume was so easy with their templates. The job matching feature connected me with opportunities I wouldn't have found otherwise.",
-      rating: 5,
-    },
-  ];
-
-  const pricingPlans = [
-    {
-      name: "Free",
-      price: "$0",
-      period: "forever",
-      description: "Perfect for getting started",
-      features: [
-        "1 resume optimization per month",
-        "Basic ATS score check",
-        "3 resume templates",
-        "Export to PDF",
-        "Job search (limited)",
-      ],
-      cta: "Get Started Free",
-      highlighted: false,
-      onClick: () => router.push("/register"),
-    },
-    {
-      name: "Pro",
-      price: "$19",
-      period: "per month",
-      description: "For serious job seekers",
-      features: [
-        "Unlimited resume optimizations",
-        "Advanced ATS analysis",
-        "20+ premium templates",
-        "All export formats",
-        "Unlimited job matching",
-        "Skill gap analysis",
-        "Priority support",
-      ],
-      cta: "Start Free Trial",
-      highlighted: true,
-      onClick: () => router.push("/pricing"),
-    },
-    {
-      name: "Enterprise",
-      price: "Custom",
-      period: "contact us",
-      description: "For teams and organizations",
-      features: [
-        "Everything in Pro",
-        "Team collaboration",
-        "Custom templates",
-        "API access",
-        "Dedicated account manager",
-        "SSO integration",
-        "Custom integrations",
-      ],
-      cta: "Contact Sales",
-      highlighted: false,
-      onClick: () => router.push("/contact"),
-    },
-  ];
-
-  const faqs = [
-    {
-      question: "How does the AI resume optimization work?",
-      answer:
-        "Our AI analyzes your resume content, structure, and formatting. It compares your resume against thousands of successful resumes in your industry and provides specific recommendations for improvement, including keyword optimization, content suggestions, and formatting fixes.",
-    },
-    {
-      question: "What is an ATS score and why does it matter?",
-      answer:
-        "ATS (Applicant Tracking System) score indicates how well your resume will perform when scanned by automated systems used by 90% of companies. A higher score means your resume is more likely to reach human recruiters. Our tool helps you achieve 90%+ ATS compatibility.",
-    },
-    {
-      question: "Can I build a resume from scratch?",
-      answer:
-        "Yes! Our resume builder lets you create professional resumes from scratch. Choose from 20+ ATS-friendly templates, input your information, and customize every section. You can also upload an existing resume and edit it using our builder.",
-    },
-    {
-      question: "How does job matching work?",
-      answer:
-        "Upload your resume or use one you've created, and our AI analyzes your skills, experience, and preferences. It then matches you with relevant job opportunities from our partner platforms and provides a compatibility score for each position.",
-    },
-    {
-      question: "What file formats can I upload and download?",
-      answer:
-        "You can upload resumes in PDF, DOC, or DOCX format. You can download your optimized resume in PDF (standard or ATS-optimized), DOCX, or plain text format for maximum compatibility with job application systems.",
-    },
-    {
-      question: "Is my data secure and private?",
-      answer:
-        "Absolutely. We use bank-level encryption (AES-256) to protect your data. Your resumes and personal information are never shared with third parties without your explicit consent. You can delete your data anytime.",
-    },
-  ];
-
-  const howItWorks = [
-    {
-      step: "1",
-      title: "Upload Your Resume",
-      description:
-        "Upload your existing resume in PDF, DOC, or DOCX format, or start building a new one from scratch.",
-      icon: <FileText className="w-8 h-8" />,
-    },
-    {
-      step: "2",
-      title: "AI Analysis",
-      description:
-        "Our AI analyzes your resume for ATS compatibility, content quality, keywords, and formatting. Get instant feedback.",
-      icon: <Sparkles className="w-8 h-8" />,
-    },
-    {
-      step: "3",
-      title: "Optimize & Improve",
-      description:
-        "Review AI suggestions and apply improvements with one click. Tailor your resume for specific job descriptions.",
-      icon: <TrendingUp className="w-8 h-8" />,
-    },
-    {
-      step: "4",
-      title: "Find Jobs & Apply",
-      description:
-        "Use your optimized resume to find matching job opportunities. Export in any format and start applying confidently.",
-      icon: <Target className="w-8 h-8" />,
-    },
-  ];
-
+function FAQItem({ question, answer, index }) {
+  const [open, setOpen] = useState(false);
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-blue-50 to-pink-50">
-      {/* HERO SECTION */}
-      <Hero
-        title={
-          <>
-            Land Your Dream Job with{" "}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-pink-600">
-              AI-Powered
-            </span>{" "}
-            Resume Optimization
-          </>
-        }
-        subtitle="Transform your resume in minutes. Get past ATS systems, impress recruiters, and land 3x more interviews with our intelligent resume optimizer."
-        primaryCTA={{
-          text: "Optimize Your Resume Free",
-          onClick: () => router.push("/tools/optimize-resume"),
-          icon: <Sparkles className="w-5 h-5" />,
-        }}
-        secondaryCTA={{
-          text: "See How It Works",
-          onClick: () =>
-            document.getElementById("how-it-works")?.scrollIntoView({
-              behavior: "smooth",
-            }),
-        }}
-        image="/hero-resume.png"
-        stats={[
-          { label: "Success Rate", value: "94%" },
-          { label: "Avg. ATS Score Increase", value: "+35%" },
-          { label: "Time Saved", value: "2 hours" },
-        ]}
-      />
-
-      {/* STATS SECTION */}
-      <StatsSection stats={stats} />
-
-      {/* HOW IT WORKS */}
-      <section id="how-it-works" className="py-12 sm:py-16 lg:py-20 bg-gray-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
+    <Motion.div
+      initial={{ opacity: 0, y: 10 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+      transition={{ delay: index * 0.05 }}
+      className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden"
+    >
+      <button
+        onClick={() => setOpen(!open)}
+        className="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-gray-50 transition-colors"
+      >
+        <span className="font-semibold text-sm text-gray-900 pr-4">
+          {question}
+        </span>
+        <ChevronDown
+          className={`w-5 h-5 text-gray-400 flex-shrink-0 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+        />
+      </button>
+      <AnimatePresence initial={false}>
+        {open && (
           <Motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center mb-12 sm:mb-16"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="overflow-hidden"
           >
-            <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-3 sm:mb-4 px-4">
-              How It Works
-            </h2>
-            <p className="text-lg sm:text-xl text-gray-600 max-w-2xl mx-auto px-4">
-              Get your resume optimized in 4 simple steps
-            </p>
+            <div className="px-5 pb-4 text-sm text-gray-600 leading-relaxed">
+              {answer}
+            </div>
           </Motion.div>
+        )}
+      </AnimatePresence>
+    </Motion.div>
+  );
+}
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
-            {howItWorks.map((item, idx) => (
+export default function HomePage() {
+  const router = useRouter();
+  return (
+    <div className="min-h-screen bg-[#fafafa]">
+      {/* HERO */}
+      <section className="relative overflow-hidden bg-white border-b border-gray-100">
+        <div
+          className="absolute inset-0 opacity-[0.035]"
+          style={{
+            backgroundImage: `linear-gradient(rgba(0,0,0,1) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,1) 1px, transparent 1px)`,
+            backgroundSize: "40px 40px",
+          }}
+        />
+        <div
+          className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[400px] rounded-full opacity-15 blur-3xl pointer-events-none"
+          style={{
+            background:
+              "radial-gradient(ellipse, #7c3aed 0%, #0ea5e9 50%, transparent 70%)",
+          }}
+        />
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 lg:py-28">
+          <div className="max-w-3xl mx-auto text-center">
+            <Motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5 }}
+            >
+              <div className="inline-flex items-center gap-2 bg-violet-50 border border-violet-200 text-violet-700 text-xs font-bold px-3 py-1.5 rounded-full mb-6 uppercase tracking-wide">
+                <Sparkles className="w-3.5 h-3.5" /> AI-powered career tools —
+                free to try
+              </div>
+              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-gray-900 tracking-tight leading-[1.07] mb-5">
+                Your resume,{" "}
+                <span
+                  className="text-transparent bg-clip-text"
+                  style={{
+                    backgroundImage:
+                      "linear-gradient(135deg, #7c3aed, #0ea5e9)",
+                  }}
+                >
+                  job-ready
+                </span>{" "}
+                in minutes
+              </h1>
+              <p className="text-lg sm:text-xl text-gray-500 leading-relaxed mb-8 max-w-2xl mx-auto">
+                Parse, optimize, score, and tailor your resume with AI. From ATS
+                checks to cover letters — everything in one place.
+              </p>
+              <div className="flex flex-col sm:flex-row gap-3 justify-center">
+                <PrimaryButton
+                  onClick={() => router.push("/tools")}
+                  className="py-3 px-7 text-base"
+                >
+                  <span className="flex items-center gap-2">
+                    <Sparkles className="w-4 h-4" />
+                    Explore All Tools
+                  </span>
+                </PrimaryButton>
+                <SecondaryButton
+                  onClick={() => router.push("/tools/optimize-resume")}
+                  className="py-3 px-7 text-base text-purple-600 border-purple-600"
+                >
+                  Optimize My Resume
+                </SecondaryButton>
+              </div>
+              <div className="mt-10 flex flex-wrap items-center justify-center gap-6 text-sm text-gray-400">
+                <span className="flex items-center gap-1.5">
+                  <Check className="w-4 h-4 text-green-500" /> No credit card
+                  needed
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <Check className="w-4 h-4 text-green-500" /> 5 free uses per
+                  tool
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <Check className="w-4 h-4 text-green-500" /> No watermarks
+                </span>
+              </div>
+            </Motion.div>
+          </div>
+        </div>
+        <div className="border-t border-gray-100 bg-gray-50/60">
+          <div className="max-w-4xl mx-auto px-4 sm:px-6 py-5 grid grid-cols-2 sm:grid-cols-4 gap-6 text-center">
+            {[
+              { value: "9", label: "Tools Available" },
+              { value: "5", label: "Free Uses / Tool" },
+              { value: "PDF", label: "Export Format" },
+              { value: "AI", label: "Powered Analysis" },
+            ].map((s, i) => (
               <Motion.div
-                key={idx}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: idx * 0.1 }}
-                className="relative"
+                key={i}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.3 + i * 0.1 }}
               >
-                <div className="bg-white rounded-xl sm:rounded-2xl p-5 sm:p-6 shadow-black/15 shadow-lg  hover:shadow-xl transition-shadow">
-                  <div className="w-14 h-14 sm:w-16 sm:h-16 bg-gradient-to-br from-purple-500 to-pink-500 rounded-lg sm:rounded-xl flex items-center justify-center text-white mb-3 sm:mb-4">
-                    {item.icon}
-                  </div>
-                  <div className="absolute -top-2 sm:-top-3 -right-2 sm:-right-3 w-8 h-8 sm:w-10 sm:h-10 bg-purple-600 rounded-full flex items-center justify-center text-white font-bold text-base sm:text-lg shadow-lg">
-                    {item.step}
-                  </div>
-                  <h3 className="text-lg sm:text-xl font-bold text-gray-900 mb-2">
-                    {item.title}
-                  </h3>
-                  <p className="text-sm sm:text-base text-gray-600">
-                    {item.description}
-                  </p>
+                <div className="text-2xl font-black text-purple-600">
+                  {s.value}
                 </div>
+                <div className="text-xs text-gray-500 mt-0.5">{s.label}</div>
               </Motion.div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* FEATURES SECTION */}
-      <section className="py-12 sm:py-16 lg:py-20 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
+      {/* TOOLS GRID */}
+      <section className="py-16 sm:py-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <Motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="text-center mb-12 sm:mb-16"
+            className="text-center mb-12"
           >
-            <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-3 sm:mb-4 px-4">
-              Powerful Features to Boost Your Career
+            <h2 className="text-3xl sm:text-4xl font-black text-gray-900 mb-3 tracking-tight">
+              Every tool you need to land the job
             </h2>
-            <p className="text-lg sm:text-xl text-gray-600 max-w-2xl mx-auto px-4">
-              Everything you need to create, optimize, and land your next job
+            <p className="text-gray-500 text-lg max-w-xl mx-auto">
+              From parsing to interview prep — all powered by AI, all in one
+              suite.
             </p>
           </Motion.div>
-
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-            {features.map((feature, idx) => (
-              <FeatureCard key={idx} {...feature} index={idx} />
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+            {TOOLS.map((tool, i) => (
+              <ToolCard key={tool.id} tool={tool} index={i} />
             ))}
+          </div>
+          <Motion.div
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true }}
+            className="text-center mt-10"
+          >
+            <PrimaryButton
+              onClick={() => router.push("/tools")}
+              className="py-3 px-8 max-w-max "
+            >
+              <span className="flex items-center gap-2">
+                View All Tools <ArrowRight className="w-4 h-4" />
+              </span>
+            </PrimaryButton>
+          </Motion.div>
+        </div>
+      </section>
+
+      {/* HOW IT WORKS */}
+      <section className="py-16 sm:py-20 bg-white border-y border-gray-100">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <Motion.div
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center mb-14"
+          >
+            <h2 className="text-3xl sm:text-4xl font-black text-gray-900 mb-3 tracking-tight">
+              How it works
+            </h2>
+            <p className="text-gray-500 text-lg">
+              From upload to application — four simple steps.
+            </p>
+          </Motion.div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8 relative">
+            <div className="hidden lg:block absolute top-10 left-[12.5%] right-[12.5%] h-0.5 bg-gradient-to-r from-violet-200 via-sky-200 to-green-200 pointer-events-none" />
+            {HOW_IT_WORKS.map((step, i) => {
+              const Icon = step.icon;
+              return (
+                <Motion.div
+                  key={i}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: i * 0.1 }}
+                  className="relative flex flex-col items-center text-center"
+                >
+                  <div
+                    className="w-20 h-20 rounded-2xl flex items-center justify-center mb-4 shadow-sm relative z-10"
+                    style={{ backgroundColor: step.color + "18" }}
+                  >
+                    <Icon className="w-9 h-9" style={{ color: step.color }} />
+                  </div>
+                  <div
+                    className="text-xs font-bold uppercase tracking-widest mb-1"
+                    style={{ color: step.color }}
+                  >
+                    Step {step.step}
+                  </div>
+                  <h3 className="font-bold text-gray-900 text-base mb-2">
+                    {step.title}
+                  </h3>
+                  <p className="text-sm text-gray-500 leading-relaxed max-w-xs">
+                    {step.description}
+                  </p>
+                </Motion.div>
+              );
+            })}
           </div>
         </div>
       </section>
 
       {/* TESTIMONIALS */}
-      <section className="py-12 sm:py-16 lg:py-20 bg-gradient-to-br from-purple-50 to-pink-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
+      {/* <section className="py-16 sm:py-20 bg-gradient-to-br from-violet-50 via-white to-sky-50">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           <Motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="text-center mb-12 sm:mb-16"
+            className="text-center mb-12"
           >
-            <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-3 sm:mb-4 px-4">
-              Trusted by Thousands of Job Seekers
+            <h2 className="text-3xl sm:text-4xl font-black text-gray-900 mb-3 tracking-tight">
+              Real results from real users
             </h2>
-            <p className="text-lg sm:text-xl text-gray-600 max-w-2xl mx-auto px-4">
-              See what our users have to say about their success stories
+            <p className="text-gray-500 text-lg">
+              Job seekers who went from invisible to hired.
             </p>
           </Motion.div>
-
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-            {testimonials.map((testimonial, idx) => (
-              <TestimonialCard key={idx} {...testimonial} index={idx} />
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+            {TESTIMONIALS.map((t, i) => (
+              <Motion.div
+                key={i}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: i * 0.1 }}
+                className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100"
+              >
+                <div className="flex gap-1 mb-3">
+                  {Array.from({ length: t.rating }).map((_, j) => (
+                    <Star
+                      key={j}
+                      className="w-4 h-4 fill-yellow-400 text-yellow-400"
+                    />
+                  ))}
+                </div>
+                <p className="text-sm text-gray-700 leading-relaxed mb-4">
+                  &ldquo;{t.content}&rdquo;
+                </p>
+                <div className="flex items-center gap-2.5">
+                  <div className="w-9 h-9 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white font-bold text-sm">
+                    {t.name.charAt(0)}
+                  </div>
+                  <div>
+                    <div className="text-sm font-semibold text-gray-900">
+                      {t.name}
+                    </div>
+                    <div className="text-xs text-gray-500">{t.role}</div>
+                  </div>
+                </div>
+              </Motion.div>
             ))}
           </div>
         </div>
-      </section>
-
-      {/* PRICING */}
-      <section className="py-12 sm:py-16 lg:py-20 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <Motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center mb-12 sm:mb-16"
-          >
-            <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-3 sm:mb-4 px-4">
-              Simple, Transparent Pricing
-            </h2>
-            <p className="text-lg sm:text-xl text-gray-600 max-w-2xl mx-auto px-4">
-              Choose the plan that works best for you. No hidden fees.
-            </p>
-          </Motion.div>
-
-          <div className="grid md:grid-cols-3 gap-6 sm:gap-8 max-w-6xl mx-auto">
-            {pricingPlans.map((plan, idx) => (
-              <PricingCard key={idx} {...plan} index={idx} />
-            ))}
-          </div>
-
-          <Motion.div
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
-            className="text-center mt-8 sm:mt-12 px-4"
-          >
-            <p className="text-sm sm:text-base text-gray-600">
-              All plans include a 14-day free trial. No credit card required.
-            </p>
-          </Motion.div>
-        </div>
-      </section>
+      </section> */}
 
       {/* FAQ */}
-      <section className="py-12 sm:py-16 lg:py-20 bg-gray-50">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6">
+      <section className="py-16 sm:py-20 bg-white border-t border-gray-100">
+        <div className="max-w-2xl mx-auto px-4 sm:px-6">
           <Motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="text-center mb-12 sm:mb-16"
+            className="text-center mb-10"
           >
-            <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-3 sm:mb-4 px-4">
-              Frequently Asked Questions
+            <h2 className="text-3xl sm:text-4xl font-black text-gray-900 mb-3 tracking-tight">
+              Common questions
             </h2>
-            <p className="text-lg sm:text-xl text-gray-600 px-4">
-              Everything you need to know about Resume AI
-            </p>
+            <p className="text-gray-500">Quick answers before you dive in.</p>
           </Motion.div>
-
-          <div className="space-y-3 sm:space-y-4">
-            {faqs.map((faq, idx) => (
-              <FAQItem key={idx} {...faq} index={idx} />
+          <div className="space-y-3">
+            {FAQS.map((faq, i) => (
+              <FAQItem key={i} {...faq} index={i} />
             ))}
           </div>
         </div>
       </section>
 
-      {/* CTA SECTION */}
-      <CTASection
-        title="Ready to Land Your Dream Job?"
-        subtitle="Join thousands of successful job seekers who transformed their careers with Resume AI"
-        primaryCTA={{
-          text: "Start Optimizing Free",
-          onClick: () => router.push("/optimize-resume"),
-          icon: <ArrowRight className="w-5 h-5" />,
+      {/* CTA */}
+      <section
+        className="py-16 sm:py-20"
+        style={{
+          background: "linear-gradient(135deg, #7c3aed 0%, #0ea5e9 100%)",
         }}
-        secondaryCTA={{
-          text: "View Pricing",
-          onClick: () => router.push("/pricing"),
-        }}
-      />
+      >
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 text-center">
+          <Motion.div
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="space-y-5"
+          >
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white leading-tight">
+              Your next job starts with a better resume
+            </h2>
+            <p className="text-white/85 text-lg max-w-xl mx-auto">
+              Try any tool free — no account needed. Create a free account to
+              unlock 20 uses per month.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
+              <button
+                onClick={() => router.push("/tools")}
+                className="bg-white text-purple-700 font-bold px-8 py-3 rounded-xl hover:bg-purple-50 transition-colors text-base"
+              >
+                Start for Free
+              </button>
+              <button
+                onClick={() => router.push("/register")}
+                className="bg-white/15 text-white font-semibold px-8 py-3 rounded-xl border border-white/30 hover:bg-white/25 transition-colors text-base"
+              >
+                Create Account
+              </button>
+            </div>
+          </Motion.div>
+        </div>
+      </section>
     </div>
   );
 }

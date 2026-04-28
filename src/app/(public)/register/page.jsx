@@ -1,7 +1,7 @@
 "use client";
 
 import { apiFetch } from "@/lib/api";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { toast } from "react-toastify";
 import { useRouter } from "next/navigation";
 import { Mail, User, Lock } from "lucide-react";
@@ -18,9 +18,16 @@ import {
   FormContainer,
 } from "@/components/ui/components";
 import BrandLogo from "@/components/ui/logo";
+import { useAuth } from "@/context/AuthProvider";
 
 export default function SignupPage() {
   const router = useRouter();
+  const { user } = useAuth();
+
+  // Redirect already-logged-in users
+  useEffect(() => {
+    if (user) router.replace("/");
+  }, [user, router]);
   const [form, setForm] = useState({
     name: "",
     email: "",

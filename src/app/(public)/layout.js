@@ -1,25 +1,18 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { getCurrentUser, logoutUser } from "@/lib/auth";
-import LoadingPage from "../loading";
-import { useRouter } from "next/navigation";
+// =============================================================================
+// src/app/(public)/layout.js
+//
+// Layout for all public pages: login, register, forgot-password, etc.
+// AND public tools (/tools/*).
+//
+// Auth pages redirect logged-in users to home.
+// Tool pages must NOT redirect — guests and logged-in users both access them.
+//
+// Redirection is handled per auth-page (login/register) using useAuth,
+// not at layout level, so tools remain universally accessible.
+// =============================================================================
 
 export default function PublicLayout({ children }) {
-  const [loading, setLoading] = useState(true);
-  const router = useRouter();
-
-  useEffect(() => {
-    const u = getCurrentUser();
-    setLoading(false);
-    if (u) {
-      router.replace("/");
-    }
-  }, [router]);
-
-  if (loading) {
-    return <LoadingPage />;
-  }
-
-  return <main className="">{children}</main>;
+  return <main>{children}</main>;
 }

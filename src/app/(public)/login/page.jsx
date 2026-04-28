@@ -30,9 +30,14 @@ export default function LoginPage() {
   const [verifyEmail, setVerifyEmail] = useState(false);
   const [loading, setLoading] = useState(false);
   const [googleReady, setGoogleReady] = useState(false);
-  const { setUser } = useAuth();
+  const { user, setUser } = useAuth();
   const googleButtonRef = useRef(null);
   const router = useRouter();
+
+  // Redirect already-logged-in users away from login page
+  useEffect(() => {
+    if (user) router.replace("/");
+  }, [user, router]);
 
   // Detect Google script load
   useEffect(() => {

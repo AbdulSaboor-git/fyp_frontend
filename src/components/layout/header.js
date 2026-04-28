@@ -18,9 +18,10 @@ export default function Header() {
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
 
   const navLinks = [
+    { label: "Home", href: "/" },
     { label: "Tools", href: "/tools" },
+    { label: "How It Works", href: "/how-it-works" },
     { label: "Pricing", href: "/pricing" },
-    { label: "How It Works", href: "/#how-it-works" },
     { label: "About", href: "/about" },
     { label: "Contact", href: "/contact" },
   ];

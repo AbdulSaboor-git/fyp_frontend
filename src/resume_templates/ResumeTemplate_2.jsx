@@ -50,7 +50,7 @@ export default function ProfessionalResumeTemplate({ resumeData }) {
   };
 
   const Section = ({ title, children }) => (
-    <section className="mb-[12px] break-inside-avoid">
+    <section className="mb-[12px]">
       <h2 className="text-[12px] font-semibold tracking-[0.1em] uppercase border-b border-black/50 pb-[1px] mb-[6px]">
         {title}
       </h2>
@@ -76,7 +76,7 @@ export default function ProfessionalResumeTemplate({ resumeData }) {
 
   return (
     <div className="resume-template bg-white text-black">
-      <div className="w-[8.5in] min-h-[11in] mx-auto p-[0.5in] leading-[1.35]">
+      <div className="w-[8.5in] mx-auto p-[0.5in] leading-[1.35]">
         {/* ================= HEADER ================= */}
         <header className="mb-[12px]">
           {resumeData.contact?.name && (
@@ -150,7 +150,7 @@ export default function ProfessionalResumeTemplate({ resumeData }) {
           <Section title="Professional Experience">
             <div className="space-y-[8px]">
               {resumeData.experience.map((job, i) => (
-                <div key={job.id || i}>
+                <div key={job.id || i} className="break-inside-avoid">
                   <EntryRow
                     left={
                       <>
@@ -195,7 +195,7 @@ export default function ProfessionalResumeTemplate({ resumeData }) {
           <Section title="Education">
             <div className="space-y-[8px]">
               {resumeData.education.map((edu, i) => (
-                <div key={edu.id || i}>
+                <div key={edu.id || i} className="break-inside-avoid">
                   <EntryRow
                     left={
                       <>
@@ -258,7 +258,7 @@ export default function ProfessionalResumeTemplate({ resumeData }) {
           <Section title="Projects">
             <div className="space-y-[8px]">
               {resumeData.projects.map((p, i) => (
-                <div key={p.id || i}>
+                <div key={p.id || i} className="break-inside-avoid">
                   <EntryRow
                     left={
                       <div className="text-[13px] font-semibold">
@@ -405,12 +405,19 @@ export default function ProfessionalResumeTemplate({ resumeData }) {
             size: letter;
             margin: 0in;
           }
-          * {
+          /*
+           * break-inside-avoid on ENTRIES only (individual job/edu/project divs).
+           * Sections intentionally allowed to break — prevents whole-section jumps.
+           */
+          .break-inside-avoid {
             break-inside: avoid;
             page-break-inside: avoid;
           }
-          p,
-          li {
+          section {
+            break-inside: auto;
+            page-break-inside: auto;
+          }
+          p, li {
             orphans: 3;
             widows: 3;
           }

@@ -47,7 +47,7 @@ export default function ResumeTemplate_1({ resumeData }) {
   return (
     <div className="resume-template bg-white text-black font-serif">
       {/* Page Container - US Letter dimensions */}
-      <div className="w-[8.5in] min-h-[11in] mx-auto p-[0.5in]">
+      <div className="w-[8.5in] mx-auto p-[0.5in]">
         {/* HEADER / CONTACT SECTION */}
         <header className="mb-2 pb-1">
           {/* Name */}
@@ -624,22 +624,24 @@ export default function ResumeTemplate_1({ resumeData }) {
             print-color-adjust: exact;
           }
 
-          /* Page breaks */
+          /*
+           * break-inside-avoid ONLY on individual entries (job, edu, project, cert).
+           * Do NOT apply to <section> — that causes whole sections to jump pages.
+           * The .break-inside-avoid class is placed on per-entry divs in the JSX.
+           */
           .break-inside-avoid {
             break-inside: avoid;
             page-break-inside: avoid;
           }
 
-          /* Force page break before major sections if needed */
+          /* Sections CAN break across pages — entries inside them cannot */
           section {
-            break-inside: avoid;
-            page-break-inside: avoid;
+            break-inside: auto;
+            page-break-inside: auto;
           }
 
-          /* Orphan and widow control */
-          p,
-          li,
-          div {
+          /* Orphan and widow control — only on text nodes */
+          p, li {
             orphans: 3;
             widows: 3;
           }
@@ -649,25 +651,21 @@ export default function ResumeTemplate_1({ resumeData }) {
             display: none;
           }
 
-          /* Ensure links are visible in print */
           a {
             color: black !important;
             text-decoration: none !important;
           }
 
-          /* Add page margins for print */
           @page {
             margin: 0in;
             size: letter;
           }
         }
 
-        /* System fonts for ATS compatibility */
         .resume-template {
           font-family: "Times New Roman", Times, serif;
         }
 
-        /* Link styles */
         a {
           color: inherit;
           text-decoration: none;
