@@ -28,6 +28,13 @@ export default function ResumeTemplate_1({ resumeData }) {
     return false;
   };
 
+  // Ensure a URL has a valid protocol prefix
+  const safeUrl = (url) => {
+    if (!url) return "";
+    if (url.startsWith("http://") || url.startsWith("https://")) return url;
+    return `https://${url}`;
+  };
+
   // Group skills by category
   const groupedSkills = resumeData.skills.reduce((acc, skill) => {
     const category = skill.category || "Other";
@@ -76,15 +83,16 @@ export default function ResumeTemplate_1({ resumeData }) {
               </a>
             )}
 
-            {resumeData.contact?.phones?.[0] && (
+            {resumeData.contact?.phones?.map((phone, idx) => (
               <a
-                href={`tel:${resumeData.contact.phones[0].replace(/\D/g, "")}`}
+                key={idx}
+                href={`tel:${phone.replace(/\D/g, "")}`}
                 className="flex items-center gap-1 text-black hover:text-blue-600 transition-colors no-underline print:text-black"
               >
                 <Phone className="w-3.5 h-3.5" />
-                <span>{resumeData.contact.phones[0]}</span>
+                <span>{phone}</span>
               </a>
-            )}
+            ))}
 
             {resumeData.contact?.location && (
               <div className="flex items-center gap-1">
@@ -357,7 +365,7 @@ export default function ResumeTemplate_1({ resumeData }) {
                       <span>
                         <span className="font-semibold">URL:</span>{" "}
                         <a
-                          href={project.url}
+                          href={safeUrl(project.url)}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="text-black hover:text-blue-600 transition-colors no-underline print:text-black"
@@ -646,10 +654,7 @@ export default function ResumeTemplate_1({ resumeData }) {
             widows: 3;
           }
 
-          /* Hide icons for strict ATS compatibility */
-          svg {
-            display: none;
-          }
+          /* SVG icons render correctly in print and PDF — do not hide them */
 
           a {
             color: black !important;

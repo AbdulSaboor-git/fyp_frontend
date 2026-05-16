@@ -47,21 +47,30 @@ async function renderResumeHTML(resumeData, templateId) {
   // feature, no-op in renderToStaticMarkup, so injected manually here.
   // Template padding (p-[0.5in]) controls margins — page.pdf margin stays 0.
   const baseStyles = `
+    /* Base font — Puppeteer uses system fonts; Georgia covers serif templates */
     .resume-template {
       font-family: Georgia, "Times New Roman", serif;
     }
+
+    /* Links print as black text with no underline */
     a {
       color: black !important;
       text-decoration: none !important;
     }
-    @media print {
-      svg { display: none !important; }
-      a { color: black !important; text-decoration: none !important; }
-      * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      p, li { orphans: 3; widows: 3; }
+
+    /* Ensure colour backgrounds and borders print correctly */
+    * {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
     }
-    /* Outside @media print — Puppeteer reads @page directly, not via print media */
+
+    /* Lucide icons: SVGs render fine in Puppeteer — do NOT hide them here.
+       Each template's own print styles can hide them if needed. */
+
+    /* Letter page, zero margin — template padding controls the whitespace */
     @page { size: letter; margin: 0; }
+
+    p, li { orphans: 3; widows: 3; }
   `;
 
   return `<!DOCTYPE html>
@@ -69,6 +78,9 @@ async function renderResumeHTML(resumeData, templateId) {
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- Preconnect for faster CDN font loading -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <!-- Tailwind CDN — classes used by the resume templates -->
   <script src="https://cdn.tailwindcss.com"></script>
   <style>${baseStyles}</style>
 </head>
@@ -247,10 +259,20 @@ export async function POST(request) {
 
         await page.setContent(html, { waitUntil: "networkidle0" });
 
+        // Wait for Tailwind CDN to finish processing all utility classes.
+        // Without this pause, styles may be unapplied and cause extra PDF pages.
+        await page.evaluate(() => new Promise((resolve) => {
+          requestAnimationFrame(() => requestAnimationFrame(resolve));
+        }));
+
+        // Letter width at 96dpi = 816px. This ensures responsive Tailwind
+        // classes apply at the correct breakpoint during PDF rendering.
+        await page.setViewport({ width: 816, height: 1056 });
+
         const resumePdfBuffer = await page.pdf({
           format: "Letter",
           printBackground: true,
-          preferCSSPageSize: true, // honours @page { margin: 0 } from CSS
+          preferCSSPageSize: true,
           margin: { top: "0", right: "0", bottom: "0", left: "0" },
         });
 

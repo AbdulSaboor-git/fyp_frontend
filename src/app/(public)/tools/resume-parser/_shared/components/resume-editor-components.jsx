@@ -150,14 +150,19 @@ export function FileUploadButton({
 }
 
 // -----------------
-// Section Card (for nested items like jobs, education)
+// Section Card (for nested items like jobs, education, projects)
+// Accepts an optional dragHandle rendered in the top-left corner for
+// drag-to-reorder support via @dnd-kit/sortable.
 // -----------------
-export function SectionCard({ children, onRemove }) {
+export function SectionCard({ children, onRemove, dragHandle }) {
   return (
     <div
       className="relative p-5 bg-gradient-to-br from-gray-50 to-white rounded-xl 
-      transition-all duration-300 shadow-sm"
+      transition-all duration-300 shadow-sm mb-3"
     >
+      <div className="absolute top-3 left-3 flex items-center gap-1">
+        {dragHandle}
+      </div>
       {onRemove && (
         <div className="absolute top-3 right-3">
           <RemoveButton onClick={onRemove} />

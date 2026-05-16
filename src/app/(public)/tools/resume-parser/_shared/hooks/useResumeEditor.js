@@ -199,6 +199,19 @@ export function useResumeEditor(initialData = null) {
     setResumeData(data);
   }, []);
 
+  // ---------------------------------------------------------------------------
+  // reorderArray — move an item from one index to another within a section
+  // Used by drag-and-drop in ResumeEditForm
+  // ---------------------------------------------------------------------------
+  const reorderArray = useCallback((section, fromIndex, toIndex) => {
+    setResumeData((prev) => {
+      const arr = [...prev[section]];
+      const [moved] = arr.splice(fromIndex, 1);
+      arr.splice(toIndex, 0, moved);
+      return { ...prev, [section]: arr };
+    });
+  }, []);
+
   return {
     resumeData,
     setResumeData,
@@ -217,5 +230,6 @@ export function useResumeEditor(initialData = null) {
     resetToDefault,
     loadFromParsed,
     replaceResumeData,
+    reorderArray,
   };
 }

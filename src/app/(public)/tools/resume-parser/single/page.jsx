@@ -199,7 +199,13 @@ export default function SingleParserPage() {
                 </button>
 
                 <button
-                  onClick={() => setShowEditForm((p) => !p)}
+                  onClick={() => {
+                    setShowEditForm((p) => !p);
+                    // Scroll to the editor area so users see it immediately
+                    setTimeout(() => {
+                      document.getElementById("resume-edit-form")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                    }, 50);
+                  }}
                   className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold transition-all ${
                     showEditForm
                       ? "bg-purple-600 text-white hover:bg-purple-700"
@@ -306,6 +312,7 @@ export default function SingleParserPage() {
                     {showEditForm && (
                       <Motion.div
                         key="edit-form"
+                        id="resume-edit-form"
                         initial={{ opacity: 0, x: -20 }}
                         animate={{ opacity: 1, x: 0 }}
                         exit={{ opacity: 0, x: -20 }}
@@ -324,6 +331,7 @@ export default function SingleParserPage() {
                             removeFromArray: editor.removeFromArray,
                             addToNestedArray: editor.addToNestedArray,
                             removeFromNestedArray: editor.removeFromNestedArray,
+                            reorderArray: editor.reorderArray,
                           }}
                         />
                       </Motion.div>

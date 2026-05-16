@@ -66,103 +66,104 @@ export default function ResumePreview({
     <Motion.div
       initial={{ opacity: 0, x: 20 }}
       animate={{ opacity: 1, x: 0 }}
-      className={`sticky top-[90px]`}
+      className={`lg:sticky ${isEditModal ? "lg:top-0" : "lg:top-24"} min-h-[11in]  lg:h-[calc(100vh-6rem)] lg:flex lg:flex-col`}
     >
-      <div className="relative flex flex-col-reverse gap-4 md:flex-col">
-        <div className="flex flex-col gap-6 lg:gap-4">
-          {/* Header row */}
-          <div
-            className={`lg:sticky  ${isEditModal ? "lg:top-0" : "lg:top-24"}  px-6 py-3  rounded-full shadow-sm border border-white bg-purple-50/30 backdrop-blur-sm lg:z-50 
+      <div className="flex flex-col h-full gap-4">
+        {/* Header row */}
+        <div
+          className={`w-full lg:sticky ${isEditModal ? "lg:top-0" : "lg:top-24"} flex-shrink-0 self-start px-6 py-3 rounded-full shadow-sm border border-white bg-purple-50/30 backdrop-blur-sm lg:z-50
           flex lg:items-center justify-between gap-2 lg:gap-4`}
-          >
-            <h2 className="text-sm text-gray-500  items-center gap-2 hidden sm:flex">
-              <Eye className="w-4 aspect-square" />
-              Preview
-            </h2>
-            <div className="flex flex-wrap items-center justify-center lg:justify-end gap-2">
-              {!isEditor && (
-                <button
-                  onClick={onReset}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 text-purple-700 rounded-lg font-medium hover:bg-purple-100 transition-all text-sm"
-                >
-                  <RefreshCw className="w-4 h-4" />
-                  <span className="inline">Reset</span>
-                </button>
-              )}
-              {onChangeTemplate && (
-                <button
-                  onClick={onChangeTemplate}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 text-purple-700 rounded-lg font-medium hover:bg-purple-100 transition-all text-sm"
-                >
-                  <LayoutTemplate className="w-4 h-4" />
-                  <span className="inline">Template</span>
-                </button>
-              )}
+        >
+          <h2 className="text-sm text-gray-500  items-center gap-2 hidden sm:flex">
+            <Eye className="w-4 aspect-square" />
+            Preview
+          </h2>
+          <div className="flex flex-wrap items-center justify-center lg:justify-end gap-2">
+            {!isEditor && (
               <button
-                onClick={handlePrintClick}
-                className="inline-flex items-center gap-2 px-3 py-2 text-purple-700 rounded-lg font-medium hover:bg-purple-100 transition-all text-sm"
+                onClick={onReset}
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-purple-700 rounded-lg font-medium hover:bg-purple-100 transition-all text-sm"
               >
-                <Printer className="w-4 h-4" />
-                Print
+                <RefreshCw className="w-4 h-4" />
+                <span className="inline">Reset</span>
               </button>
+            )}
+            {onChangeTemplate && (
+              <button
+                onClick={onChangeTemplate}
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-purple-700 rounded-lg font-medium hover:bg-purple-100 transition-all text-sm"
+              >
+                <LayoutTemplate className="w-4 h-4" />
+                <span className="inline">Template</span>
+              </button>
+            )}
+            {!isEditModal && (
+              <button
+              onClick={handlePrintClick}
+              className="inline-flex items-center gap-2 px-3 py-2 text-purple-700 rounded-lg font-medium hover:bg-purple-100 transition-all text-sm"
+              >
+              <Printer className="w-4 h-4" />
+              Print
+            </button>
+            )}
               {!isEditModal && (
-                <button
-                  onClick={onSave}
-                  disabled={saving}
-                  className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold transition-all disabled:opacity-50 ${
-                    isSaved
-                      ? "bg-emerald-50 text-emerald-700 border-2 border-emerald-300 hover:bg-emerald-100"
-                      : "bg-purple-600 text-white hover:bg-purple-700"
-                  }`}
-                >
-                  {saving ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" /> Saving…
-                    </>
-                  ) : isSaved ? (
-                    <>
-                      <BookmarkCheck className="w-4 h-4" /> Saved
-                    </>
-                  ) : (
-                    <>
-                      <BookmarkPlus className="w-4 h-4" /> Save
-                    </>
-                  )}
-                </button>
-              )}
-              {onExport && (
-                <button
-                  onClick={handleExportClick}
-                  disabled={exporting}
-                  className="inline-flex items-center gap-2 px-3 py-2 bg-purple-600 text-white rounded-lg font-medium hover:bg-purple-700 transition-all text-sm disabled:opacity-50"
-                >
-                  {exporting ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" /> Exporting…
-                    </>
-                  ) : (
-                    <>
-                      <Download className="w-4 h-4" /> Export PDF
-                    </>
-                  )}
-                </button>
-              )}
-            </div>
+              <button
+                onClick={onSave}
+                disabled={saving}
+                className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold transition-all disabled:opacity-50 ${
+                  isSaved
+                    ? "bg-emerald-50 text-emerald-700 border-2 border-emerald-300 hover:bg-emerald-100"
+                    : "bg-purple-600 text-white hover:bg-purple-700"
+                }`}
+              >
+                {saving ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" /> Saving…
+                  </>
+                ) : isSaved ? (
+                  <>
+                    <BookmarkCheck className="w-4 h-4" /> Saved
+                  </>
+                ) : (
+                  <>
+                    <BookmarkPlus className="w-4 h-4" /> Save
+                  </>
+                )}
+              </button>
+            )}
+            {onExport && (
+              <button
+                onClick={handleExportClick}
+                disabled={exporting}
+                className="inline-flex items-center gap-2 px-3 py-2 bg-purple-600 text-white rounded-lg font-medium hover:bg-purple-700 transition-all text-sm disabled:opacity-50"
+              >
+                {exporting ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" /> Exporting…
+                  </>
+                ) : (
+                  <>
+                    <Download className="w-4 h-4" /> Export PDF
+                  </>
+                )}
+              </button>
+            )}
           </div>
+        </div>
 
-          {/* Preview container */}
-          <div className="overflow-auto scrollbar-hidden pb-6">
-            <div
-              className="origin-top-left mx-3"
-              style={{
-                transform: `scale(${pageZoom})`,
-                width: `${pageZoom * 100}%`,
-              }}
-            >
-              <div className="p-[0in] border border-black/25 shadow-lg bg-white shadow-black/40 w-fit min-h-[11in]">
-                <div id="resume-print-area" ref={printRef}>
-                  <TemplateComponent resumeData={resumeData} />
-                </div>
+        {/* Preview container — scrolls independently */}
+        <div className="flex-1 overflow-y-auto scrollbar-hidden pb-6">
+          <div
+            className="origin-top-left mx-3"
+            style={{
+              transform: `scale(${pageZoom})`,
+              transformOrigin: "top left",
+              width: `${(1 / pageZoom) * 100}%`,
+            }}
+          >
+            <div className="p-0 border border-black/25 shadow-lg bg-white shadow-black/40 w-fit">
+              <div id="resume-print-area" ref={printRef}>
+                <TemplateComponent resumeData={resumeData} />
               </div>
             </div>
           </div>

@@ -188,7 +188,7 @@ export default function ResumeBuilderPage() {
             {pageState === PAGE_STATE.RESULTS && (
               <div className="grid grid-cols-1 lg:grid-cols-[45%_55%] gap-10 lg:gap-4">
                 {/* Left — edit form */}
-                <div>
+                <div id="resume-edit-form">
                   <ResumeEditForm
                     resumeData={editor.resumeData}
                     expandedSections={editor.expandedSections}
@@ -202,6 +202,7 @@ export default function ResumeBuilderPage() {
                       removeFromArray: editor.removeFromArray,
                       addToNestedArray: editor.addToNestedArray,
                       removeFromNestedArray: editor.removeFromNestedArray,
+                            reorderArray: editor.reorderArray,
                     }}
                   />
                 </div>
@@ -220,7 +221,7 @@ export default function ResumeBuilderPage() {
                     onReset={editor.resetToDefault}
                     isEditor={false}
                     onSave={handleSave}
-                    saving={false}
+                    saving={saving}
                     isSaved={!!savedResumeId}
                   />
                 )}

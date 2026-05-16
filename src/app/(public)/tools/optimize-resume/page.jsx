@@ -491,7 +491,12 @@ export default function OptimizeResumePage() {
                 keywordsCount={keywords.length}
                 scoreDelta={scoreDelta}
                 showEditForm={showEditForm}
-                onToggleEdit={() => setShowEditForm((e) => !e)}
+                onToggleEdit={() => {
+                  setShowEditForm((e) => !e);
+                  setTimeout(() => {
+                    document.getElementById("resume-edit-form")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                  }, 50);
+                }}
                 onTemplate={() => setShowTemplateModal(true)}
                 onSave={handleSave}
                 onPrint={handlePrint}
@@ -579,6 +584,8 @@ export default function OptimizeResumePage() {
                 {showEditForm && (
                   <Motion.div
                     initial={{ opacity: 0, y: 16 }}
+                    key="edit-form"
+                    id="resume-edit-form"
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -8 }}
                     transition={{ duration: 0.3 }}
@@ -612,6 +619,7 @@ export default function OptimizeResumePage() {
                           removeFromArray: editor.removeFromArray,
                           addToNestedArray: editor.addToNestedArray,
                           removeFromNestedArray: editor.removeFromNestedArray,
+                            reorderArray: editor.reorderArray,
                         }}
                         optimizationMode
                         changeMap={changeMap}

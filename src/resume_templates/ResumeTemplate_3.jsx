@@ -88,14 +88,15 @@ export default function ResumeTemplate_3({ resumeData }) {
               </a>
             )}
 
-            {resumeData.contact?.phones?.[0] && (
+            {resumeData.contact?.phones?.map((phone, idx) => (
               <a
-                href={`tel:${resumeData.contact.phones[0].replace(/\D/g, "")}`}
+                key={idx}
+                href={`tel:${phone.replace(/\D/g, "")}`}
                 className="flex items-center gap-1"
               >
-                <Phone size={11} /> {resumeData.contact.phones[0]}
+                <Phone size={11} /> {phone}
               </a>
-            )}
+            ))}
 
             {resumeData.contact?.location && (
               <span className="flex items-center gap-1">
@@ -201,6 +202,22 @@ export default function ResumeTemplate_3({ resumeData }) {
 
                       {p.description && (
                         <p className="text-[11.5px]">{p.description}</p>
+                      )}
+
+                      {/* Project links */}
+                      {(p.url || p.github) && (
+                        <div className="flex items-center gap-3 text-[11px]">
+                          {p.url && (
+                            <a href={sanitizeUrl(p.url)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-blue-700 hover:underline">
+                              <Globe size={10} /> {p.url.replace(/^https?:\/\//, "")}
+                            </a>
+                          )}
+                          {p.github && (
+                            <a href={sanitizeUrl(p.github)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-gray-700 hover:underline">
+                              <Github size={10} /> {p.github.replace(/^https?:\/\//, "")}
+                            </a>
+                          )}
+                        </div>
                       )}
 
                       {p.technologies?.length > 0 && (

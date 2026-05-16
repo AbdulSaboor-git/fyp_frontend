@@ -100,15 +100,13 @@ export default function ProfessionalResumeTemplate({ resumeData }) {
               </a>
             )}
 
-            {resumeData.contact?.phones?.[0] && (
-              <a
-                href={`tel:${resumeData.contact.phones[0].replace(/\D/g, "")}`}
-              >
+            {resumeData.contact?.phones?.map((phone, idx) => (
+              <a key={idx} href={`tel:${phone.replace(/\D/g, "")}`}>
                 <ContactItem icon={<Phone size={12} />}>
-                  {resumeData.contact.phones[0]}
+                  {phone}
                 </ContactItem>
               </a>
-            )}
+            ))}
 
             {resumeData.contact?.location && (
               <ContactItem icon={<MapPin size={12} />}>

@@ -7,7 +7,7 @@ export async function logoutUser() {
     const accessToken = localStorage.getItem("resumeai-accessToken");
     const refreshToken = localStorage.getItem("resumeai-refreshToken");
 
-    if (accessToken) {
+    if (accessToken && refreshToken) {
       await apiFetch("/auth/logout", {
         method: "POST",
         body: JSON.stringify({ refreshToken }),

@@ -156,6 +156,7 @@ function BulkEditModal({ item, globalTemplate, onSave, onClose }) {
                 removeFromArray: editor.removeFromArray,
                 addToNestedArray: editor.addToNestedArray,
                 removeFromNestedArray: editor.removeFromNestedArray,
+                            reorderArray: editor.reorderArray,
               }}
             />
           </div>

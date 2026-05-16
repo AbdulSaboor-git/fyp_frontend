@@ -189,6 +189,7 @@ export default function ReviewStage({
                   removeFromArray: editor.removeFromArray,
                   addToNestedArray: editor.addToNestedArray,
                   removeFromNestedArray: editor.removeFromNestedArray,
+                            reorderArray: editor.reorderArray,
                 }}
               />
             </Motion.div>
