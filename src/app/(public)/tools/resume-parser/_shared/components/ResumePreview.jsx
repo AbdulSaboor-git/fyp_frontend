@@ -176,7 +176,7 @@ export default function ResumePreview({
                 width: `${pageZoom * 100}%`,
               }}
             >
-              <div className="p-[0in] border border-black/25 shadow-lg bg-white shadow-black/40 w-fit h-fit">
+              <div className="p-[0in] border border-black/25 shadow-lg bg-white shadow-black/40 w-fit min-h-[11in]">
                 <div id="resume-print-area" ref={printRef}>
                   <TemplateComponent resumeData={resumeData} />
                 </div>

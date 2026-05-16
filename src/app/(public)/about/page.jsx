@@ -243,7 +243,7 @@ export default function AboutPage() {
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <PrimaryButton
                 onClick={() => router.push("/tools")}
-                className="py-3 px-7"
+                className="py-3 px-7 flex justify-center"
               >
                 <span className="flex items-center gap-2">
                   Explore Tools <ArrowRight className="w-4 h-4" />

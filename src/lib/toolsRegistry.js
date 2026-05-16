@@ -26,7 +26,6 @@ import {
 // TOOLS - Main registry of all available tools
 // =============================================================================
 export const TOOLS = [
-  // ── Resume tools ──────────────────────────────────────────────────────────
   {
     id: "resume-builder",
     name: "Resume Builder",
@@ -56,21 +55,19 @@ export const TOOLS = [
     accentLight: "#e0f2fe",
   },
   {
-    id: "section-rewrite",
-    name: "Section Rewriter",
-    tagline: "Smarter bullets, stronger impact",
+    id: "optimize-resume",
+    name: "Resume Optimizer",
+    tagline: "Job-specific tailoring, automated",
     description:
-      "Paste any resume section and get AI-powered rewrites — concise, quantified, and recruiter-ready. No upload needed.",
-    href: "/tools/section-rewrite",
-    icon: Wand2,
-    category: "resume",
+      "Upload your resume and paste a job description. Get a tailored version with the right keywords, quantified bullets, and a before/after diff view.",
+    href: "/tools/optimize-resume",
+    icon: SlidersHorizontal,
+    category: "ai",
     status: "available",
-    accent: "#ec4899",
-    when: "When a specific section feels weak. Paste bullets or summaries and get stronger, quantified alternatives.",
-    accentLight: "#fce7f3",
+    accent: "#6366f1",
+    when: "When you're applying to a specific role. Paste the job description and get a tailored version of your resume.",
+    accentLight: "#e0e7ff",
   },
-
-  // ── Analysis tools ────────────────────────────────────────────────────────
   {
     id: "resume-quality-and-ats-score",
     name: "Resume Quality & ATS Score",
@@ -113,21 +110,19 @@ export const TOOLS = [
     accentLight: "#F4E6F4",
     when: "When you're looking for personalised job recommendations and insights based on your resume and preferences.",
   },
-
-  // ── AI tools ──────────────────────────────────────────────────────────────
   {
-    id: "optimize-resume",
-    name: "Resume Optimizer",
-    tagline: "Job-specific tailoring, automated",
+    id: "section-rewrite",
+    name: "Section Rewriter",
+    tagline: "Smarter bullets, stronger impact",
     description:
-      "Upload your resume and paste a job description. Get a tailored version with the right keywords, quantified bullets, and a before/after diff view.",
-    href: "/tools/optimize-resume",
-    icon: SlidersHorizontal,
-    category: "ai",
+      "Paste any resume section and get AI-powered rewrites — concise, quantified, and recruiter-ready. No upload needed.",
+    href: "/tools/section-rewrite",
+    icon: Wand2,
+    category: "resume",
     status: "available",
-    accent: "#6366f1",
-    when: "When you're applying to a specific role. Paste the job description and get a tailored version of your resume.",
-    accentLight: "#e0e7ff",
+    accent: "#ec4899",
+    when: "When a specific section feels weak. Paste bullets or summaries and get stronger, quantified alternatives.",
+    accentLight: "#fce7f3",
   },
   {
     id: "cover-letter",

@@ -96,7 +96,7 @@ export default function ContactPage() {
           transition={{ delay: 0.1 }}
           className="lg:col-span-2 space-y-8"
         >
-          <div>
+          {/* <div>
             <h2 className="font-bold text-gray-900 text-lg mb-3">
               Other ways to reach us
             </h2>
@@ -133,7 +133,7 @@ export default function ContactPage() {
                 LinkedIn
               </a>
             </div>
-          </div>
+          </div> */}
           <div className="bg-violet-50 border border-violet-100 rounded-2xl p-5">
             <MessageSquare className="w-6 h-6 text-violet-600 mb-2" />
             <p className="text-sm text-gray-700 font-semibold mb-1">
@@ -180,7 +180,7 @@ export default function ContactPage() {
                 <InputField
                   label="Email address"
                   type="email"
-                  placeholder="ada@example.com"
+                  placeholder="abc@example.com"
                   value={form.email}
                   onChange={(e) => setForm({ ...form, email: e.target.value })}
                   required

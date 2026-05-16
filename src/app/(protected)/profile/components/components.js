@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { motion as Motion } from "framer-motion";
 import { toast } from "react-toastify";
-import { ChevronRight, X, LogOut as LogOutIcon } from "lucide-react";
+import { ChevronRight, X, LogOut as LogOutIcon, Monitor } from "lucide-react";
 
 const {
   Modal,
@@ -368,180 +368,353 @@ export function ChangePasswordModal({ isOpen, onClose }) {
   );
 }
 
-// Enhanced Sessions Modal
+// ─── helpers ────────────────────────────────────────────────────────────────
+
+function getDeviceIcon(deviceType) {
+  if (deviceType === "mobile" || deviceType === "tablet")
+    return <Smartphone className="w-5 h-5" />;
+  return <Monitor className="w-5 h-5" />;
+}
+
+function formatRelativeTime(dateStr) {
+  if (!dateStr) return "Unknown";
+  const diff = Date.now() - new Date(dateStr).getTime();
+  const mins = Math.floor(diff / 60000);
+  if (mins < 1) return "Just now";
+  if (mins < 60) return `${mins}m ago`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return `${hrs}h ago`;
+  const days = Math.floor(hrs / 24);
+  if (days < 30) return `${days}d ago`;
+  return new Date(dateStr).toLocaleDateString();
+}
+
+// ─── SessionsModal ──────────────────────────────────────────────────────────
+
 export function SessionsModal({ isOpen, onClose, userId }) {
   const [sessions, setSessions] = useState([]);
   const [loading, setLoading] = useState(false);
   const [currentSessionId, setCurrentSessionId] = useState(null);
+  const [revokingId, setRevokingId] = useState(null);
+  const [revokingAll, setRevokingAll] = useState(false);
+  const [confirmRevokeAll, setConfirmRevokeAll] = useState(false);
 
   useEffect(() => {
     if (isOpen && userId) {
       fetchSessions();
     }
+    // Reset confirmation state whenever modal opens/closes
+    if (!isOpen) setConfirmRevokeAll(false);
   }, [isOpen, userId]);
 
   const fetchSessions = async () => {
     setLoading(true);
     try {
-      const response = await apiFetch(`/auth/sessions`);
+      const response = await apiFetch("/auth/sessions");
       if (response.ok) {
         const data = await response.json();
         setSessions(data.sessions || []);
         setCurrentSessionId(data.currentSessionId);
+      } else {
+        toast.error("Failed to load sessions");
       }
-    } catch (error) {
-      console.error("Failed to fetch sessions:", error);
+    } catch {
       toast.error("Failed to load sessions");
     } finally {
       setLoading(false);
     }
   };
 
-  const handleLogoutSession = async (sessionId) => {
+  const handleRevokeSession = async (sessionId) => {
+    setRevokingId(sessionId);
     try {
-      const response = await apiFetch(`/auth/sessions/${sessionId}/logout`, {
+      const res = await apiFetch(`/auth/sessions/${sessionId}/logout`, {
         method: "POST",
       });
-      if (response.ok) {
-        toast.success("Session logged out successfully");
-        fetchSessions();
+      if (res.ok) {
+        toast.success("Session revoked");
+        setSessions((prev) => prev.filter((s) => s.id !== sessionId));
       } else {
-        toast.error("Failed to logout session");
+        const data = await res.json();
+        toast.error(data.message || "Failed to revoke session");
       }
-    } catch (error) {
-      toast.error("Failed to logout session");
+    } catch {
+      toast.error("Failed to revoke session");
+    } finally {
+      setRevokingId(null);
     }
   };
 
-  const handleLogoutAllOtherSessions = async () => {
+  const handleRevokeAllOthers = async () => {
+    setRevokingAll(true);
     try {
-      const response = await apiFetch(`/auth/sessions/logout-all-others`, {
+      const res = await apiFetch("/auth/sessions/logout-all-others", {
         method: "POST",
       });
-      if (response.ok) {
-        toast.success("All other sessions logged out");
-        fetchSessions();
+      if (res.ok) {
+        const data = await res.json();
+        toast.success(data.message || "All other sessions revoked");
+        setSessions((prev) => prev.filter((s) => s.id === currentSessionId));
       } else {
-        toast.error("Failed to logout other sessions");
+        const data = await res.json();
+        toast.error(data.message || "Failed to revoke sessions");
       }
-    } catch (error) {
-      toast.error("Failed to logout other sessions");
+    } catch {
+      toast.error("Failed to revoke sessions");
+    } finally {
+      setRevokingAll(false);
+      setConfirmRevokeAll(false);
     }
   };
 
-  const getDeviceIcon = (deviceType) => {
-    const icons = {
-      mobile: "📱",
-      tablet: "📱",
-      desktop: "🖥️",
-    };
-    return icons[deviceType] || "🖥️";
-  };
+  const otherSessions = sessions.filter((s) => s.id !== currentSessionId);
+  const currentSession = sessions.find((s) => s.id === currentSessionId);
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Active Sessions">
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Active Sessions"
+      subtitle={
+        <span className="text-sm text-gray-500">
+          {sessions.length} active session{sessions.length !== 1 ? "s" : ""} •{" "}
+          Devices currently signed in to your account
+        </span>
+      }
+    >
+      {/* ── Loading ── */}
       {loading ? (
-        <div className="text-center py-8">
-          <Smartphone className="w-12 h-12 text-gray-300 mx-auto mb-4 animate-pulse" />
-          <p className="text-sm text-gray-600">Loading sessions...</p>
+        <div className="flex flex-col items-center justify-center py-12 gap-3">
+          <Smartphone className="w-10 h-10 text-purple-300 animate-pulse" />
+          <p className="text-sm text-gray-500">Loading sessions…</p>
         </div>
       ) : sessions.length === 0 ? (
-        <div className="text-center py-8">
-          <Smartphone className="w-12 h-12 text-gray-300 mx-auto mb-4" />
-          <p className="text-sm text-gray-600">No active sessions</p>
+        <div className="flex flex-col items-center justify-center py-12 gap-3">
+          <Shield className="w-10 h-10 text-gray-300" />
+          <p className="text-sm text-gray-500">No active sessions found</p>
         </div>
       ) : (
-        <div className="space-y-4">
-          <div className="space-y-3 max-h-96 overflow-y-auto">
-            {sessions.map((session) => (
-              <Motion.div
-                key={session.id}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                className={`p-4 rounded-lg border transition-all ${
-                  session.id === currentSessionId
-                    ? "bg-gradient-to-r from-green-50 to-green-50 border-green-300"
-                    : "bg-white border-gray-200 hover:border-gray-300"
-                }`}
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-1">
-                      <span className="text-xl">
-                        {getDeviceIcon(session.deviceType)}
-                      </span>
-                      <h4 className="font-semibold text-gray-900 text-sm">
-                        {session.browser || "Unknown Browser"}
-                      </h4>
-                      {session.id === currentSessionId && (
-                        <span className="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full font-medium">
-                          Current
-                        </span>
-                      )}
-                    </div>
-                    <div className="space-y-1 text-xs text-gray-600">
-                      <p>
-                        <span className="font-medium">Device:</span>{" "}
-                        {session.deviceType || "Unknown"} -{" "}
-                        {session.os || "Unknown OS"}
+        <div className="space-y-5">
+          {/* ── Current session (always first) ── */}
+          {currentSession && (
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2 px-1">
+                This device
+              </p>
+              <SessionCard
+                session={currentSession}
+                isCurrent
+                getDeviceIcon={getDeviceIcon}
+                formatRelativeTime={formatRelativeTime}
+              />
+            </div>
+          )}
+
+          {/* ── Other sessions ── */}
+          {otherSessions.length > 0 && (
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2 px-1">
+                Other devices ({otherSessions.length})
+              </p>
+              <div className="space-y-2 max-h-72 overflow-y-auto pr-1 scrollbar-hidden">
+                {otherSessions.map((session) => (
+                  <SessionCard
+                    key={session.id}
+                    session={session}
+                    isCurrent={false}
+                    isRevoking={revokingId === session.id}
+                    onRevoke={() => handleRevokeSession(session.id)}
+                    getDeviceIcon={getDeviceIcon}
+                    formatRelativeTime={formatRelativeTime}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* ── Revoke-all confirmation / action ── */}
+          {otherSessions.length > 0 && (
+            <div className="pt-4 border-t border-gray-200">
+              {confirmRevokeAll ? (
+                <Motion.div
+                  initial={{ opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="bg-red-50 border border-red-200 rounded-xl p-4 space-y-3"
+                >
+                  <div className="flex items-start gap-3">
+                    <Shield className="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" />
+                    <div>
+                      <p className="text-sm font-semibold text-red-700">
+                        Sign out {otherSessions.length} other device
+                        {otherSessions.length !== 1 ? "s" : ""}?
                       </p>
-                      {session.location && (
-                        <p>
-                          <span className="font-medium">Location:</span>{" "}
-                          {session.location}
-                        </p>
-                      )}
-                      {session.ipAddress && (
-                        <p>
-                          <span className="font-medium">IP:</span>{" "}
-                          {session.ipAddress}
-                        </p>
-                      )}
-                      <p>
-                        <span className="font-medium">Last Activity:</span>{" "}
-                        {new Date(session.lastActivityAt).toLocaleString()}
-                      </p>
-                      <p>
-                        <span className="font-medium">Created:</span>{" "}
-                        {new Date(session.createdAt).toLocaleString()}
+                      <p className="text-xs text-red-600 mt-0.5">
+                        Those sessions will be immediately revoked. You will
+                        stay signed in on this device.
                       </p>
                     </div>
                   </div>
-                  {session.id !== currentSessionId && (
+                  <div className="flex gap-2">
                     <button
-                      onClick={() => handleLogoutSession(session.id)}
-                      className="text-red-600 hover:text-red-700 p-2 hover:bg-red-50 rounded-lg transition"
-                      title="Logout this session"
+                      onClick={() => setConfirmRevokeAll(false)}
+                      className="flex-1 py-2 px-3 rounded-lg text-sm font-medium text-gray-600 bg-white border border-gray-300 hover:bg-gray-50 transition"
                     >
-                      <X className="w-4 h-4" />
+                      Cancel
                     </button>
-                  )}
+                    <button
+                      onClick={handleRevokeAllOthers}
+                      disabled={revokingAll}
+                      className="flex-1 py-2 px-3 rounded-lg text-sm font-semibold text-white bg-red-600 hover:bg-red-700 disabled:opacity-60 transition flex items-center justify-center gap-2"
+                    >
+                      {revokingAll ? (
+                        <>
+                          <span className="w-3.5 h-3.5 border-2 border-white/40 border-t-white rounded-full animate-spin" />
+                          Revoking…
+                        </>
+                      ) : (
+                        <>
+                          <LogOutIcon className="w-3.5 h-3.5" />
+                          Confirm
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </Motion.div>
+              ) : (
+                <div className="flex flex-col-reverse sm:flex-row gap-2">
+                  <SecondaryButton onClick={onClose} hover={false}>
+                    Close
+                  </SecondaryButton>
+                  <PrimaryButton
+                    onClick={() => setConfirmRevokeAll(true)}
+                    icon={<LogOutIcon className="w-4 h-4" />}
+                    className="bg-red-600 hover:bg-red-700"
+                  >
+                    Sign Out All Other Devices
+                  </PrimaryButton>
                 </div>
-              </Motion.div>
-            ))}
-          </div>
+              )}
+            </div>
+          )}
 
-          {sessions.filter((s) => s.id !== currentSessionId).length > 0 && (
-            <div className="pt-4 border-t flex flex-col-reverse sm:flex-row gap-3">
-              <SecondaryButton
-                onClick={onClose}
-                hover={false}
-                className="shadow-sm hover:shadow-md"
-              >
+          {/* ── No other sessions footer ── */}
+          {otherSessions.length === 0 && (
+            <div className="pt-4 border-t border-gray-200 flex justify-end">
+              <SecondaryButton onClick={onClose} hover={false}>
                 Close
               </SecondaryButton>
-              <PrimaryButton
-                onClick={handleLogoutAllOtherSessions}
-                icon={<LogOutIcon className="w-4 h-4" />}
-                className="bg-red-600 hover:bg-red-700"
-              >
-                Logout All Other Sessions
-              </PrimaryButton>
             </div>
           )}
         </div>
       )}
     </Modal>
+  );
+}
+
+// ─── SessionCard ────────────────────────────────────────────────────────────
+
+function SessionCard({
+  session,
+  isCurrent,
+  isRevoking,
+  onRevoke,
+  getDeviceIcon,
+  formatRelativeTime,
+}) {
+  const loginMethodLabel = {
+    local: "Email & Password",
+    google: "Google",
+  };
+
+  return (
+    <Motion.div
+      layout
+      initial={{ opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, x: -10 }}
+      className={`rounded-xl border p-4 transition-all ${
+        isCurrent
+          ? "bg-gradient-to-br from-green-50 to-emerald-50 border-green-200"
+          : "bg-white border-gray-200 hover:border-purple-200"
+      }`}
+    >
+      <div className="flex items-start gap-3">
+        {/* Device icon */}
+        <div
+          className={`w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 ${
+            isCurrent
+              ? "bg-green-100 text-green-600"
+              : "bg-purple-100 text-purple-600"
+          }`}
+        >
+          {getDeviceIcon(session.deviceType)}
+        </div>
+
+        {/* Info */}
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="text-sm font-semibold text-gray-900 truncate">
+              {session.browser || "Unknown Browser"}
+            </span>
+            {isCurrent ? (
+              <span className="text-xs bg-green-600 text-white px-2 py-0.5 rounded-full font-medium">
+                Current
+              </span>
+            ) : (
+              <button
+                onClick={onRevoke}
+                disabled={isRevoking}
+                className="text-xs bg-red-500 text-white px-2 py-0.5 rounded-full font-medium hover:bg-red-600 transition flex items-center justify-center disabled:opacity-60"
+                title="Sign out this session"
+              >
+                {isRevoking ? (
+                  <span className="animate-pulse">Revoking…</span>
+                ) : (
+                  <span>Revoke</span>
+                )}
+              </button>
+            )}
+          </div>
+
+          <div className="mt-1.5 grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-0.5">
+            <SessionMeta
+              label="OS"
+              value={`${session.deviceType || "Unknown"} · ${session.os || "Unknown OS"}`}
+            />
+            {session.location && (
+              <SessionMeta label="Location" value={session.location} />
+            )}
+            {session.ipAddress && (
+              <SessionMeta label="IP" value={session.ipAddress} />
+            )}
+            {session.loginMethod && (
+              <SessionMeta
+                label="Signed in via"
+                value={
+                  loginMethodLabel[session.loginMethod] || session.loginMethod
+                }
+              />
+            )}
+            <SessionMeta
+              label="Last activity"
+              value={formatRelativeTime(session.lastActivityAt)}
+            />
+            <SessionMeta
+              label="Signed in"
+              value={formatRelativeTime(session.createdAt)}
+            />
+          </div>
+        </div>
+      </div>
+    </Motion.div>
+  );
+}
+
+function SessionMeta({ label, value }) {
+  return (
+    <p className="text-xs text-gray-500">
+      <span className="font-medium text-gray-700">{label}:</span> {value}
+    </p>
   );
 }
 

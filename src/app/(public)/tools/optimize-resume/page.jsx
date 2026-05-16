@@ -646,7 +646,7 @@ export default function OptimizeResumePage() {
                     Green highlights = optimised content
                   </span>
                 </div>
-                <div className="p-4">
+                <div className="p-4 relative">
                   <ResumePreview
                     resumeData={editor.resumeData}
                     selectedTemplate={selectedTemplate}

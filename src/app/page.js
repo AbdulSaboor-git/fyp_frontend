@@ -30,7 +30,7 @@ const HOW_IT_WORKS = [
   {
     step: "02",
     title: "Choose Your Tool",
-    description: `Pick from ${TOOLS_COUNT} AI-powered tools — optimize for a job, check ATS score, rewrite sections, or generate a cover letter.`,
+    description: `Pick from ${TOOLS_COUNT} AI-powered tools - optimize for a job, check ATS score, rewrite sections, or generate a cover letter.`,
     icon: Brain,
     color: "#0ea5e9",
   },
@@ -38,7 +38,7 @@ const HOW_IT_WORKS = [
     step: "03",
     title: "Review AI Output",
     description:
-      "See exactly what changed with before/after diffs. Accept, reject, or tweak every suggestion — you stay in control.",
+      "See exactly what changed with before/after diffs. Accept, reject, or tweak every suggestion - you stay in control.",
     icon: Target,
     color: "#ec4899",
   },
@@ -80,7 +80,7 @@ const FAQS = [
   {
     question: "Do I need to create an account to use the tools?",
     answer:
-      "No — you can try any tool free for up to 5 uses per tool without signing up. Create a free account to get 20 uses per month per tool and to save your resumes.",
+      "No - you can try any tool free for up to 5 uses per tool without signing up. Create a free account to get 20 uses per month per tool and to save your resumes.",
   },
   {
     question: "What file formats are supported?",
@@ -95,7 +95,7 @@ const FAQS = [
   {
     question: "Can I parse multiple resumes at once?",
     answer:
-      "Yes. The Resume Parser supports bulk mode — upload up to 5 resumes at once. Each is parsed, structured, and can be edited individually before export.",
+      "Yes. The Resume Parser supports bulk mode - upload up to 5 resumes at once. Each is parsed, structured, and can be edited individually before export.",
   },
   {
     question: "Is my data secure?",
@@ -172,7 +172,7 @@ export default function HomePage() {
               transition={{ duration: 0.5 }}
             >
               <div className="inline-flex items-center gap-2 bg-violet-50 border border-violet-200 text-violet-700 text-xs font-bold px-3 py-1.5 rounded-full mb-6 uppercase tracking-wide">
-                <Sparkles className="w-3.5 h-3.5" /> AI-powered career tools —
+                <Sparkles className="w-3.5 h-3.5" /> AI-powered career tools -
                 free to try
               </div>
               <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-gray-900 tracking-tight leading-[1.07] mb-5">
@@ -190,12 +190,12 @@ export default function HomePage() {
               </h1>
               <p className="text-lg sm:text-xl text-gray-500 leading-relaxed mb-8 max-w-2xl mx-auto">
                 Parse, optimize, score, and tailor your resume with AI. From ATS
-                checks to cover letters — everything in one place.
+                checks to cover letters - everything in one place.
               </p>
               <div className="flex flex-col sm:flex-row gap-3 justify-center">
                 <PrimaryButton
                   onClick={() => router.push("/tools")}
-                  className="py-3 px-7 text-base"
+                  className="py-3 px-7 text-base flex items-center justify-center"
                 >
                   <span className="flex items-center gap-2">
                     <Sparkles className="w-4 h-4" />
@@ -210,16 +210,16 @@ export default function HomePage() {
                 </SecondaryButton>
               </div>
               <div className="mt-10 flex flex-wrap items-center justify-center gap-6 text-sm text-gray-400">
-                <span className="flex items-center gap-1.5">
+                {/* <span className="flex items-center gap-1.5">
                   <Check className="w-4 h-4 text-green-500" /> No credit card
                   needed
+                </span> */}
+                <span className="flex items-center gap-1.5">
+                  <Check className="w-4 h-4 text-green-500" /> No watermarks
                 </span>
                 <span className="flex items-center gap-1.5">
                   <Check className="w-4 h-4 text-green-500" /> 5 free uses per
-                  tool
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <Check className="w-4 h-4 text-green-500" /> No watermarks
+                  tool without an account
                 </span>
               </div>
             </Motion.div>
@@ -251,7 +251,7 @@ export default function HomePage() {
 
       {/* TOOLS GRID */}
       <section className="py-16 sm:py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
           <Motion.div
             initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -262,29 +262,31 @@ export default function HomePage() {
               Every tool you need to land the job
             </h2>
             <p className="text-gray-500 text-lg max-w-xl mx-auto">
-              From parsing to interview prep — all powered by AI, all in one
+              From parsing to interview prep - all powered by AI, all in one
               suite.
             </p>
           </Motion.div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-            {TOOLS.map((tool, i) => (
+            {TOOLS.slice(0, 6).map((tool, i) => (
               <ToolCard key={tool.id} tool={tool} index={i} />
             ))}
           </div>
           <Motion.div
-            initial={{ opacity: 0 }}
+            initial={{ opacity: 1 }}
             whileInView={{ opacity: 1 }}
             viewport={{ once: true }}
-            className="text-center mt-10"
+            className="text-center"
           >
-            <PrimaryButton
-              onClick={() => router.push("/tools")}
-              className="py-3 px-8 max-w-max "
-            >
-              <span className="flex items-center gap-2">
-                View All Tools <ArrowRight className="w-4 h-4" />
-              </span>
-            </PrimaryButton>
+            <div className="absolute inset-x-0 pb-6 -bottom-6 h-[430px] flex items-end justify-center bg-gradient-to-t from-gray-50 via-gray-50/10 from-20% ">
+              <PrimaryButton
+                onClick={() => router.push("/tools")}
+                className="py-3 px-8 max-w-max "
+              >
+                <span className="flex items-center gap-2">
+                  View All Tools <ArrowRight className="w-4 h-4" />
+                </span>
+              </PrimaryButton>
+            </div>
           </Motion.div>
         </div>
       </section>
@@ -302,7 +304,7 @@ export default function HomePage() {
               How it works
             </h2>
             <p className="text-gray-500 text-lg">
-              From upload to application — four simple steps.
+              From upload to application - four simple steps.
             </p>
           </Motion.div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8 relative">
@@ -437,8 +439,7 @@ export default function HomePage() {
               Your next job starts with a better resume
             </h2>
             <p className="text-white/85 text-lg max-w-xl mx-auto">
-              Try any tool free — no account needed. Create a free account to
-              unlock 20 uses per month.
+              Try any tool free - no account needed.
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
               <button

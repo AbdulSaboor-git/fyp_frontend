@@ -51,7 +51,7 @@ export default function LoginPage() {
     }
 
     window.addEventListener("google-gsi-loaded", handleLoaded);
-    return () => window.removeEventListener("google-loaded", handleLoaded);
+    return () => window.removeEventListener("google-gsi-loaded", handleLoaded);
   }, []);
 
   async function onLogin(data) {

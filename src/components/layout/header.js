@@ -1,7 +1,7 @@
 // ==========================================
 // HEADER COMPONENT
 "use client";
-import { ChevronDown, FileText, X, Menu, User, LogOut } from "lucide-react";
+import { ChevronDown, FileText, X, Menu, User, LogOut, Edit } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { motion as Motion } from "framer-motion";
@@ -21,7 +21,7 @@ export default function Header() {
     { label: "Home", href: "/" },
     { label: "Tools", href: "/tools" },
     { label: "How It Works", href: "/how-it-works" },
-    { label: "Pricing", href: "/pricing" },
+    // { label: "Pricing", href: "/pricing" },
     { label: "About", href: "/about" },
     { label: "Contact", href: "/contact" },
   ];
@@ -115,7 +115,7 @@ export default function Header() {
                     animate={{ opacity: 1, y: 0 }}
                     className=" absolute right-0 mt-2 w-56 bg-white backdrop-blur-sm rounded-xl shadow-black/15 shadow-lg border border-gray-400/40 py-2"
                   >
-                    <button
+                    {/* <button
                       onClick={() => {
                         setProfileDropdownOpen(false);
                         router.push("/dashboard");
@@ -124,7 +124,7 @@ export default function Header() {
                     >
                       <User className="w-4 h-4" />
                       Dashboard
-                    </button>
+                    </button> */}
                     <button
                       onClick={() => {
                         setProfileDropdownOpen(false);
@@ -195,7 +195,7 @@ export default function Header() {
                     router.push("/profile");
                   }}
                 >
-                  <div className="w-9 h-9 rounded-full bg-gradient-to-br from-purple-600 to-pink-600 text-gray-700 flex items-center justify-center font-semibold text-sm">
+                  <div className="w-14 h-14 relative rounded-full bg-gradient-to-br from-purple-600 to-pink-600 text-gray-700 flex items-center justify-center font-semibold text-sm">
                     {user?.avatarUrl ? (
                       <img
                         src={user.avatarUrl}
@@ -206,7 +206,10 @@ export default function Header() {
                       <span className="text-sm">
                         {(user?.name || "U").charAt(0)}
                       </span>
-                    )}{" "}
+                    )}
+                     <div className="absolute p-1 rounded-full bg-gradient-to-br from-purple-600 to-pink-600 text-white -right-0.5 -bottom-0.5">
+                    <Edit size={12}/>
+                  </div>
                   </div>
                   <div className="flex flex-col">
                     <span className="text-sm text-gray-700  font-medium">
@@ -216,6 +219,7 @@ export default function Header() {
                       {user?.email ?? ""}
                     </span>
                   </div>
+                
                 </div>
               )}
               {navLinks.map((link) => (
@@ -232,7 +236,7 @@ export default function Header() {
               ))}
               {user ? (
                 <>
-                  <button
+                  {/* <button
                     onClick={() => {
                       router.push("/dashboard");
                       setMobileMenuOpen(false);
@@ -240,7 +244,7 @@ export default function Header() {
                     className="px-4 py-2 text-left text-gray-700 hover:bg-gray-50 rounded-lg"
                   >
                     Dashboard
-                  </button>
+                  </button> */}
                   <button
                     onClick={logoutUser}
                     className="px-4 py-2 text-left text-red-600 hover:bg-gray-50 rounded-lg"

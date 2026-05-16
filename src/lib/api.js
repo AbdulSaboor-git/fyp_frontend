@@ -83,6 +83,7 @@ export async function apiFetch(path, options = {}) {
   // 🔹 If session not found (418) → logout
   if (res.status === 418) {
     await logoutUser();
+    return res;
   }
 
   return res;

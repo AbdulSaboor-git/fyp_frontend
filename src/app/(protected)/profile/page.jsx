@@ -55,6 +55,37 @@ export default function ProfilePage() {
     return <LoadingPage />;
   }
 
+  const HistoryPages=[
+    {
+      icon:FileText,
+      title:"Built Resumes",
+      description:"Resumes you created from scratch",
+      onClick:"/tools/resume-builder/saved",
+      color:"from-blue-500 to-blue-600",
+    }, 
+    {
+      icon:FileText,
+      title:"Parsed Resumes",
+      description:"Uploaded and parsed resumes",
+      onClick:"/tools/resume-parser/saved",
+      color:"from-purple-500 to-purple-600",
+    },
+    {
+      icon:TrendingUp,
+      title:"Optimized Resumes",
+      description:"Resumes optimized for ATS",
+      onClick:"/tools/optimize-resume/saved",
+      color:"from-pink-500 to-pink-600",
+    },
+    {
+      icon:BookmarkIcon,
+      title:"Saved Jobs",
+      description:"Your bookmarked job listings",
+      onClick:"/tools/job-search-and-insights/bookmarks",
+      color:"from-orange-500 to-orange-600",
+    },
+  ]
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 via-white to-blue-50">
       <div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 py-4 sm:pb-12 sm:pt-6">
@@ -64,7 +95,7 @@ export default function ProfilePage() {
         <Motion.div
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mb-8"
+          className="my-8"
         >
           <div className="flex items-center justify-between">
             <div>
@@ -100,7 +131,7 @@ export default function ProfilePage() {
                   />
                   <button
                     onClick={() => setEditModalOpen(true)}
-                    className="absolute bottom-0 right-0 bg-purple-600 text-white p-2 sm:p-2.5 rounded-full shadow-lg hover:bg-purple-700 transition-all transform hover:scale-110"
+                    className="absolute bottom-0.5 right-0.5 bg-purple-600 text-white p-2 sm:p-2.5 rounded-full shadow-lg hover:bg-purple-700 transition-all transform hover:scale-110"
                   >
                     <Camera className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                   </button>
@@ -269,34 +300,18 @@ export default function ProfilePage() {
             {/* Quick Links to Resumes & Jobs */}
             <InformationPanel icon={FileText} title="Your Content">
               <div className="grid sm:grid-cols-2 gap-4">
-                <QuickLinkCard
-                  icon={FileText}
-                  title="Built Resumes"
-                  description="Resumes you created from scratch"
-                  onClick={() => router.push("/tools/resume-builder")}
-                  color="from-blue-500 to-blue-600"
-                />
-                <QuickLinkCard
-                  icon={FileText}
-                  title="Parsed Resumes"
-                  description="Uploaded and parsed resumes"
-                  onClick={() => router.push("/tools/resume-parser")}
-                  color="from-purple-500 to-purple-600"
-                />
-                <QuickLinkCard
-                  icon={TrendingUp}
-                  title="Optimized Resumes"
-                  description="Resumes optimized for ATS"
-                  onClick={() => router.push("/tools/optimize-resume")}
-                  color="from-pink-500 to-pink-600"
-                />
-                <QuickLinkCard
-                  icon={BookmarkIcon}
-                  title="Saved Jobs"
-                  description="Your bookmarked job listings"
-                  onClick={() => router.push("/tools/job-search-and-insights")}
-                  color="from-orange-500 to-orange-600"
-                />
+                {
+                  HistoryPages.map((item, i) => (
+                    <QuickLinkCard
+                      key={i}
+                      icon={item.icon}
+                      title={item.title}
+                      description={item.description}
+                      onClick={() => router.push(item.onClick)}
+                      color={item.color}
+                    />
+                  ))
+                }
               </div>
             </InformationPanel>
 
