@@ -71,7 +71,7 @@ export default function SingleParserPage() {
   const [isEditor, setIsEditor] = useState(false);
 
   const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
 
   const editor = useResumeEditor();
   const {
@@ -89,9 +89,12 @@ export default function SingleParserPage() {
   useEffect(() => {
     const id = searchParams.get("id");
     const templateId = searchParams.get("template");
-    const isEditor = searchParams.get("editor") === "true";
-
-    if (!id) return;
+    setLoading(true);
+    if (!id) 
+      {
+        setLoading(false);
+        return;
+      };
 
     dbStorage.getOne(id).then((resume) => {
       if (!resume) return;
@@ -99,10 +102,12 @@ export default function SingleParserPage() {
       setSelectedTemplate(
         templateId || resume.templateId || DEFAULT_TEMPLATE_ID,
       );
-      setIsEditor(isEditor);
+      setIsEditor(true);
+      setShowEditForm(true);
       setSavedResumeId(resume.id);
       setPageState(PAGE_STATE.RESULTS);
-    });
+    }).finally(() => setLoading(false));
+
   }, []);
 
   const handlePrint = useReactToPrint({
@@ -162,9 +167,9 @@ export default function SingleParserPage() {
   const isResults = pageState === PAGE_STATE.RESULTS;
   const isSaved = !!savedResumeId;
 
-  // if (loading || !user) {
-  //   return <LoadingPage />;
-  // }
+  if (loading) {
+    return <LoadingPage />;
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 via-blue-50 to-pink-50">
@@ -176,7 +181,8 @@ export default function SingleParserPage() {
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
             {/* <BackButton returnTo="" onClick={() => router.back()} /> */}
 
-            {!isEditor && <AutoBreadcrumb />}
+            {!isEditor && <AutoBreadcrumb />
+            }
 
             {/* <div className="flex justify-start items-center gap-1.5 text-sm text-gray-500">
               <span>Resume Parser</span>
@@ -188,7 +194,7 @@ export default function SingleParserPage() {
               </span>
             </div> */}
 
-            {isResults && (
+            {isResults && !isEditor && (
               <div className="flex items-center gap-2 flex-wrap justify-end">
                 <button
                   onClick={() => setShowPreview((p) => !p)}
@@ -254,7 +260,7 @@ export default function SingleParserPage() {
 
           {/* ── SETUP ──────────────────────────────────────────────────── */}
           <AnimatePresence mode="wait">
-            {pageState === PAGE_STATE.SETUP && (
+            {pageState === PAGE_STATE.SETUP && !isEditor && (
               <ImportAndParseResume
                 selectedTemplate={selectedTemplate}
                 setSelectedTemplate={setSelectedTemplate}

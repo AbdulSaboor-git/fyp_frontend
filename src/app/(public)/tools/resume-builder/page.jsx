@@ -12,14 +12,14 @@
 // Dev fixtures   → __dev__/fixtures/resumeFixtures.js (env-gated)
 // =============================================================================
 
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { useReactToPrint } from "react-to-print";
 import { Eye, FileText, RefreshCw, PenLine } from "lucide-react";
 import { motion as Motion, AnimatePresence } from "framer-motion";
 import { useToolGate } from "@/hooks/useToolGate";
 import TrialGateModal from "@/components/TrialGateModal";
-
+import { toast } from "react-toastify";
 import { exportResumePdf } from "@/app/(public)/tools/resume-parser/_shared/utils/exportResumePdf";
 
 // Shared layer
@@ -36,6 +36,7 @@ import TemplateSelectorModal from "@/app/(public)/tools/resume-parser/_shared/co
 
 import ImportAndParseResume from "@/components/ui/import_and_parse_resume";
 import AutoBreadcrumb from "@/components/layout/autoBreadcrumb";
+import { useSaveResume } from "../resume-parser/_shared/hooks/useSaveResume";
 
 const PAGE_STATE = { SETUP: "setup", RESULTS: "results" };
 
@@ -47,9 +48,45 @@ export default function ResumeBuilderPage() {
   const [pageZoom, setPageZoom] = useState(0.7);
   const resumeRef = useRef(null);
   const [pageState, setPageState] = useState(PAGE_STATE.SETUP);
+  const [savedResumeId, setSavedResumeId] = useState(null);
 
   // Resume editor state — seeded with dev fixture if env flag is set
   const editor = useResumeEditor();
+ const {
+    saveResume,
+    updateResume,
+    saving,
+    AuthGate,
+    error: saveError,
+  } = useSaveResume();
+
+
+  const handleSave = useCallback(async () => {
+    if (!editor.resumeData.contact.name) {
+      toast.error("Please enter a name in the Contact section before saving.");
+      return;
+    }
+      if (savedResumeId) {
+        await updateResume(savedResumeId, {
+          resumeData: editor.resumeData,
+          templateId: selectedTemplate,
+        });
+      } else {
+        const result = await saveResume({
+          resumeData: editor.resumeData,
+          templateId: selectedTemplate,
+          source: "built",
+        });
+        if (result?.id) setSavedResumeId(result.id);
+      }
+    }, [
+      savedResumeId,
+      editor.resumeData,
+      selectedTemplate,
+      saveResume,
+      updateResume,
+    ]);
+  
 
   // Print handler
   const handlePrint = useReactToPrint({
@@ -88,6 +125,8 @@ export default function ResumeBuilderPage() {
         fileName: `${editor.resumeData.contact.name || "resume"}_${new Date().toISOString().split("T")[0]}.pdf`,
       },
     ]);
+
+      
 
   return (
     <>
@@ -191,9 +230,9 @@ export default function ResumeBuilderPage() {
                     onExport={handleExport}
                     onReset={editor.resetToDefault}
                     isEditor={false}
-                    // onSave={}
-                    // saving={false}
-                    // isSaved={false}
+                    onSave={handleSave}
+                    saving={false}
+                    isSaved={!!savedResumeId}
                   />
                 )}
               </div>

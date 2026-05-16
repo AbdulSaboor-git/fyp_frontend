@@ -1,7 +1,7 @@
 "use client";
 
 // =============================================================================
-// /tools/resume-parser/history/page.jsx — Saved Resume History
+// /tools/resume-parser/saved/page.jsx — Saved Resumes
 //
 // Shows saved resumes for logged-in users (from DB via useSavedResumes).
 // Shows guest resumes for guests (from localStorage via useGuestResumes).
@@ -43,7 +43,7 @@ function isLoggedIn() {
 // =============================================================================
 // Main
 // =============================================================================
-export default function HistoryPage() {
+export default function SavedResumesPage() {
   const router = useRouter();
   const [loggedIn, setLoggedIn] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -118,7 +118,7 @@ export default function HistoryPage() {
             <AutoBreadcrumb />
             <h1 className="text-xl font-bold text-gray-800 flex items-center gap-2">
               <FileText className="w-5 h-5 text-purple-600" />
-              Resume History
+              Saved Resumes
             </h1>
           </div>
 

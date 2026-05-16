@@ -30,7 +30,7 @@ function isLoggedIn() {
 // =============================================================================
 // Main
 // =============================================================================
-export default function HistoryPage() {
+export default function SavedOptimizedResumesPage() {
   const router = useRouter();
   const [loggedIn, setLoggedIn] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -101,7 +101,7 @@ export default function HistoryPage() {
             <AutoBreadcrumb />
             <h1 className="text-xl font-bold text-gray-800 flex items-center gap-2">
               <FileText className="w-5 h-5 text-purple-600" />
-              Optimized Resume History
+              Saved Optimized Resumes
             </h1>
           </div>
 
@@ -178,10 +178,10 @@ export default function HistoryPage() {
                   : "Parse a resume and click Save to see it here."}
               </p>
               <button
-                onClick={() => router.push("/tools/resume-parser/single")}
+                onClick={() => router.push("/tools/optimize-resume")}
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-purple-600 text-white text-sm font-semibold hover:bg-purple-700 transition-all"
               >
-                <FileText className="w-4 h-4" /> Parse a Resume
+                <FileText className="w-4 h-4" /> Optimize a Resume
               </button>
             </Motion.div>
           ) : (
