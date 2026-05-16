@@ -1,22 +1,5 @@
 "use client";
 
-// =============================================================================
-// ResumePreview.jsx — Live resume preview panel with zoom, print, template info
-//
-// Purely presentational. Parent owns useReactToPrint and passes handlePrint in.
-// Used by: builder, single parser, bulk edit modal.
-//
-// Props:
-//   resumeData         — current resume data object
-//   selectedTemplate   — template id string
-//   onChangeTemplate   — callback to open TemplateSelectorModal
-//   pageZoom           — number 0–1
-//   onZoomChange       — (value: number) => void
-//   printRef           — React ref forwarded to the print target div
-//   onPrint            — useReactToPrint handler from parent
-//   minZoom            — minimum zoom (default 0.3)
-//   readOnly           — if true, hides edit-related chrome (default false)
-// =============================================================================
 
 import {
   Eye,

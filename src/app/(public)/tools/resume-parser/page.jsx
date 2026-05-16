@@ -1,11 +1,5 @@
 "use client";
 
-// =============================================================================
-// /tools/resume-parser/page.jsx — Resume Parser Landing Page
-// 📁 src/app/(public)/tools/resume-parser/page.jsx
-// =============================================================================
-
-import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion as Motion } from "framer-motion";
 import {

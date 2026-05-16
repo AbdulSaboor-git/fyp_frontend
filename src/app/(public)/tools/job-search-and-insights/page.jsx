@@ -1,14 +1,5 @@
 "use client";
 
-// =============================================================================
-// /tools/job-search/page.jsx — Job Search & Analytics
-// 📁 src/app/(protected)/tools/job-search/page.jsx
-//
-// Flow:
-//   MODE SELECT  → Manual Search | Resume-based Search
-//   MANUAL       → search bar + filters → job grid + detail panel
-//   RESUME       → pick saved resume OR upload → semantic match ranking
-// =============================================================================
 
 import { useState, useCallback, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";

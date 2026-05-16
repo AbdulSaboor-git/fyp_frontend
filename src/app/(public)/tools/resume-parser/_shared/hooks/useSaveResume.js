@@ -1,25 +1,5 @@
 "use client";
 
-// =============================================================================
-// useSaveResume.js — Unified save hook for both parsers
-//
-// Routes to the right storage based on auth state:
-//   - Logged in  → useSavedResumes (Express DB)
-//   - Guest      → useGuestResumes (localStorage)
-//
-// Components call this hook and never care which storage is active.
-//
-// Also handles:
-//   - Auth gate: shows AuthGateModal when guest tries to save
-//   - Guest migration: on login, migrates localStorage resumes to DB
-//   - Save state: loading, error, success per-resume
-//
-// Usage:
-//   const { saveResume, saving, savedId, error, AuthGate } = useSaveResume();
-//   <button onClick={() => saveResume({ resumeData, templateId, source })}>Save</button>
-//   <AuthGate />  ← render this somewhere in the tree
-// =============================================================================
-
 import { useState, useCallback } from "react";
 import { useSavedResumes } from "./useSavedResumes";
 import { useGuestResumes } from "./useGuestResumes";

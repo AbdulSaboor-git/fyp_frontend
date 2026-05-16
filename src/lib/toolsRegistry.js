@@ -1,12 +1,3 @@
-/**
- * Tool Registry - Centralized listing of all available tools
- *
- * This file serves as the single source of truth for tool definitions.
- * Import these exports wherever tools listing is needed across the application.
- *
- * Usage:
- *   import { TOOLS, CATEGORIES, STATUS_CONFIG } from '@/lib/toolsRegistry';
- */
 
 import {
   FileText,

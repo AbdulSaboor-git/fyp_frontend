@@ -1,18 +1,5 @@
 "use client";
 
-// =============================================================================
-// /tools/optimize-resume/page.jsx — Resume Optimizer (v3)
-//
-// State machine: INPUT → REVIEW → OPTIMIZING → RESULTS
-//                                     ↑ on error, returns to REVIEW (data intact)
-//
-// Key data:
-//   parsedResume    — raw parse output, seeds review editor, never mutated after
-//   submittedResume — snapshot of editor.resumeData at "Proceed" click
-//                     = ATS "before" + diff "before" + revert source
-//   optimizedResume — from API, seeds editor after optimization
-//   editor          — mutable resume state across review and results stages
-// =============================================================================
 
 import { useState, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";

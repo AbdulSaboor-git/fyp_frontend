@@ -1,13 +1,5 @@
 "use client";
 
-// =============================================================================
-// /tools/resume-parser/saved/page.jsx — Saved Resumes
-//
-// Shows saved resumes for logged-in users (from DB via useSavedResumes).
-// Shows guest resumes for guests (from localStorage via useGuestResumes).
-// Clicking a resume opens it in single parser results view (?id=&template=).
-// =============================================================================
-
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion as Motion, AnimatePresence } from "framer-motion";

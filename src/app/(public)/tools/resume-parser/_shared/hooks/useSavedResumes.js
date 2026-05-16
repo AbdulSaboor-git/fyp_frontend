@@ -1,12 +1,5 @@
 "use client";
 
-// =============================================================================
-// useSavedResumes.js — CRUD hook for logged-in user's saved resumes
-//
-// Talks to /api/resume/saved/* on the Express backend.
-// Used internally by useSaveResume — components don't call this directly.
-// =============================================================================
-
 import { useState, useCallback } from "react";
 import { apiFetch } from "@/lib/api";
 

@@ -1,14 +1,5 @@
 "use client";
 
-// =============================================================================
-// /tools/page.jsx — Tools Hub (PUBLIC)
-//
-// 📁 src/app/(public)/tools/page.jsx
-//
-// Moved from (protected) to (public) — guests can browse and use all tools.
-// Each tool tracks guest usage via useToolGate (5 free uses per tool).
-// =============================================================================
-
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion as Motion, AnimatePresence } from "framer-motion";

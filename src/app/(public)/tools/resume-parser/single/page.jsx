@@ -1,15 +1,5 @@
 "use client";
 
-// =============================================================================
-// /tools/resume-parser/single/page.jsx — Single Resume Parser
-//
-// New in this version:
-//   - Save resume (DB for logged-in, localStorage for guests via useSaveResume)
-//   - AuthGateModal for guests trying to save
-//   - Pre-load from history: ?id=<savedResumeId>&template=<templateId>
-//   - Guest migration to DB on login (handled inside useSaveResume)
-// =============================================================================
-
 import { useState, useRef, useEffect } from "react";
 import { useReactToPrint } from "react-to-print";
 import { motion as Motion, AnimatePresence } from "framer-motion";

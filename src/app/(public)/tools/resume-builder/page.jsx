@@ -1,16 +1,5 @@
 "use client";
 
-// =============================================================================
-// /optimize-resume/page.jsx — Resume Builder (refactored)
-//
-// Behavior: 100% identical to original. Structure: ~200 lines vs ~2000.
-// All state logic → useResumeEditor
-// Form UI        → ResumeEditForm
-// Preview panel  → ResumePreview
-// Templates      → shared constants/templates.js
-// Schema/defaults→ shared constants/schema.js
-// Dev fixtures   → __dev__/fixtures/resumeFixtures.js (env-gated)
-// =============================================================================
 
 import { useEffect, useState, useRef, useCallback } from "react";
 import { useRouter } from "next/navigation";
