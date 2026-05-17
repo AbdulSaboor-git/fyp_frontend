@@ -20,7 +20,7 @@ export function Section({ title, expanded, toggle, children }) {
     >
       <button
         onClick={toggle}
-        className={`w-full flex justify-between items-center px-6 py-4 text-left 
+        className={`w-full flex justify-between items-center pl-8 pr-6 py-4 text-left 
             
           ${
             expanded

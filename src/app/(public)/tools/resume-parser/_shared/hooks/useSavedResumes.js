@@ -23,7 +23,8 @@ export function useSavedResumes() {
       const res = await apiFetch(`/resume/saved?${params}`);
       const data = await res.json();
 
-      if (!data.success) throw new Error(data.message || "Failed to load resumes");
+      if (!data.success)
+        throw new Error(data.message || "Failed to load resumes");
 
       setResumes(data.resumes);
       setPagination(data.pagination);
@@ -43,7 +44,8 @@ export function useSavedResumes() {
     try {
       const res = await apiFetch(`/resume/saved/${id}`);
       const data = await res.json();
-      if (!data.success) throw new Error(data.message || "Failed to load resume");
+      if (!data.success)
+        throw new Error(data.message || "Failed to load resume");
       return data.resume;
     } catch (err) {
       setError(err.message);
@@ -55,45 +57,63 @@ export function useSavedResumes() {
   // save — save a new parsed resume
   // Returns saved resume metadata or null on failure
   // ---------------------------------------------------------------------------
-  const save = useCallback(async ({ resumeData, templateId, source = "single" }) => {
-    try {
-      const res = await apiFetch("/resume/saved", {
-        method: "POST",
-        body: JSON.stringify({ resumeData, templateId, source }),
-      });
-      const data = await res.json();
-      if (!data.success) throw new Error(data.message || "Failed to save resume");
+  const save = useCallback(
+    async ({
+      resumeData,
+      templateId,
+      source = "single",
+      sectionOrder = null,
+    }) => {
+      try {
+        const res = await apiFetch("/resume/saved", {
+          method: "POST",
+          body: JSON.stringify({
+            resumeData,
+            templateId,
+            source,
+            sectionOrder,
+          }),
+        });
+        const data = await res.json();
+        if (!data.success)
+          throw new Error(data.message || "Failed to save resume");
 
-      // Prepend to local list
-      setResumes((prev) => [data.resume, ...prev]);
-      return data.resume;
-    } catch (err) {
-      setError(err.message);
-      return null;
-    }
-  }, []);
+        // Prepend to local list
+        setResumes((prev) => [data.resume, ...prev]);
+        return data.resume;
+      } catch (err) {
+        setError(err.message);
+        return null;
+      }
+    },
+    [],
+  );
 
   // ---------------------------------------------------------------------------
   // update — update resume data and/or template after editing
   // ---------------------------------------------------------------------------
-  const update = useCallback(async (id, { resumeData, templateId }) => {
-    try {
-      const res = await apiFetch(`/resume/saved/${id}`, {
-        method: "PUT",
-        body: JSON.stringify({ resumeData, templateId }),
-      });
-      const data = await res.json();
-      if (!data.success) throw new Error(data.message || "Failed to update resume");
+  const update = useCallback(
+    async (id, { resumeData, templateId, sectionOrder = null }) => {
+      try {
+        const res = await apiFetch(`/resume/saved/${id}`, {
+          method: "PUT",
+          body: JSON.stringify({ resumeData, templateId, sectionOrder }),
+        });
+        const data = await res.json();
+        if (!data.success)
+          throw new Error(data.message || "Failed to update resume");
 
-      setResumes((prev) =>
-        prev.map((r) => (r.id === id ? { ...r, ...data.resume } : r))
-      );
-      return data.resume;
-    } catch (err) {
-      setError(err.message);
-      return null;
-    }
-  }, []);
+        setResumes((prev) =>
+          prev.map((r) => (r.id === id ? { ...r, ...data.resume } : r)),
+        );
+        return data.resume;
+      } catch (err) {
+        setError(err.message);
+        return null;
+      }
+    },
+    [],
+  );
 
   // ---------------------------------------------------------------------------
   // remove — delete a saved resume
@@ -102,7 +122,8 @@ export function useSavedResumes() {
     try {
       const res = await apiFetch(`/resume/saved/${id}`, { method: "DELETE" });
       const data = await res.json();
-      if (!data.success) throw new Error(data.message || "Failed to delete resume");
+      if (!data.success)
+        throw new Error(data.message || "Failed to delete resume");
 
       setResumes((prev) => prev.filter((r) => r.id !== id));
       return true;

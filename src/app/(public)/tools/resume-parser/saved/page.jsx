@@ -82,7 +82,7 @@ export default function SavedResumesPage() {
 
   const handleOpen = (resume) => {
     router.push(
-      `/tools/resume-parser/single?id=${resume.id}&template=${resume.templateId}`,
+      `/tools/resume-parser/single/editor?id=${resume.id}&template=${resume.templateId}`,
     );
   };
 

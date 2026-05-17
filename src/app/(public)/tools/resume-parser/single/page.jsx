@@ -1,369 +1,181 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
-import { useReactToPrint } from "react-to-print";
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { motion as Motion, AnimatePresence } from "framer-motion";
-import {
-  FileText,
-  LayoutTemplate,
-  Pencil,
-  Printer,
-  RotateCcw,
-  ChevronRight,
-  Eye,
-  EyeOff,
-  BookmarkPlus,
-  BookmarkCheck,
-  Loader2,
-  History,
-} from "lucide-react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { History, FileText, RotateCcw, Clock } from "lucide-react";
 
-import Header from "@/components/layout/header";
-import { BackButton, PathTrack } from "@/components/ui/components";
-
-import { useResumeEditor } from "../_shared/hooks/useResumeEditor";
-import { useSaveResume } from "../_shared/hooks/useSaveResume";
-import { exportResumePdf } from "../_shared/utils/exportResumePdf";
 import {
   TEMPLATES,
   DEFAULT_TEMPLATE_ID,
 } from "@/resume_templates/hooks/templateRegistry";
-import ResumeImportDropzone, {
-  ConfidenceBadge,
-} from "../_shared/components/ResumeImportDropzone";
-import ResumeEditForm from "../_shared/components/ResumeEditForm";
-import ResumePreview, {
-  PRINT_STYLES,
-} from "../_shared/components/ResumePreview";
-import TemplateSelectorModal from "../_shared/components/templateSelectorModal";
-import { getUserProfile } from "@/lib/auth";
-import LoadingPage from "@/app/loading";
-import AutoBreadcrumb from "@/components/layout/autoBreadcrumb";
 import ImportAndParseResume from "@/components/ui/import_and_parse_resume";
-import { set } from "date-fns";
+import TemplateSelectorModal from "../_shared/components/templateSelectorModal";
+import AutoBreadcrumb from "@/components/layout/autoBreadcrumb";
+import { useResumeParserDraft } from "../_shared/hooks/useResumeParserDraft";
 
-const PAGE_STATE = { SETUP: "setup", RESULTS: "results" };
+// ─── Draft Banner ──────────────────────────────────────────────────────────────
+function DraftBanner({ draft, onContinue, onDiscard }) {
+  const updatedAt = draft?.updatedAt
+    ? new Date(draft.updatedAt).toLocaleString(undefined, {
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      })
+    : null;
 
-export default function SingleParserPage() {
+  const name = draft?.resumeData?.contact?.name;
+
+  return (
+    <Motion.div
+      initial={{ opacity: 0, y: -8 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -8 }}
+      transition={{ duration: 0.25 }}
+      className="mb-6 flex flex-col sm:flex-row sm:items-center gap-3 bg-amber-50 border border-amber-200 rounded-2xl px-4 py-3.5"
+    >
+      <div className="flex items-start gap-3 flex-1 min-w-0">
+        <div className="mt-0.5 w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center shrink-0">
+          <Clock className="w-4 h-4 text-amber-600" />
+        </div>
+        <div className="min-w-0">
+          <p className="text-sm font-semibold text-amber-900">
+            Unsaved draft found
+            {name ? ` — ${name}` : ""}
+          </p>
+          {updatedAt && (
+            <p className="text-xs text-amber-700 mt-0.5">
+              Last edited {updatedAt}
+              {draft.synced && (
+                <span className="ml-2 inline-flex items-center gap-1 text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded-full text-[10px] font-medium">
+                  ✓ Synced to DB
+                </span>
+              )}
+            </p>
+          )}
+        </div>
+      </div>
+
+      <div className="flex items-center gap-2 shrink-0 sm:ml-auto">
+        <button
+          onClick={onDiscard}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium text-amber-700 hover:bg-amber-100 transition-all"
+        >
+          <RotateCcw className="w-3.5 h-3.5" />
+          Start fresh
+        </button>
+        <button
+          onClick={onContinue}
+          className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-semibold bg-amber-500 text-white hover:bg-amber-600 transition-all"
+        >
+          Continue editing →
+        </button>
+      </div>
+    </Motion.div>
+  );
+}
+
+// ─── Page ──────────────────────────────────────────────────────────────────────
+export default function ResumeParserSetupPage() {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const resumeRef = useRef(null);
+  const { hasDraft, loadDraft, clearDraft, saveDraftImmediate } =
+    useResumeParserDraft();
 
-  const [pageState, setPageState] = useState(PAGE_STATE.SETUP);
   const [selectedTemplate, setSelectedTemplate] = useState(DEFAULT_TEMPLATE_ID);
   const [showTemplateSelector, setShowTemplateSelector] = useState(false);
-  const [showEditForm, setShowEditForm] = useState(false);
-  const [showPreview, setShowPreview] = useState(true);
-  const [confidence, setConfidence] = useState(null);
-  const [pageZoom, setPageZoom] = useState(0.7);
-  const [savedResumeId, setSavedResumeId] = useState(null);
-  const [isEditor, setIsEditor] = useState(false);
+  const [draft, setDraft] = useState(null); // null = not checked yet, false = no draft
 
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(false);
-
-  const editor = useResumeEditor();
-  const {
-    saveResume,
-    updateResume,
-    saving,
-    error: saveError,
-    AuthGate,
-    dbStorage,
-  } = useSaveResume();
-
-  // ---------------------------------------------------------------------------
-  // Pre-load from history — ?id=<resumeId>&template=<templateId>
-  // ---------------------------------------------------------------------------
+  // ── Check for existing draft on mount ──
   useEffect(() => {
-    const id = searchParams.get("id");
-    const templateId = searchParams.get("template");
-    setLoading(true);
-    if (!id) 
-      {
-        setLoading(false);
-        return;
-      };
-
-    dbStorage.getOne(id).then((resume) => {
-      if (!resume) return;
-      editor.loadFromParsed(resume.data);
-      setSelectedTemplate(
-        templateId || resume.templateId || DEFAULT_TEMPLATE_ID,
-      );
-      setIsEditor(true);
-      setShowEditForm(true);
-      setSavedResumeId(resume.id);
-      setPageState(PAGE_STATE.RESULTS);
-    }).finally(() => setLoading(false));
-
+    if (hasDraft()) {
+      setDraft(loadDraft());
+    } else {
+      setDraft(false);
+    }
   }, []);
 
-  const handlePrint = useReactToPrint({
-    contentRef: resumeRef,
-    documentTitle: `${editor.resumeData.contact.name || "Resume"}_${
-      new Date().toISOString().split("T")[0]
-    }`,
-    pageStyle: `
-      @page { size: letter; margin: 0; }
-      @media print {
-        body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      }
-    `,
-  });
-
-  const handleParsed = (resumeData, score) => {
-    editor.loadFromParsed(resumeData);
-    setConfidence(score);
-    setSavedResumeId(null);
-    setPageState(PAGE_STATE.RESULTS);
-  };
-
-  const handleStartOver = () => {
-    editor.resetToDefault();
-    setConfidence(null);
-    setShowEditForm(false);
-    setSavedResumeId(null);
-    setPageState(PAGE_STATE.SETUP);
-  };
-
-  const handleExport = () =>
-    exportResumePdf([
-      {
-        id: editor.resumeData.resume_id,
-        resumeData: editor.resumeData,
-        templateId: selectedTemplate,
-        fileName: `${editor.resumeData.contact.name || "resume"}_${new Date().toISOString().split("T")[0]}.pdf`,
-      },
-    ]);
-
-  const handleSave = async () => {
-    if (savedResumeId) {
-      await updateResume(savedResumeId, {
-        resumeData: editor.resumeData,
-        templateId: selectedTemplate,
-      });
-    } else {
-      const result = await saveResume({
-        resumeData: editor.resumeData,
-        templateId: selectedTemplate,
-        source: "single",
-      });
-      if (result?.id) setSavedResumeId(result.id);
+  // ── Pre-fill template from draft if user hasn't changed it ──
+  useEffect(() => {
+    if (draft?.templateId) {
+      setSelectedTemplate(draft.templateId);
     }
+  }, [draft]);
+
+  // ── After parse: persist immediately then navigate ──
+  const handleParsed = (resumeData, confidence) => {
+    saveDraftImmediate({
+      resumeData,
+      templateId: selectedTemplate,
+      confidence,
+      savedResumeId: null,
+    });
+    router.push("/tools/resume-parser/single/editor");
   };
 
-  const isResults = pageState === PAGE_STATE.RESULTS;
-  const isSaved = !!savedResumeId;
+  // ── Continue from draft ──
+  const handleContinueDraft = () => {
+    router.push("/tools/resume-parser/single/editor");
+  };
 
-  if (loading) {
-    return <LoadingPage />;
-  }
+  // ── Discard draft ──
+  const handleDiscardDraft = () => {
+    clearDraft();
+    setDraft(false);
+    setSelectedTemplate(DEFAULT_TEMPLATE_ID);
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 via-blue-50 to-pink-50">
-      <AuthGate />
-
       <div className="p-4 sm:p-6 lg:p-8 pb-14">
         <div className="max-w-7xl mx-auto">
-          {/* Top bar */}
+          {/* ── Top bar ── */}
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
-            {/* <BackButton returnTo="" onClick={() => router.back()} /> */}
+            <AutoBreadcrumb />
 
-            {!isEditor && <AutoBreadcrumb />
-            }
-
-            {/* <div className="flex justify-start items-center gap-1.5 text-sm text-gray-500">
-              <span>Resume Parser</span>
-              <ChevronRight className="w-3.5 h-3.5" />
-              <span
-                className={isResults ? "text-purple-700 font-semibold" : ""}
-              >
-                {isResults ? "Results" : "Setup"}
-              </span>
-            </div> */}
-
-            {isResults && !isEditor && (
-              <div className="flex items-center gap-2 flex-wrap justify-end">
-                <button
-                  onClick={() => setShowPreview((p) => !p)}
-                  className="lg:hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-gray-200 text-sm font-medium text-gray-600 hover:bg-gray-50 transition-all"
-                >
-                  {showPreview ? (
-                    <EyeOff className="w-4 h-4" />
-                  ) : (
-                    <Eye className="w-4 h-4" />
-                  )}
-                  {showPreview ? "Hide Preview" : "Preview"}
-                </button>
-
-                <button
-                  onClick={() => {
-                    setShowEditForm((p) => !p);
-                    // Scroll to the editor area so users see it immediately
-                    setTimeout(() => {
-                      document.getElementById("resume-edit-form")?.scrollIntoView({ behavior: "smooth", block: "start" });
-                    }, 50);
-                  }}
-                  className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold transition-all ${
-                    showEditForm
-                      ? "bg-purple-600 text-white hover:bg-purple-700"
-                      : "border-2 border-purple-300 text-purple-700 hover:bg-purple-50"
-                  }`}
-                >
-                  <Pencil className="w-4 h-4" />
-                  {showEditForm ? "Done Editing" : "Edit Fields"}
-                </button>
-                <button
-                  onClick={() => router.push("/tools/resume-parser/history")}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium text-gray-600 hover:text-gray-800 hover:bg-gray-100 border border-gray-200 transition-all"
-                >
-                  <History className="w-4 h-4" /> Saved Resumes
-                </button>
-                <button
-                  onClick={handleStartOver}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium text-gray-500 hover:text-gray-700 hover:bg-gray-100 transition-all"
-                >
-                  <RotateCcw className="w-4 h-4" />
-                  Start Over
-                </button>
-              </div>
-            )}
+            <button
+              onClick={() => router.push("/tools/resume-parser/saved")}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium text-gray-600 hover:text-gray-800 hover:bg-white/60 border border-gray-200 transition-all self-start md:self-auto"
+            >
+              <History className="w-4 h-4" />
+              Saved Resumes
+            </button>
           </div>
 
-          {/* Save error */}
+          {/* ── Draft banner ── */}
           <AnimatePresence>
-            {saveError && (
-              <Motion.div
-                initial={{ opacity: 0, y: -4 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0 }}
-                className="mb-4 text-sm text-red-600 bg-red-50 border border-red-100 rounded-xl px-4 py-3"
-              >
-                {saveError}
-              </Motion.div>
+            {draft && (
+              <DraftBanner
+                draft={draft}
+                onContinue={handleContinueDraft}
+                onDiscard={handleDiscardDraft}
+              />
             )}
           </AnimatePresence>
 
+          {/* ── Template selector modal ── */}
           <TemplateSelectorModal
             isOpen={showTemplateSelector}
             onClose={() => setShowTemplateSelector(false)}
             selectedTemplate={selectedTemplate}
-            onSelectTemplate={setSelectedTemplate}
+            onSelectTemplate={(id) => {
+              setSelectedTemplate(id);
+              setShowTemplateSelector(false);
+            }}
             size="lg"
           />
 
-          {/* ── SETUP ──────────────────────────────────────────────────── */}
-          <AnimatePresence mode="wait">
-            {pageState === PAGE_STATE.SETUP && !isEditor && (
-              <ImportAndParseResume
-                selectedTemplate={selectedTemplate}
-                setSelectedTemplate={setSelectedTemplate}
-                setShowTemplateSelector={setShowTemplateSelector}
-                handleResumeImport={handleParsed}
-                allowStartWithBlank={false}
-                allowTemplateSelection={true}
-              />
-            )}
-
-            {/* ── RESULTS ──────────────────────────────────────────────── */}
-            {pageState === PAGE_STATE.RESULTS && (
-              <Motion.div
-                key="results"
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.3 }}
-              >
-                <div className="flex items-center gap-3 mb-4 px-1">
-                  <div className="w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center shrink-0">
-                    <svg
-                      className="w-4 h-4 text-emerald-600"
-                      fill="currentColor"
-                      viewBox="0 0 20 20"
-                    >
-                      <path
-                        fillRule="evenodd"
-                        d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                        clipRule="evenodd"
-                      />
-                    </svg>
-                  </div>
-                  <div className="flex items-center gap-3 flex-wrap">
-                    <h2 className="text-base font-bold text-gray-800">
-                      {editor.resumeData.contact.name
-                        ? `${editor.resumeData.contact.name}'s Resume`
-                        : "Parsed Resume"}
-                    </h2>
-                    <ConfidenceBadge score={confidence} />
-                    {isSaved && (
-                      <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
-                        <BookmarkCheck className="w-3 h-3" /> Saved
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                <div
-                  className={`grid gap-4 ${showEditForm ? "grid-cols-1 lg:grid-cols-[45%_55%]" : "grid-cols-1"}`}
-                >
-                  <AnimatePresence>
-                    {showEditForm && (
-                      <Motion.div
-                        key="edit-form"
-                        id="resume-edit-form"
-                        initial={{ opacity: 0, x: -20 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        exit={{ opacity: 0, x: -20 }}
-                        transition={{ duration: 0.25 }}
-                      >
-                        <ResumeEditForm
-                          resumeData={editor.resumeData}
-                          expandedSections={editor.expandedSections}
-                          toggleSection={editor.toggleSection}
-                          handlers={{
-                            updateField: editor.updateField,
-                            updateArrayItem: editor.updateArrayItem,
-                            updateNestedArray: editor.updateNestedArray,
-                            updateNestedObject: editor.updateNestedObject,
-                            addToArray: editor.addToArray,
-                            removeFromArray: editor.removeFromArray,
-                            addToNestedArray: editor.addToNestedArray,
-                            removeFromNestedArray: editor.removeFromNestedArray,
-                            reorderArray: editor.reorderArray,
-                          }}
-                        />
-                      </Motion.div>
-                    )}
-                  </AnimatePresence>
-
-                  {showPreview && (
-                    <ResumePreview
-                      resumeData={editor.resumeData}
-                      selectedTemplate={selectedTemplate}
-                      onChangeTemplate={() => setShowTemplateSelector(true)}
-                      pageZoom={pageZoom}
-                      onZoomChange={setPageZoom}
-                      printRef={resumeRef}
-                      onPrint={handlePrint}
-                      onExport={handleExport}
-                      onSave={handleSave}
-                      saving={saving}
-                      isSaved={isSaved}
-                      isEditor={true}
-                    />
-                  )}
-                </div>
-              </Motion.div>
-            )}
-          </AnimatePresence>
+          {/* ── Main import UI ── */}
+          <ImportAndParseResume
+            selectedTemplate={selectedTemplate}
+            setSelectedTemplate={setSelectedTemplate}
+            setShowTemplateSelector={setShowTemplateSelector}
+            handleResumeImport={handleParsed}
+            allowStartWithBlank={false}
+            allowTemplateSelection={true}
+          />
         </div>
       </div>
-
-      <style jsx global>
-        {PRINT_STYLES}
-      </style>
     </div>
   );
 }

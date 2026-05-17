@@ -180,6 +180,8 @@ export default function ReviewStage({
                 resumeData={editor.resumeData}
                 expandedSections={editor.expandedSections}
                 toggleSection={editor.toggleSection}
+                sectionOrder={editor.sectionOrder}
+                reorderSections={editor.reorderSections}
                 handlers={{
                   updateField: editor.updateField,
                   updateArrayItem: editor.updateArrayItem,
@@ -189,7 +191,7 @@ export default function ReviewStage({
                   removeFromArray: editor.removeFromArray,
                   addToNestedArray: editor.addToNestedArray,
                   removeFromNestedArray: editor.removeFromNestedArray,
-                            reorderArray: editor.reorderArray,
+                  reorderArray: editor.reorderArray,
                 }}
               />
             </Motion.div>
@@ -207,6 +209,7 @@ export default function ReviewStage({
             onPrint={handlePrint}
             isEditor={true}
             isEditModal={true}
+            sectionOrder={editor.sectionOrder}
           />
         )}
       </div>

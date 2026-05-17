@@ -35,12 +35,12 @@ const MAX_BATCH_SIZE = 5;
 // renders it to static HTML, wraps with Tailwind CDN + base styles.
 // react-dom/server is dynamically imported to bypass Next.js 15 build check.
 // -----------------------------------------------------------------------------
-async function renderResumeHTML(resumeData, templateId) {
+async function renderResumeHTML(resumeData, templateId, sectionOrder) {
   const { renderToStaticMarkup } = await import("react-dom/server");
   const TemplateComponent = await getTemplateComponent(templateId);
 
   const templateMarkup = renderToStaticMarkup(
-    createElement(TemplateComponent, { resumeData }),
+    createElement(TemplateComponent, { resumeData, sectionOrder }),
   );
 
   // Inlined from template's <style jsx> — styled-jsx is a Next.js runtime
@@ -246,7 +246,7 @@ export async function POST(request) {
 
   try {
     for (const item of resumes) {
-      const { id, resumeData, templateId, fileName } = item;
+      const { id, resumeData, templateId, fileName, sectionOrder } = item;
 
       if (!resumeData) {
         errors.push({ id, error: "Missing resumeData" });
@@ -255,15 +255,22 @@ export async function POST(request) {
 
       try {
         const page = await browser.newPage();
-        const html = await renderResumeHTML(resumeData, templateId);
+        const html = await renderResumeHTML(
+          resumeData,
+          templateId,
+          sectionOrder,
+        );
 
         await page.setContent(html, { waitUntil: "networkidle0" });
 
         // Wait for Tailwind CDN to finish processing all utility classes.
         // Without this pause, styles may be unapplied and cause extra PDF pages.
-        await page.evaluate(() => new Promise((resolve) => {
-          requestAnimationFrame(() => requestAnimationFrame(resolve));
-        }));
+        await page.evaluate(
+          () =>
+            new Promise((resolve) => {
+              requestAnimationFrame(() => requestAnimationFrame(resolve));
+            }),
+        );
 
         // Letter width at 96dpi = 816px. This ensures responsive Tailwind
         // classes apply at the correct breakpoint during PDF rendering.

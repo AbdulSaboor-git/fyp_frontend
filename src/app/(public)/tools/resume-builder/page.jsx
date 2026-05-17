@@ -1,121 +1,78 @@
+// app/(public)/tools/resume-builder/page.js  ← SETUP ROUTE
+// Path: /resume-builder
+//
+// Responsibilities:
+//   • Show the ImportAndParseResume UI (upload or build-manually)
+//   • Let the user pick a template
+//   • On success, persist the initial state to localStorage then redirect
+//     to /resume-builder/editor
+
 "use client";
 
-
-import { useEffect, useState, useRef, useCallback } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { useReactToPrint } from "react-to-print";
-import { Eye, FileText, RefreshCw, PenLine } from "lucide-react";
-import { motion as Motion, AnimatePresence } from "framer-motion";
+import { AnimatePresence } from "framer-motion";
+
 import { useToolGate } from "@/hooks/useToolGate";
 import TrialGateModal from "@/components/TrialGateModal";
-import { toast } from "react-toastify";
-import { exportResumePdf } from "@/app/(public)/tools/resume-parser/_shared/utils/exportResumePdf";
-
-// Shared layer
-import { useResumeEditor } from "@/app/(public)/tools/resume-parser/_shared/hooks/useResumeEditor";
-import {
-  TEMPLATES,
-  DEFAULT_TEMPLATE_ID,
-} from "@/resume_templates/hooks/templateRegistry";
-import ResumeEditForm from "@/app/(public)/tools/resume-parser/_shared/components/ResumeEditForm";
-import ResumePreview, {
-  PRINT_STYLES,
-} from "@/app/(public)/tools/resume-parser/_shared/components/ResumePreview";
-import TemplateSelectorModal from "@/app/(public)/tools/resume-parser/_shared/components/templateSelectorModal";
 
 import ImportAndParseResume from "@/components/ui/import_and_parse_resume";
 import AutoBreadcrumb from "@/components/layout/autoBreadcrumb";
-import { useSaveResume } from "../resume-parser/_shared/hooks/useSaveResume";
+import TemplateSelectorModal from "@/app/(public)/tools/resume-parser/_shared/components/templateSelectorModal";
+import { PRINT_STYLES } from "@/app/(public)/tools/resume-parser/_shared/components/ResumePreview";
 
-const PAGE_STATE = { SETUP: "setup", RESULTS: "results" };
+import { DEFAULT_TEMPLATE_ID } from "@/resume_templates/hooks/templateRegistry";
+import {
+  writeResumeBuilderDraft,
+  clearResumeBuilderDraft,
+} from "./_hooks/useResumeBuilderStorage";
 
-export default function ResumeBuilderPage() {
+// useResumeEditor is still needed here so we can call resetToDefault() and
+// get the correct default sectionOrder before navigating.
+import { useResumeEditor } from "@/app/(public)/tools/resume-parser/_shared/hooks/useResumeEditor";
+import { History } from "lucide-react";
+
+export default function ResumeBuilderSetupPage() {
+  const router = useRouter();
   const { gateBlocked, checkGate, closeGate } = useToolGate("resume-builder");
+
   const [selectedTemplate, setSelectedTemplate] = useState(DEFAULT_TEMPLATE_ID);
-  const [showPreview, setShowPreview] = useState(true);
   const [showTemplateSelector, setShowTemplateSelector] = useState(false);
-  const [pageZoom, setPageZoom] = useState(0.7);
-  const resumeRef = useRef(null);
-  const [pageState, setPageState] = useState(PAGE_STATE.SETUP);
-  const [savedResumeId, setSavedResumeId] = useState(null);
 
-  // Resume editor state — seeded with dev fixture if env flag is set
+  // We use the editor only to obtain a properly-shaped initial state.
   const editor = useResumeEditor();
- const {
-    saveResume,
-    updateResume,
-    saving,
-    AuthGate,
-    error: saveError,
-  } = useSaveResume();
 
-
-  const handleSave = useCallback(async () => {
-    if (!editor.resumeData.contact.name) {
-      toast.error("Please enter a name in the Contact section before saving.");
-      return;
-    }
-      if (savedResumeId) {
-        await updateResume(savedResumeId, {
-          resumeData: editor.resumeData,
-          templateId: selectedTemplate,
-        });
-      } else {
-        const result = await saveResume({
-          resumeData: editor.resumeData,
-          templateId: selectedTemplate,
-          source: "built",
-        });
-        if (result?.id) setSavedResumeId(result.id);
-      }
-    }, [
-      savedResumeId,
-      editor.resumeData,
-      selectedTemplate,
-      saveResume,
-      updateResume,
-    ]);
-  
-
-  // Print handler
-  const handlePrint = useReactToPrint({
-    contentRef: resumeRef,
-    documentTitle: `${editor.resumeData.contact.name || "Resume"}_${
-      new Date().toISOString().split("T")[0]
-    }`,
-    pageStyle: `
-      @page { size: letter; margin: 0; }
-      @media print {
-        body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      }
-    `,
-  });
-
+  /** Called after the user uploads + parses a resume. */
   const handleResumeImport = (parsedData) => {
     if (!checkGate()) return;
+
+    // Load into editor so sectionOrder is derived correctly, then snapshot.
     editor.loadFromParsed(parsedData);
-    setPageState(PAGE_STATE.RESULTS);
-    scrollTo({ top: 0, behavior: "smooth" });
+
+    writeResumeBuilderDraft({
+      resumeData: parsedData, // raw parsed shape — editor normalises on mount
+      templateId: selectedTemplate,
+      sectionOrder: editor.sectionOrder, // will be recalculated in editor anyway
+    });
+
+    router.push("/tools/resume-builder/editor");
   };
 
+  /** Called when the user chooses "Build from scratch". */
   const handleBuildManually = () => {
     if (!checkGate()) return;
+
+    // Reset to defaults so the editor starts clean.
     editor.resetToDefault();
-    setPageState(PAGE_STATE.RESULTS);
-    scrollTo({ top: 0, behavior: "smooth" });
+
+    writeResumeBuilderDraft({
+      resumeData: editor.resumeData,
+      templateId: selectedTemplate,
+      sectionOrder: editor.sectionOrder,
+    });
+
+    router.push("/tools/resume-builder/editor");
   };
-
-  const handleExport = () =>
-    exportResumePdf([
-      {
-        id: editor.resumeData.resume_id,
-        resumeData: editor.resumeData,
-        templateId: selectedTemplate,
-        fileName: `${editor.resumeData.contact.name || "resume"}_${new Date().toISOString().split("T")[0]}.pdf`,
-      },
-    ]);
-
-      
 
   return (
     <>
@@ -124,42 +81,21 @@ export default function ResumeBuilderPage() {
           <TrialGateModal toolName="Resume Builder" onClose={closeGate} />
         )}
       </AnimatePresence>
+
       <div className="min-h-screen bg-gradient-to-br from-purple-50 via-blue-50 to-pink-50 pb-8">
         <div className="p-4 sm:p-6 lg:p-8 pb-2 sm:pb-4 lg:pb-14">
           <div className="max-w-7xl mx-auto relative">
-            {/* Top bar */}
-            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
-              {/* <BackButton
-              className="min-w-fit"
-              // returnTo=""
-              onClick={() => router.back()}
-            /> */}
+            {/* Breadcrumb */}
+            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
               <AutoBreadcrumb />
-              {/* {pageState === PAGE_STATE.RESULTS && (
-              <div className="flex flex-wrap items-center gap-3 justify-end w-full">
-                <SecondaryButton
-                  onClick={() => setShowPreview(!showPreview)}
-                  className="lg:hidden max-w-fit inline-flex items-center gap-2"
-                >
-                  <Eye className="w-4 h-4" />
-                  {showPreview ? "Hide Preview" : "Show Preview"}
-                </SecondaryButton>
-                <SecondaryButton
-                  onClick={editor.resetToDefault}
-                  className="max-w-fit inline-flex items-center gap-2"
-                >
-                  <RefreshCw className="w-4 h-4" />
-                  Reset Data
-                </SecondaryButton>
-                <PrimaryButton
-                  icon={<FileText className="w-4 h-4" />}
-                  onClick={() => setShowTemplateSelector(true)}
-                  className="max-w-fit"
-                >
-                  Change Template
-                </PrimaryButton>
-              </div>
-            )} */}
+
+              <button
+                onClick={() => router.push("/tools/resume-builder/saved")}
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium text-gray-600 hover:text-gray-800 hover:bg-white/60 border border-gray-200 transition-all self-start md:self-auto"
+              >
+                <History className="w-4 h-4" />
+                Saved Resumes
+              </button>
             </div>
 
             {/* Template selector modal */}
@@ -170,63 +106,19 @@ export default function ResumeBuilderPage() {
               onSelectTemplate={setSelectedTemplate}
               size="lg"
             />
-            {pageState === PAGE_STATE.SETUP && (
-              <ImportAndParseResume
-                handleResumeImport={handleResumeImport}
-                handleBuildManually={handleBuildManually}
-                selectedTemplate={selectedTemplate}
-                setSelectedTemplate={setSelectedTemplate}
-                setShowTemplateSelector={setShowTemplateSelector}
-                allowStartWithBlank={true}
-                allowTemplateSelection={true}
-                title={"Resume Builder"}
-                subtitle={"Upload a resume to start building yours"}
-              />
-            )}
 
-            {/* Main grid */}
-            {pageState === PAGE_STATE.RESULTS && (
-              <div className="grid grid-cols-1 lg:grid-cols-[45%_55%] gap-10 lg:gap-4">
-                {/* Left — edit form */}
-                <div id="resume-edit-form">
-                  <ResumeEditForm
-                    resumeData={editor.resumeData}
-                    expandedSections={editor.expandedSections}
-                    toggleSection={editor.toggleSection}
-                    handlers={{
-                      updateField: editor.updateField,
-                      updateArrayItem: editor.updateArrayItem,
-                      updateNestedArray: editor.updateNestedArray,
-                      updateNestedObject: editor.updateNestedObject,
-                      addToArray: editor.addToArray,
-                      removeFromArray: editor.removeFromArray,
-                      addToNestedArray: editor.addToNestedArray,
-                      removeFromNestedArray: editor.removeFromNestedArray,
-                            reorderArray: editor.reorderArray,
-                    }}
-                  />
-                </div>
-
-                {/* Right — preview */}
-                {showPreview && (
-                  <ResumePreview
-                    resumeData={editor.resumeData}
-                    selectedTemplate={selectedTemplate}
-                    onChangeTemplate={() => setShowTemplateSelector(true)}
-                    pageZoom={pageZoom}
-                    onZoomChange={setPageZoom}
-                    printRef={resumeRef}
-                    onPrint={handlePrint}
-                    onExport={handleExport}
-                    onReset={editor.resetToDefault}
-                    isEditor={false}
-                    onSave={handleSave}
-                    saving={saving}
-                    isSaved={!!savedResumeId}
-                  />
-                )}
-              </div>
-            )}
+            {/* Main setup UI */}
+            <ImportAndParseResume
+              handleResumeImport={handleResumeImport}
+              handleBuildManually={handleBuildManually}
+              selectedTemplate={selectedTemplate}
+              setSelectedTemplate={setSelectedTemplate}
+              setShowTemplateSelector={setShowTemplateSelector}
+              allowStartWithBlank={true}
+              allowTemplateSelection={true}
+              title="Resume Builder"
+              subtitle="Upload a resume to start building yours"
+            />
           </div>
         </div>
 

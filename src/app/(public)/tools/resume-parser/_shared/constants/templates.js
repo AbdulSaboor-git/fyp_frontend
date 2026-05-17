@@ -5,8 +5,8 @@
 
 // Template components are imported here and ONLY here.
 // All pages/hooks get templates via this registry, not direct imports.
-import ResumeTemplate_1 from "@/resume_templates/ResumeTemplate_1";
-import ResumeTemplate_2 from "@/resume_templates/ResumeTemplate_2";
+import ResumeTemplate_1 from "@/resume_templates/ResumeTemplate_2";
+import ResumeTemplate_2 from "@/resume_templates/ResumeTemplate_1";
 import ResumeTemplate_3 from "@/resume_templates/ResumeTemplate_3";
 
 // -----------------------------------------------------------------------------

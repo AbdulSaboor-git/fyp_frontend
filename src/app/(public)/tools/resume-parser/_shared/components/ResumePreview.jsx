@@ -1,6 +1,5 @@
 "use client";
 
-
 import {
   Eye,
   Printer,
@@ -20,6 +19,7 @@ import {
 
 export default function ResumePreview({
   resumeData,
+  sectionOrder,
   selectedTemplate,
   onChangeTemplate,
   pageZoom = 0.7,
@@ -66,9 +66,9 @@ export default function ResumePreview({
     <Motion.div
       initial={{ opacity: 0, x: 20 }}
       animate={{ opacity: 1, x: 0 }}
-      className={`lg:sticky ${isEditModal ? "lg:top-0" : "lg:top-24"} min-h-[11in]  lg:h-[calc(100vh-6rem)] lg:flex lg:flex-col`}
+      className={`lg:sticky ${isEditModal ? "lg:top-0" : "lg:top-24"} min-h-[11in] lg:h-[calc(100vh-6rem)] lg:flex lg:flex-col`}
     >
-      <div className="flex flex-col h-full gap-4">
+      <div className="flex flex-col h-full gap-4 ">
         {/* Header row */}
         <div
           className={`w-full lg:sticky ${isEditModal ? "lg:top-0" : "lg:top-24"} flex-shrink-0 self-start px-6 py-3 rounded-full shadow-sm border border-white bg-purple-50/30 backdrop-blur-sm lg:z-50
@@ -99,14 +99,14 @@ export default function ResumePreview({
             )}
             {!isEditModal && (
               <button
-              onClick={handlePrintClick}
-              className="inline-flex items-center gap-2 px-3 py-2 text-purple-700 rounded-lg font-medium hover:bg-purple-100 transition-all text-sm"
+                onClick={handlePrintClick}
+                className="inline-flex items-center gap-2 px-3 py-2 text-purple-700 rounded-lg font-medium hover:bg-purple-100 transition-all text-sm"
               >
-              <Printer className="w-4 h-4" />
-              Print
-            </button>
+                <Printer className="w-4 h-4" />
+                Print
+              </button>
             )}
-              {!isEditModal && (
+            {!isEditModal && (
               <button
                 onClick={onSave}
                 disabled={saving}
@@ -152,7 +152,7 @@ export default function ResumePreview({
         </div>
 
         {/* Preview container — scrolls independently */}
-        <div className="flex-1 overflow-y-auto scrollbar-hidden pb-6">
+        <div className="flex-1 lg:pb-[4in] overflow-y-auto scrollbar-hidden">
           <div
             className="origin-top-left mx-3"
             style={{
@@ -161,9 +161,12 @@ export default function ResumePreview({
               width: `${(1 / pageZoom) * 100}%`,
             }}
           >
-            <div className="p-0 border border-black/25 shadow-lg bg-white shadow-black/40 w-fit">
+            <div className="p-[0.5in] border border-black/25 shadow-lg bg-white shadow-black/40 w-fit">
               <div id="resume-print-area" ref={printRef}>
-                <TemplateComponent resumeData={resumeData} />
+                <TemplateComponent
+                  resumeData={resumeData}
+                  sectionOrder={sectionOrder}
+                />
               </div>
             </div>
           </div>

@@ -33,7 +33,7 @@ export default function ToolCard({ tool, index }) {
       {/* Top accent strip */}
       <div className="h-1 w-full" style={{ backgroundColor: tool.accent }} />
 
-      <div className="p-6">
+      <div className="p-6 flex flex-col justify-between h-full">
         {/* Icon + status */}
         <div className="flex items-start justify-between mb-4">
           <div

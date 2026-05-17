@@ -8,8 +8,15 @@
 // =============================================================================
 
 import {
-  CheckCircle2, Pencil, LayoutTemplate, Download, RefreshCw,
-  Printer, BookmarkPlus, BookmarkCheck, Loader2,
+  CheckCircle2,
+  Pencil,
+  LayoutTemplate,
+  Download,
+  RefreshCw,
+  Printer,
+  BookmarkPlus,
+  BookmarkCheck,
+  Loader2,
 } from "lucide-react";
 
 export default function ResultsToolbar({
@@ -30,7 +37,6 @@ export default function ResultsToolbar({
   return (
     <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-5">
       <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-
         {/* Identity + stats */}
         <div className="flex items-center gap-3 flex-1 min-w-0">
           <div className="w-11 h-11 rounded-xl bg-green-50 flex items-center justify-center shrink-0">
@@ -43,7 +49,9 @@ export default function ResultsToolbar({
             <p className="text-xs text-gray-400 mt-0.5">
               {changedCount} section{changedCount !== 1 ? "s" : ""} updated
               {keywordsCount > 0 ? ` · ${keywordsCount} keywords added` : ""}
-              {scoreDelta !== null ? ` · ATS ${scoreDelta >= 0 ? "+" : ""}${scoreDelta} pts` : ""}
+              {scoreDelta !== null
+                ? ` · ATS ${scoreDelta >= 0 ? "+" : ""}${scoreDelta} pts`
+                : ""}
             </p>
           </div>
         </div>
@@ -83,22 +91,28 @@ export default function ResultsToolbar({
             }`}
           >
             {saving ? (
-              <><Loader2 className="w-3.5 h-3.5 animate-spin" /> Saving…</>
+              <>
+                <Loader2 className="w-3.5 h-3.5 animate-spin" /> Saving…
+              </>
             ) : isSaved ? (
-              <><BookmarkCheck className="w-3.5 h-3.5" /> Saved</>
+              <>
+                <BookmarkCheck className="w-3.5 h-3.5" /> Saved
+              </>
             ) : (
-              <><BookmarkPlus className="w-3.5 h-3.5" /> Save</>
+              <>
+                <BookmarkPlus className="w-3.5 h-3.5" /> Save
+              </>
             )}
           </button>
 
           {/* Print */}
-          <button
+          {/* <button
             onClick={onPrint}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold bg-gray-700 text-white hover:bg-gray-800 transition-all"
           >
             <Printer className="w-3.5 h-3.5" />
             Print
-          </button>
+          </button> */}
 
           {/* Export PDF */}
           <button

@@ -54,7 +54,7 @@ export function useParseQueue() {
   // ---------------------------------------------------------------------------
   const updateItem = useCallback((id, patch) => {
     setItems((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, ...patch } : item))
+      prev.map((item) => (item.id === id ? { ...item, ...patch } : item)),
     );
   }, []);
 
@@ -119,7 +119,7 @@ export function useParseQueue() {
 
       setIsRunning(false);
     },
-    [updateItem]
+    [updateItem],
   );
 
   // ---------------------------------------------------------------------------
@@ -132,7 +132,7 @@ export function useParseQueue() {
       setItems(newItems);
       runQueue(newItems);
     },
-    [runQueue]
+    [runQueue],
   );
 
   // ---------------------------------------------------------------------------
@@ -144,7 +144,7 @@ export function useParseQueue() {
       const reset = prev.map((item) =>
         item.status === FILE_STATUSES.FAILED
           ? { ...item, status: FILE_STATUSES.QUEUED, error: null }
-          : item
+          : item,
       );
       // Kick off queue with reset items (async, outside setState)
       setTimeout(() => runQueue(reset), 0);
@@ -161,13 +161,13 @@ export function useParseQueue() {
         const reset = prev.map((item) =>
           item.id === id && item.status === FILE_STATUSES.FAILED
             ? { ...item, status: FILE_STATUSES.QUEUED, error: null }
-            : item
+            : item,
         );
         setTimeout(() => runQueue(reset), 0);
         return reset;
       });
     },
-    [runQueue]
+    [runQueue],
   );
 
   // ---------------------------------------------------------------------------
@@ -178,8 +178,8 @@ export function useParseQueue() {
       prev.map((item) =>
         item.id === id
           ? { ...item, resumeData: newResumeData, isDirty: true }
-          : item
-      )
+          : item,
+      ),
     );
   }, []);
 
@@ -189,8 +189,8 @@ export function useParseQueue() {
   const updateTemplateForItem = useCallback((id, templateId) => {
     setItems((prev) =>
       prev.map((item) =>
-        item.id === id ? { ...item, templateOverride: templateId } : item
-      )
+        item.id === id ? { ...item, templateOverride: templateId } : item,
+      ),
     );
   }, []);
 
@@ -206,6 +206,35 @@ export function useParseQueue() {
   // ---------------------------------------------------------------------------
   const abort = useCallback(() => {
     abortRef.current = true;
+  }, []);
+
+  // ---------------------------------------------------------------------------
+  // restoreFromDraft — hydrate queue from localStorage draft items
+  //
+  // Called on the results page when the user refreshes or returns from the
+  // setup page via "Continue session". File objects are not available, so
+  // any item that was still queued/parsing at the time of the refresh is
+  // marked as failed (we can't re-parse without the original File).
+  // Done items are restored as-is with their resumeData intact.
+  // ---------------------------------------------------------------------------
+  const restoreFromDraft = useCallback((draftItems) => {
+    const restored = draftItems.map((item) => ({
+      ...item,
+      file: null, // File object not serialisable — gone after refresh
+      // Demote any in-flight statuses to failed so user can see clearly
+      status:
+        item.status === FILE_STATUSES.QUEUED ||
+        item.status === FILE_STATUSES.PARSING
+          ? FILE_STATUSES.FAILED
+          : item.status,
+      error:
+        item.status === FILE_STATUSES.QUEUED ||
+        item.status === FILE_STATUSES.PARSING
+          ? "Page was refreshed before this file finished parsing. Please start a new session to retry."
+          : item.error,
+    }));
+    setItems(restored);
+    setIsRunning(false);
   }, []);
 
   // ---------------------------------------------------------------------------
@@ -241,6 +270,7 @@ export function useParseQueue() {
     hasFailures,
     doneItems,
     initQueue,
+    restoreFromDraft,
     retryFailed,
     retryOne,
     updateResumeInGrid,

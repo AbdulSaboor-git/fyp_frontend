@@ -3,12 +3,13 @@
 // =============================================================================
 // useResumeEditor.js — Custom hook encapsulating all resume editor state
 //
-// Used by:
-//   - /optimize-resume/page.jsx (builder)
-//   - /tools/resume-parser/single/page.jsx
-//   - /tools/resume-parser/bulk/page.jsx (one instance per resume in edit modal)
-//
-// Contract: receives optional initialData; if omitted, starts blank.
+// Changes from original:
+//  - Added `sectionOrder` state — an ordered array of section keys that drives
+//    the render order in ResumeEditForm. Defaults to DEFAULT_SECTION_ORDER.
+//  - Added `reorderSections(fromIndex, toIndex)` — called by the top-level
+//    section drag-and-drop in ResumeEditForm.
+//  - `loadFromParsed` and `resetToDefault` reset sectionOrder too.
+//  - Everything else is identical to the original.
 // =============================================================================
 
 import { useState, useCallback } from "react";
@@ -18,17 +19,43 @@ import {
   deriveExpandedSections,
 } from "../constants/schema";
 
+// ---------------------------------------------------------------------------
+// DEFAULT_SECTION_ORDER
+//
+// The canonical order sections appear in the editor (and conceptually in the
+// resume). Contact and Summary are intentionally excluded — they're always
+// pinned to the top and not reorderable (same as before).
+//
+// Add any new sections here when you extend the schema.
+// ---------------------------------------------------------------------------
+export const DEFAULT_SECTION_ORDER = [
+  "experience",
+  "education",
+  "skills",
+  "tools",
+  "projects",
+  "certifications",
+  "languages",
+  "awards",
+  "achievements",
+  "volunteer",
+  "hobbies",
+  "publications",
+];
+
 export function useResumeEditor(initialData = null) {
   const [resumeData, setResumeData] = useState(
-    () => initialData ?? createDefaultResumeData()
+    () => initialData ?? createDefaultResumeData(),
   );
 
-  const [expandedSections, setExpandedSections] = useState(
-    () =>
-      initialData
-        ? deriveExpandedSections(initialData)
-        : DEFAULT_EXPANDED_SECTIONS
+  const [expandedSections, setExpandedSections] = useState(() =>
+    initialData
+      ? deriveExpandedSections(initialData)
+      : DEFAULT_EXPANDED_SECTIONS,
   );
+
+  // ── NEW: section order state ──────────────────────────────────────────────
+  const [sectionOrder, setSectionOrder] = useState(() => DEFAULT_SECTION_ORDER);
 
   // ---------------------------------------------------------------------------
   // Section expand/collapse
@@ -39,23 +66,21 @@ export function useResumeEditor(initialData = null) {
 
   const expandAllSections = useCallback(() => {
     setExpandedSections((prev) =>
-      Object.fromEntries(Object.keys(prev).map((k) => [k, true]))
+      Object.fromEntries(Object.keys(prev).map((k) => [k, true])),
     );
   }, []);
 
   const collapseAllSections = useCallback(() => {
     setExpandedSections((prev) =>
-      Object.fromEntries(Object.keys(prev).map((k) => [k, false]))
+      Object.fromEntries(Object.keys(prev).map((k) => [k, false])),
     );
   }, []);
 
   // ---------------------------------------------------------------------------
-  // updateField — dot-path setter for nested scalar fields
-  // e.g. updateField("contact.name", "Jane")
+  // updateField
   // ---------------------------------------------------------------------------
   const updateField = useCallback((path, value) => {
     setResumeData((prev) => {
-      // Deep clone to avoid mutating nested objects
       const newData = structuredClone(prev);
       const keys = path.split(".");
       let current = newData;
@@ -68,21 +93,19 @@ export function useResumeEditor(initialData = null) {
   }, []);
 
   // ---------------------------------------------------------------------------
-  // updateArrayItem — set one field on one item in a top-level array
-  // e.g. updateArrayItem("experience", 0, "title", "Engineer")
+  // updateArrayItem
   // ---------------------------------------------------------------------------
   const updateArrayItem = useCallback((section, index, field, value) => {
     setResumeData((prev) => ({
       ...prev,
       [section]: prev[section].map((item, i) =>
-        i === index ? { ...item, [field]: value } : item
+        i === index ? { ...item, [field]: value } : item,
       ),
     }));
   }, []);
 
   // ---------------------------------------------------------------------------
-  // updateNestedArray — set one element in an array field of an array item
-  // e.g. updateNestedArray("experience", 0, "description", 1, "new text")
+  // updateNestedArray
   // ---------------------------------------------------------------------------
   const updateNestedArray = useCallback(
     (section, itemIndex, field, subIndex, value) => {
@@ -96,12 +119,11 @@ export function useResumeEditor(initialData = null) {
         }),
       }));
     },
-    []
+    [],
   );
 
   // ---------------------------------------------------------------------------
-  // updateNestedObject — set one field on a nested object within an array item
-  // e.g. updateNestedObject("experience", 0, "date_range", "start", "Jan 2020")
+  // updateNestedObject
   // ---------------------------------------------------------------------------
   const updateNestedObject = useCallback(
     (section, itemIndex, field, subField, value) => {
@@ -110,16 +132,15 @@ export function useResumeEditor(initialData = null) {
         [section]: prev[section].map((item, i) =>
           i === itemIndex
             ? { ...item, [field]: { ...item[field], [subField]: value } }
-            : item
+            : item,
         ),
       }));
     },
-    []
+    [],
   );
 
   // ---------------------------------------------------------------------------
-  // addToArray — append a new item to a top-level array section
-  // Pass the template factory fn or a value directly
+  // addToArray
   // ---------------------------------------------------------------------------
   const addToArray = useCallback((section, templateOrValue) => {
     const item =
@@ -133,7 +154,7 @@ export function useResumeEditor(initialData = null) {
   }, []);
 
   // ---------------------------------------------------------------------------
-  // removeFromArray — remove item at index from a top-level array
+  // removeFromArray
   // ---------------------------------------------------------------------------
   const removeFromArray = useCallback((section, index) => {
     setResumeData((prev) => ({
@@ -143,7 +164,7 @@ export function useResumeEditor(initialData = null) {
   }, []);
 
   // ---------------------------------------------------------------------------
-  // addToNestedArray — push a value into an array field of an array item
+  // addToNestedArray
   // ---------------------------------------------------------------------------
   const addToNestedArray = useCallback(
     (section, itemIndex, field, value = "") => {
@@ -152,15 +173,15 @@ export function useResumeEditor(initialData = null) {
         [section]: prev[section].map((item, i) =>
           i === itemIndex
             ? { ...item, [field]: [...(item[field] ?? []), value] }
-            : item
+            : item,
         ),
       }));
     },
-    []
+    [],
   );
 
   // ---------------------------------------------------------------------------
-  // removeFromNestedArray — remove element from an array field of an array item
+  // removeFromNestedArray
   // ---------------------------------------------------------------------------
   const removeFromNestedArray = useCallback(
     (section, itemIndex, field, subIndex) => {
@@ -168,12 +189,15 @@ export function useResumeEditor(initialData = null) {
         ...prev,
         [section]: prev[section].map((item, i) =>
           i === itemIndex
-            ? { ...item, [field]: item[field].filter((_, si) => si !== subIndex) }
-            : item
+            ? {
+                ...item,
+                [field]: item[field].filter((_, si) => si !== subIndex),
+              }
+            : item,
         ),
       }));
     },
-    []
+    [],
   );
 
   // ---------------------------------------------------------------------------
@@ -182,26 +206,27 @@ export function useResumeEditor(initialData = null) {
   const resetToDefault = useCallback(() => {
     setResumeData(createDefaultResumeData());
     setExpandedSections(DEFAULT_EXPANDED_SECTIONS);
+    setSectionOrder(DEFAULT_SECTION_ORDER); // ← reset order too
   }, []);
 
   // ---------------------------------------------------------------------------
-  // loadFromParsed — seed state from parser output + auto-expand filled sections
+  // loadFromParsed — seed state from parser output
   // ---------------------------------------------------------------------------
   const loadFromParsed = useCallback((parsedData) => {
     setResumeData(parsedData);
     setExpandedSections(deriveExpandedSections(parsedData));
+    setSectionOrder(DEFAULT_SECTION_ORDER); // ← reset order on fresh load
   }, []);
 
   // ---------------------------------------------------------------------------
-  // replaceResumeData — direct setter (for bulk edit modal saves)
+  // replaceResumeData
   // ---------------------------------------------------------------------------
   const replaceResumeData = useCallback((data) => {
     setResumeData(data);
   }, []);
 
   // ---------------------------------------------------------------------------
-  // reorderArray — move an item from one index to another within a section
-  // Used by drag-and-drop in ResumeEditForm
+  // reorderArray — move item within a section's items list (existing behaviour)
   // ---------------------------------------------------------------------------
   const reorderArray = useCallback((section, fromIndex, toIndex) => {
     setResumeData((prev) => {
@@ -209,6 +234,31 @@ export function useResumeEditor(initialData = null) {
       const [moved] = arr.splice(fromIndex, 1);
       arr.splice(toIndex, 0, moved);
       return { ...prev, [section]: arr };
+    });
+  }, []);
+
+  // ---------------------------------------------------------------------------
+  // setSectionOrderDirect — set section order from a saved array (no splice)
+  // Used when restoring from localStorage draft or DB.
+  // ---------------------------------------------------------------------------
+  const setSectionOrderDirect = useCallback((order) => {
+    // Only apply keys that are still valid (guards against schema changes)
+    const valid = order.filter((k) => DEFAULT_SECTION_ORDER.includes(k));
+    // Append any new sections not in the saved order
+    const missing = DEFAULT_SECTION_ORDER.filter((k) => !valid.includes(k));
+    setSectionOrder([...valid, ...missing]);
+  }, []);
+
+  // ---------------------------------------------------------------------------
+  // reorderSections — NEW: move a whole section up/down in the editor
+  // Called by the top-level DnD in ResumeEditForm.
+  // ---------------------------------------------------------------------------
+  const reorderSections = useCallback((fromIndex, toIndex) => {
+    setSectionOrder((prev) => {
+      const next = [...prev];
+      const [moved] = next.splice(fromIndex, 1);
+      next.splice(toIndex, 0, moved);
+      return next;
     });
   }, []);
 
@@ -231,5 +281,9 @@ export function useResumeEditor(initialData = null) {
     loadFromParsed,
     replaceResumeData,
     reorderArray,
+    // ── NEW exports ──
+    sectionOrder,
+    reorderSections,
+    setSectionOrderDirect,
   };
 }
