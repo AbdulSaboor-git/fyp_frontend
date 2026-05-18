@@ -77,7 +77,9 @@ export default function ResumeTemplate_UK({ resumeData, sectionOrder }) {
         <header className="uk-header">
           <div className="uk-header-left">
             {contact.name && <h1 className="uk-name">{contact.name}</h1>}
-            {contact.title && <div className="uk-job-title">{contact.title}</div>}
+            {contact.title && (
+              <div className="uk-job-title">{contact.title}</div>
+            )}
           </div>
           <div className="uk-header-right">
             <ContactInline
@@ -252,7 +254,7 @@ export default function ResumeTemplate_UK({ resumeData, sectionOrder }) {
       })}
 
       {/* UK convention: references note at bottom */}
-      <p className="uk-references-line">References available upon request</p>
+      {/* <p className="uk-references-line">References available upon request</p> */}
 
       <style>{`
         .uk-cv-root {

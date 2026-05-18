@@ -28,6 +28,7 @@ import TrialGateModal from "@/components/TrialGateModal";
 import { useOptimizeStore } from "../_hooks/useOptimizeStore";
 import { ModeSelector, JobDescriptionInput } from "../_components/ui-bits";
 import { MODE } from "../_components/constants";
+import { toast } from "react-toastify";
 
 export default function SetupPage() {
   const router = useRouter();
@@ -43,14 +44,29 @@ export default function SetupPage() {
     setParseConfidence,
   } = useOptimizeStore();
 
-  // When resume is successfully parsed → persist + go to review
+  // When resume is successfully parsed → validate JD if required → persist + go to review
   const handleResumeImport = useCallback(
     (resumeData, confidence) => {
+      if (mode === MODE.JOB_SPECIFIC) {
+        if (jdText.trim() === "") {
+          toast.error(
+            "Please add a job description or select General Optimization.",
+            { toastId: "jd-required" },
+          );
+          return;
+        } else if (jdText.trim().length < 50) {
+          toast.error(
+            "Job description is too short — paste at least 50 characters before continuing.",
+            { toastId: "jd-required" },
+          );
+          return;
+        }
+      }
       setParsedResume(resumeData);
       setParseConfidence(confidence ?? null);
       router.push("/tools/optimize-resume/review");
     },
-    [setParsedResume, setParseConfidence, router],
+    [mode, jdText, setParsedResume, setParseConfidence, router],
   );
 
   const canShowJD = mode === MODE.JOB_SPECIFIC;
@@ -162,11 +178,28 @@ export default function SetupPage() {
               </span>
               Upload &amp; Parse Resume
             </h2>
-            <ImportAndParseResume
-              handleResumeImport={handleResumeImport}
-              title="Resume Optimizer"
-              subtitle="Upload a resume to begin optimisation"
-            />
+
+            {/* Intercept overlay — blocks clicks before parsing starts when JD is missing */}
+            <div className="relative">
+              {mode === MODE.JOB_SPECIFIC && jdText.trim().length < 50 && (
+                <div
+                  className="absolute inset-0 z-10 rounded-2xl cursor-not-allowed"
+                  onClick={() =>
+                    toast.error(
+                      jdText.trim().length === 0
+                        ? "Please add a job description or select General Optimization."
+                        : "Job description is too short — paste at least 50 characters before continuing.",
+                      { toastId: "jd-required" },
+                    )
+                  }
+                />
+              )}
+              <ImportAndParseResume
+                handleResumeImport={handleResumeImport}
+                title="Resume Optimizer"
+                subtitle="Upload a resume to begin optimisation"
+              />
+            </div>
           </div>
 
           {/* JD */}

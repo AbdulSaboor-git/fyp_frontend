@@ -1,17 +1,26 @@
 "use client";
 
 // =============================================================================
-// /tools/ats-score/page.jsx — ATS Score Checker
-// 📁 src/app/(public)/tools/ats-score/page.jsx
+// /tools/resume-quality-and-ats-score/page.jsx — ATS Score Checker
 //
-// Flow:
+// FIX: Accepts a pre-parsed resume from the Resume Optimizer via a
+// sessionStorage handoff key ("ats_handoff"). When the optimizer sends the
+// user here with the optimized resume JSON already written to sessionStorage,
+// this page loads it directly and auto-scores — no PDF re-upload, no
+// re-parsing. This guarantees the score shown here is 100% identical to
+// the "After" score in the optimizer.
+//
+// Flow (normal):
 //   STEP 1 — Upload + parse resume (via ImportAndParseResume)
 //   STEP 2 — Optionally paste JD (via /api/jd/parse)
 //   STEP 3 — Score via /api/ats/score
 //   STEP 4 — Full results dashboard
+//
+// Flow (from optimizer):
+//   On mount → read sessionStorage "ats_handoff" → auto-score immediately
 // =============================================================================
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { motion as Motion, AnimatePresence } from "framer-motion";
 import {
@@ -34,6 +43,7 @@ import {
   TrendingUp,
   Award,
   Star,
+  Wand2,
 } from "lucide-react";
 import AutoBreadcrumb from "@/components/layout/autoBreadcrumb";
 import ImportAndParseResume from "@/components/ui/import_and_parse_resume";
@@ -42,6 +52,11 @@ import { useToolGate } from "@/hooks/useToolGate";
 import TrialGateModal from "@/components/TrialGateModal";
 import ToolUsageBadge from "@/components/ToolUsageBadge";
 import JDInputPanel from "@/components/ui/parseJD";
+
+// =============================================================================
+// Handoff key — must match the key written by the results page
+// =============================================================================
+const HANDOFF_KEY = "ats_handoff";
 
 // =============================================================================
 // Constants
@@ -131,7 +146,6 @@ const DIMENSION_ICONS = {
 // Sub-components
 // =============================================================================
 
-// Animated score ring
 function GradeRing({ score, grade, size = 160 }) {
   const cfg = GRADE_CONFIG[grade] ?? GRADE_CONFIG["C"];
   const r = 58;
@@ -187,7 +201,6 @@ function GradeRing({ score, grade, size = 160 }) {
   );
 }
 
-// Dimension progress bar card
 function DimensionCard({ dimension, index }) {
   const [expanded, setExpanded] = useState(false);
   const Icon = DIMENSION_ICONS[dimension.key] ?? BarChart3;
@@ -211,7 +224,6 @@ function DimensionCard({ dimension, index }) {
       transition={{ delay: index * 0.06, duration: 0.4 }}
       className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden"
     >
-      {/* Header */}
       <button
         onClick={() => setExpanded((e) => !e)}
         className="w-full px-5 py-4 flex items-center gap-4 hover:bg-gray-50/50 transition-colors text-left"
@@ -240,7 +252,6 @@ function DimensionCard({ dimension, index }) {
               </span>
             </div>
           </div>
-          {/* Progress bar */}
           <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
             <Motion.div
               className="h-full rounded-full"
@@ -266,7 +277,6 @@ function DimensionCard({ dimension, index }) {
         </div>
       </button>
 
-      {/* Expanded checks */}
       <AnimatePresence>
         {expanded && (
           <Motion.div
@@ -277,7 +287,6 @@ function DimensionCard({ dimension, index }) {
             className="overflow-hidden"
           >
             <div className="px-5 pb-5 space-y-2 border-t border-gray-100 pt-4">
-              {/* Failed checks first */}
               {failedChecks.map((check, i) => {
                 const sev =
                   SEVERITY_CONFIG[check.severity] ?? SEVERITY_CONFIG.info;
@@ -310,7 +319,6 @@ function DimensionCard({ dimension, index }) {
                   </div>
                 );
               })}
-              {/* Passed checks */}
               {passedChecks.map((check, i) => (
                 <div key={i} className="flex items-center gap-2.5 py-1.5">
                   <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
@@ -330,7 +338,6 @@ function DimensionCard({ dimension, index }) {
   );
 }
 
-// Suggestion card
 function SuggestionCard({ suggestion, index, severity }) {
   const sev = SEVERITY_CONFIG[severity] ?? SEVERITY_CONFIG.info;
   const SevIcon = sev.icon;
@@ -362,12 +369,64 @@ export default function ATSScorePage() {
   const [scoreResult, setScoreResult] = useState(null);
   const [error, setError] = useState("");
   const [jdExpanded, setJdExpanded] = useState(false);
+  // Whether this session was pre-loaded from the optimizer (shows a banner)
+  const [fromOptimizer, setFromOptimizer] = useState(false);
 
   // ---------------------------------------------------------------------------
-  // Handlers
+  // On mount: check for optimizer handoff in sessionStorage
+  // If found, load the resume + parsedJD and auto-score immediately.
+  // ---------------------------------------------------------------------------
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem(HANDOFF_KEY);
+      if (!raw) return;
+      // Always consume the handoff so refreshing doesn't re-trigger
+      sessionStorage.removeItem(HANDOFF_KEY);
+
+      const handoff = JSON.parse(raw);
+      if (!handoff?.resumeData) return;
+
+      setResumeData(handoff.resumeData);
+      if (handoff.parsedJD) setParsedJD(handoff.parsedJD);
+      setFromOptimizer(true);
+
+      // Auto-score with the pre-loaded data (skip gate for handoff — the
+      // optimizer already checked the gate before calling this page)
+      autoScore(handoff.resumeData, handoff.parsedJD ?? null);
+    } catch {
+      /* sessionStorage unavailable or malformed JSON — fall through to normal flow */
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // ---------------------------------------------------------------------------
+  // Auto-score (used by handoff path — no gate check, data already validated)
+  // ---------------------------------------------------------------------------
+  async function autoScore(resume, jd) {
+    setPageState(PAGE_STATE.SCORING);
+    setError("");
+    try {
+      const res = await apiFetch("/ats/score", {
+        method: "POST",
+        body: JSON.stringify({ resumeData: resume, parsedJD: jd || null }),
+      });
+      const data = await res.json();
+      if (!data.success || !data.result)
+        throw new Error(data.message || "Scoring failed.");
+      setScoreResult(data.result);
+      setPageState(PAGE_STATE.RESULTS);
+    } catch (err) {
+      setError(err.message);
+      setPageState(PAGE_STATE.ERROR);
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Normal handlers
   // ---------------------------------------------------------------------------
   const handleResumeImport = useCallback((parsed) => {
     setResumeData(parsed);
+    setFromOptimizer(false);
   }, []);
 
   const handleParseJD = async () => {
@@ -392,7 +451,7 @@ export default function ATSScorePage() {
 
   const handleScore = async () => {
     if (!resumeData) return;
-    if (!checkGate()) return; // trial gate
+    if (!checkGate()) return;
     setPageState(PAGE_STATE.SCORING);
     setError("");
     try {
@@ -417,6 +476,7 @@ export default function ATSScorePage() {
     setJdText("");
     setScoreResult(null);
     setError("");
+    setFromOptimizer(false);
     setPageState(PAGE_STATE.INPUT);
   };
 
@@ -428,11 +488,6 @@ export default function ATSScorePage() {
   const gradeConfig = scoreResult
     ? (GRADE_CONFIG[scoreResult.grade] ?? GRADE_CONFIG["C"])
     : null;
-
-  // Categorise suggestions by severity for display
-  const criticalSuggestions = scoreResult?.top_suggestions?.slice(0, 2) ?? [];
-  const warningSuggestions = scoreResult?.top_suggestions?.slice(2, 4) ?? [];
-  const infoSuggestions = scoreResult?.top_suggestions?.slice(4) ?? [];
 
   // ---------------------------------------------------------------------------
   // Render
@@ -479,6 +534,25 @@ export default function ATSScorePage() {
               </button>
             )}
           </div>
+
+          {/* Optimizer handoff banner */}
+          <AnimatePresence>
+            {fromOptimizer && pageState === PAGE_STATE.RESULTS && (
+              <Motion.div
+                initial={{ opacity: 0, y: -8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                className="flex items-center gap-3 bg-violet-50 border border-violet-200 text-violet-800 rounded-xl px-4 py-3 text-sm"
+              >
+                <Wand2 className="w-4 h-4 shrink-0 text-violet-600" />
+                <span>
+                  <span className="font-bold">Scoring your optimized resume</span>{" "}
+                  — loaded directly from the Resume Optimizer. No re-parsing,
+                  so this score exactly matches your optimizer results.
+                </span>
+              </Motion.div>
+            )}
+          </AnimatePresence>
 
           {/* Error banner */}
           <AnimatePresence>
@@ -622,7 +696,6 @@ export default function ATSScorePage() {
                     )}
                   </AnimatePresence>
 
-                  {/* Without JD note */}
                   {!parsedJD && !jdExpanded && (
                     <p className="text-xs text-gray-400 leading-relaxed">
                       Without a JD you get a general ATS score across 6
@@ -672,7 +745,9 @@ export default function ATSScorePage() {
               </div>
               <div className="text-center">
                 <p className="font-bold text-gray-900">
-                  Running 7-dimension ATS analysis…
+                  {fromOptimizer
+                    ? "Scoring your optimized resume…"
+                    : "Running 7-dimension ATS analysis…"}
                 </p>
                 <p className="text-sm text-gray-400 mt-1">
                   Scoring format, content quality, parse rate, and more
@@ -688,7 +763,7 @@ export default function ATSScorePage() {
               animate={{ opacity: 1 }}
               className="space-y-6"
             >
-              {/* Hero row — grade ring + summary stats */}
+              {/* Hero row */}
               <div className="grid grid-cols-1 lg:grid-cols-[auto_1fr] gap-6">
                 {/* Grade card */}
                 <Motion.div
@@ -738,7 +813,6 @@ export default function ATSScorePage() {
 
                 {/* Right — critical issues + suggestions */}
                 <div className="space-y-4">
-                  {/* Critical issues banner */}
                   {scoreResult.critical_issues.length > 0 && (
                     <Motion.div
                       initial={{ opacity: 0, y: 8 }}
@@ -767,7 +841,6 @@ export default function ATSScorePage() {
                     </Motion.div>
                   )}
 
-                  {/* Suggestions */}
                   {scoreResult.top_suggestions.length > 0 && (
                     <Motion.div
                       initial={{ opacity: 0, y: 8 }}

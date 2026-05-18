@@ -4,11 +4,19 @@
 // useOptimizeStore.js
 //
 // localStorage-backed store for the Resume Optimizer multi-page flow.
-// All state that needs to survive an accidental page refresh lives here.
+//
+// FIX: Added `parsedJDCache` — the parsed JD object used for both before AND
+// after ATS scoring. Caching it ensures that:
+//   a) Both scores use the identical JD → scores are directly comparable
+//   b) The "Re-score" button on the results page can re-run scoring without
+//      re-parsing the JD
+//   c) Scores shown here match what you'd get in the ATS scorer tool when
+//      passing the same structured resume JSON + JD
 //
 // Keys:
 //   opt_resume_mode         — "general" | "job_specific"
 //   opt_resume_jdText       — job description string
+//   opt_resume_parsedJD     — parsed JD JSON (cached for re-scoring)  ← NEW
 //   opt_resume_parsed       — parsed resume JSON (before editing)
 //   opt_resume_parseConf    — parse confidence value
 //   opt_resume_draft        — live editor state (post-edit snapshot sent to API)
@@ -23,7 +31,7 @@
 //   opt_resume_savedId      — saved resume DB id (if saved)
 // =============================================================================
 
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback } from "react";
 
 const PREFIX = "opt_resume_";
 
@@ -61,9 +69,12 @@ function clearAll() {
 // Hook
 // ---------------------------------------------------------------------------
 export function useOptimizeStore() {
-  // Initialise from localStorage (SSR-safe: defaults used on server)
   const [mode, _setMode] = useState(() => read("mode", "job_specific"));
   const [jdText, _setJdText] = useState(() => read("jdText", ""));
+  // NEW: cached parsed JD — same object used for before + after scoring
+  const [parsedJDCache, _setParsedJDCache] = useState(() =>
+    read("parsedJD", null),
+  );
   const [parsedResume, _setParsedResume] = useState(() => read("parsed", null));
   const [parseConfidence, _setParseConf] = useState(() =>
     read("parseConf", null),
@@ -97,6 +108,11 @@ export function useOptimizeStore() {
   const setJdText = useCallback((v) => {
     write("jdText", v);
     _setJdText(v);
+  }, []);
+  // NEW setter
+  const setParsedJDCache = useCallback((v) => {
+    write("parsedJD", v);
+    _setParsedJDCache(v);
   }, []);
   const setParsedResume = useCallback((v) => {
     write("parsed", v);
@@ -152,6 +168,7 @@ export function useOptimizeStore() {
     clearAll();
     _setMode("job_specific");
     _setJdText("");
+    _setParsedJDCache(null);
     _setParsedResume(null);
     _setParseConf(null);
     _setDraftResume(null);
@@ -165,7 +182,6 @@ export function useOptimizeStore() {
     _setSavedResumeId(null);
   }, []);
 
-  // Derived flags for navigation guard logic
   const hasResume = !!parsedResume;
   const hasResults = !!optimizedResume;
 
@@ -175,6 +191,8 @@ export function useOptimizeStore() {
     setMode,
     jdText,
     setJdText,
+    parsedJDCache,       // ← NEW
+    setParsedJDCache,    // ← NEW
     parsedResume,
     setParsedResume,
     parseConfidence,

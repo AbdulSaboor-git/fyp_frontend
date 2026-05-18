@@ -3,21 +3,27 @@
 // =============================================================================
 // results/page.jsx  — Page 4: Optimisation Results
 //
-// Reads all result state from useOptimizeStore.
-// Provides: keyword badges, ATS comparison, diff cards, edit form, preview.
-// Guards: if no optimizedResume in store, redirects to /setup.
-//
-// Changes made vs original single-page:
-//   • Uses useOptimizeStore instead of inline useState
-//   • Editor is re-initialised from stored optimizedResume on mount
-//   • diffSections revert patches both editor + store so refresh still works
+// FIX: Replaced confusing "Re-score / why scores differ" panel with a single
+// "Open in ATS Scorer" button. Clicking it writes the optimized resume JSON
+// + cached parsedJD to sessionStorage under "ats_handoff", then navigates to
+// the ATS Scorer tool. That page reads the handoff on mount, skips PDF
+// re-parsing entirely, and scores the exact same structured data — so the
+// score shown there will always match the "After" score shown here.
 // =============================================================================
 
 import { useEffect, useCallback, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion as Motion, AnimatePresence } from "framer-motion";
 import { useReactToPrint } from "react-to-print";
-import { Sparkles, FileText, AlertCircle, Tag, History } from "lucide-react";
+import {
+  Sparkles,
+  FileText,
+  AlertCircle,
+  Tag,
+  History,
+  BarChart3,
+  ArrowRight,
+} from "lucide-react";
 
 import { useResumeEditor } from "@/app/(public)/tools/resume-parser/_shared/hooks/useResumeEditor";
 import ResumeEditForm from "@/app/(public)/tools/resume-parser/_shared/components/ResumeEditForm";
@@ -37,6 +43,9 @@ import { KeywordBadges } from "../_components/ui-bits";
 import { buildDiffSections } from "../_components/constants";
 import { StepIndicator } from "../setup/page";
 
+// Key must match the one read by the ATS scorer page
+const HANDOFF_KEY = "ats_handoff";
+
 export default function ResultsPage() {
   const router = useRouter();
   const resumeRef = useRef(null);
@@ -50,6 +59,7 @@ export default function ResultsPage() {
     setDiffSections,
     beforeATS,
     afterATS,
+    parsedJDCache,
     selectedTemplate,
     setSelectedTemplate,
     savedResumeId,
@@ -64,14 +74,12 @@ export default function ResultsPage() {
   const [saveError, setSaveError] = useState("");
 
   const { saveResume, updateResume, saving, AuthGate } = useSaveResume();
-
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
     setMounted(true);
   }, []);
 
-  // Guard + init editor
   useEffect(() => {
     if (!optimizedResume) {
       router.replace("/tools/optimize-resume");
@@ -88,12 +96,29 @@ export default function ResultsPage() {
     pageStyle: `@page { size: letter; margin: 0; } @media print { body { -webkit-print-color-adjust: exact; } }`,
   });
 
-  // Revert a diff section
+  // ── Open in ATS Scorer ─────────────────────────────────────────────────────
+  // Writes the current optimized resume + cached parsedJD to sessionStorage,
+  // then navigates to the ATS Scorer. That page reads the handoff on mount and
+  // scores the exact same structured JSON — no re-parsing, scores will match.
+  const handleOpenInATSScorer = useCallback(() => {
+    try {
+      sessionStorage.setItem(
+        HANDOFF_KEY,
+        JSON.stringify({
+          resumeData: editor.resumeData,
+          parsedJD: parsedJDCache ?? null,
+        }),
+      );
+    } catch {
+      /* sessionStorage unavailable — navigate anyway */
+    }
+    router.push("/tools/resume-quality-and-ats-score");
+  }, [editor.resumeData, parsedJDCache, router]);
+
   const handleRevert = useCallback(
     (section) => {
       if (!section || !submittedResume) return;
       const updated = structuredClone(editor.resumeData);
-
       if (section.key === "summary") {
         updated.summary = submittedResume.summary;
       } else if (section.section === "experience") {
@@ -107,15 +132,12 @@ export default function ResultsPage() {
           updated.projects[section.itemIdx][section.field] =
             orig[section.field];
       }
-
       editor.replaceResumeData(updated);
-      const newDiff = diffSections.filter((s) => s.key !== section.key);
-      setDiffSections(newDiff);
+      setDiffSections(diffSections.filter((s) => s.key !== section.key));
     },
     [editor, submittedResume, diffSections, setDiffSections],
   );
 
-  // Save to DB
   const handleSave = useCallback(async () => {
     setSaveError("");
     try {
@@ -135,29 +157,18 @@ export default function ResultsPage() {
     } catch (err) {
       setSaveError(err.message || "Save failed.");
     }
-  }, [
-    savedResumeId,
-    editor.resumeData,
-    selectedTemplate,
-    saveResume,
-    updateResume,
-    setSavedResumeId,
-  ]);
+  }, [savedResumeId, editor.resumeData, selectedTemplate, saveResume, updateResume, setSavedResumeId]);
 
-  // Export PDF
   const handleExportPdf = useCallback(async () => {
     const name = editor.resumeData?.contact?.name || "Optimised_Resume";
-    await exportResumePdf([
-      {
-        id: savedResumeId || "optimised",
-        resumeData: editor.resumeData,
-        templateId: selectedTemplate,
-        fileName: `${name}_Optimised`,
-      },
-    ]);
+    await exportResumePdf([{
+      id: savedResumeId || "optimised",
+      resumeData: editor.resumeData,
+      templateId: selectedTemplate,
+      fileName: `${name}_Optimised`,
+    }]);
   }, [editor.resumeData, selectedTemplate, savedResumeId]);
 
-  // Full reset → back to setup
   const handleNew = useCallback(() => {
     resetAll();
     router.push("/tools/optimize-resume");
@@ -168,16 +179,13 @@ export default function ResultsPage() {
 
   const changedCount = diffSections.length;
   const scoreDelta =
-    beforeATS && afterATS
-      ? afterATS.overall_score - beforeATS.overall_score
-      : null;
+    beforeATS && afterATS ? afterATS.overall_score - beforeATS.overall_score : null;
 
   return (
     <div className="min-h-screen bg-[#fafafa]">
       <style>{PRINT_STYLES}</style>
       <AuthGate />
 
-      {/* Slim header */}
       <div className="border-b border-gray-100 bg-white px-4 sm:px-6 py-4">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
           <h1 className="font-black text-gray-900 text-lg">Resume Optimizer</h1>
@@ -194,7 +202,6 @@ export default function ResultsPage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
         <StepIndicator current={4} />
 
-        {/* Results toolbar */}
         <ResultsToolbar
           resumeName={editor.resumeData?.contact?.name}
           changedCount={changedCount}
@@ -204,9 +211,7 @@ export default function ResultsPage() {
           onToggleEdit={() => {
             setShowEditForm((e) => !e);
             setTimeout(() => {
-              document
-                .getElementById("resume-edit-form")
-                ?.scrollIntoView({ behavior: "smooth", block: "start" });
+              document.getElementById("resume-edit-form")?.scrollIntoView({ behavior: "smooth", block: "start" });
             }, 50);
           }}
           onTemplate={() => setShowTemplateModal(true)}
@@ -218,7 +223,6 @@ export default function ResultsPage() {
           isSaved={!!savedResumeId}
         />
 
-        {/* Save error */}
         <AnimatePresence>
           {saveError && (
             <Motion.div
@@ -233,7 +237,6 @@ export default function ResultsPage() {
           )}
         </AnimatePresence>
 
-        {/* Keywords */}
         {keywords.length > 0 && (
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
             <div className="flex items-center gap-2.5 mb-3">
@@ -241,60 +244,61 @@ export default function ResultsPage() {
                 <Tag className="w-4 h-4 text-indigo-600" />
               </div>
               <div>
-                <h3 className="font-bold text-gray-900 text-sm">
-                  Keywords Woven In
-                </h3>
-                <p className="text-xs text-gray-400">
-                  {keywords.length} terms from the job description
-                </p>
+                <h3 className="font-bold text-gray-900 text-sm">Keywords Woven In</h3>
+                <p className="text-xs text-gray-400">{keywords.length} terms from the job description</p>
               </div>
             </div>
             <KeywordBadges keywords={keywords} />
           </div>
         )}
 
-        {/* ATS Comparison */}
+        {/* ATS Comparison + single clean CTA to open in ATS Scorer */}
         {(beforeATS || afterATS) && (
-          <ScoreComparison beforeScore={beforeATS} afterScore={afterATS} />
+          <div className="space-y-3">
+            <ScoreComparison beforeScore={beforeATS} afterScore={afterATS} />
+
+            <div className="bg-white rounded-2xl border border-gray-100 shadow-sm px-5 py-4 flex flex-col sm:flex-row sm:items-center gap-3">
+              <div className="flex items-center gap-2.5 flex-1">
+                <BarChart3 className="w-4 h-4 text-violet-500 shrink-0" />
+                <p className="text-sm text-gray-600">
+                  Want the full 7-dimension breakdown of your optimized resume?
+                </p>
+              </div>
+              <button
+                onClick={handleOpenInATSScorer}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border-2 border-violet-200 text-violet-700 text-sm font-bold hover:bg-violet-50 transition-all shrink-0"
+              >
+                <BarChart3 className="w-3.5 h-3.5" />
+                Open in ATS Scorer
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
         )}
 
-        {/* Diff cards */}
         {diffSections.length > 0 ? (
           <div className="space-y-3">
             <div className="flex items-center gap-3">
-              <h2 className="font-black text-gray-900 text-lg">
-                Before / After Diff
-              </h2>
+              <h2 className="font-black text-gray-900 text-lg">Before / After Diff</h2>
               <span className="text-xs bg-gray-100 text-gray-500 px-2.5 py-1 rounded-full">
-                {changedCount} change{changedCount !== 1 ? "s" : ""} · click
-                Revert to undo any
+                {changedCount} change{changedCount !== 1 ? "s" : ""} · click Revert to undo any
               </span>
             </div>
             {diffSections.map((section, i) => (
-              <DiffCard
-                key={section.key}
-                section={section}
-                index={i}
-                onRevert={handleRevert}
-              />
+              <DiffCard key={section.key} section={section} index={i} onRevert={handleRevert} />
             ))}
           </div>
         ) : (
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-10 text-center">
             <Sparkles className="w-12 h-12 text-green-400 mx-auto mb-3" />
-            <p className="font-bold text-gray-700 text-lg">
-              Resume Already Strong
-            </p>
+            <p className="font-bold text-gray-700 text-lg">Resume Already Strong</p>
             <p className="text-sm text-gray-400 mt-1 max-w-sm mx-auto">
-              No significant content changes were needed. Your resume is already
-              well-optimised.
+              No significant content changes were needed. Your resume is already well-optimised.
             </p>
           </div>
         )}
-        <div
-          className={`grid gap-4 ${showEditForm ? "grid-cols-1 lg:grid-cols-[45%_55%]" : "grid-cols-1"}`}
-        >
-          {/* Edit form */}
+
+        <div className={`grid gap-4 ${showEditForm ? "grid-cols-1 lg:grid-cols-[45%_55%]" : "grid-cols-1"}`}>
           <AnimatePresence>
             {showEditForm && (
               <Motion.div
@@ -313,10 +317,7 @@ export default function ResultsPage() {
                       Revert buttons available on changed sections
                     </span>
                   </h3>
-                  <button
-                    onClick={() => setShowEditForm(false)}
-                    className="text-xs text-gray-400 hover:text-gray-600 font-semibold"
-                  >
+                  <button onClick={() => setShowEditForm(false)} className="text-xs text-gray-400 hover:text-gray-600 font-semibold">
                     Close
                   </button>
                 </div>
@@ -341,22 +342,16 @@ export default function ResultsPage() {
                     optimizationMode
                     changeMap={changeMap}
                     originalResume={submittedResume}
-                    onRevertField={(path, value) =>
-                      editor.updateField(path, value)
-                    }
+                    onRevertField={(path, value) => editor.updateField(path, value)}
                   />
                 </div>
               </Motion.div>
             )}
           </AnimatePresence>
 
-          {/* Resume preview */}
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
             <div className="px-6 py-4 border-b border-gray-100 flex items-center gap-2.5">
               <h3 className="font-bold text-gray-900">Resume Preview</h3>
-              {/* <span className="text-xs text-gray-400">
-                Green highlights = optimised content
-              </span> */}
             </div>
             <div className="p-4">
               <ResumePreview
@@ -376,7 +371,6 @@ export default function ResultsPage() {
           </div>
         </div>
 
-        {/* Bottom CTAs */}
         <Motion.div
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}

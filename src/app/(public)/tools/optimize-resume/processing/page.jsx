@@ -3,14 +3,17 @@
 // =============================================================================
 // processing/page.jsx  — Page 3: Optimizing (API in flight)
 //
-// On mount:
-//   1. Reads submittedResume + mode + jdText from store
-//   2. Fires the optimisation + ATS scoring APIs in parallel
-//   3. On success → writes results to store → navigates to /results
-//   4. On failure → shows error with back button → user can go back to /review
+// FIX: ATS scoring now uses the EXACT same parsedJD for both before + after,
+// and after-score is computed from the optimized_resume JSON (not a re-parsed
+// PDF). This guarantees the scores shown here match the ATS scorer tool when
+// the same structured data is passed.
 //
-// Guards: if no submittedResume in store, redirects to /setup.
-// Re-entry guard: if results already exist in store, goes straight to /results.
+// Flow:
+//   1. Parse JD → parsedJD
+//   2. Score BEFORE  (submittedResume + parsedJD)
+//   3. Optimize      (submittedResume + jdText)
+//   4. Score AFTER   (optimized_resume + parsedJD)   ← same parsedJD!
+//   5. Write all to store → navigate to /results
 // =============================================================================
 
 import { useEffect, useState, useRef } from "react";
@@ -28,7 +31,8 @@ import { buildDiffSections, MODE } from "../_components/constants";
 import { StepIndicator } from "../setup/page";
 
 // ---------------------------------------------------------------------------
-// ATS helper
+// ATS helper — scores a parsed resume JSON against an optional parsedJD.
+// Using the exact same parsedJD for both before/after guarantees consistency.
 // ---------------------------------------------------------------------------
 async function fetchATSScore(resumeData, parsedJD = null) {
   const res = await apiFetch("/ats/score", {
@@ -51,6 +55,8 @@ export default function ProcessingPage() {
     submittedResume,
     mode,
     jdText,
+    parsedJDCache,       // ← new: cached parsedJD so re-scores use same JD
+    setParsedJDCache,    // ← new
     hasResults,
     setOptimizedResume,
     setChangeMap,
@@ -64,19 +70,14 @@ export default function ProcessingPage() {
   const hasFired = useRef(false);
 
   useEffect(() => {
-    // Guard: no submitted resume → go back to setup
     if (!submittedResume) {
       router.replace("/tools/optimize-resume");
       return;
     }
-
-    // Guard: results already computed → skip processing, go straight to results
     if (hasResults) {
       router.replace("/tools/optimize-resume/results");
       return;
     }
-
-    // Prevent double-fire in React StrictMode
     if (hasFired.current) return;
     hasFired.current = true;
 
@@ -90,9 +91,8 @@ export default function ProcessingPage() {
     setError("");
 
     try {
+      // ── Step 1: Parse JD (non-fatal) ───────────────────────────────────────
       let parsedJD = null;
-
-      // Parse JD (non-fatal)
       if (mode === MODE.JOB_SPECIFIC && jdText.trim()) {
         try {
           const jdRes = await apiFetch("/jd/parse", {
@@ -102,11 +102,16 @@ export default function ProcessingPage() {
           const jdData = await jdRes.json();
           if (jdData.success) parsedJD = jdData.parsedJD;
         } catch {
-          /* non-fatal */
+          /* non-fatal — scoring will continue without keyword dimension */
         }
       }
 
-      // Fire ATS before + optimise in parallel
+      // Cache parsedJD so the results page "Re-score" button can reuse it
+      if (setParsedJDCache) setParsedJDCache(parsedJD);
+
+      // ── Step 2: Score BEFORE + Start Optimization in parallel ──────────────
+      // We run before-score and optimization simultaneously to save time.
+      // After-score must wait for optimization to finish (needs optimized_resume).
       const [beforeScore, optimizeRes] = await Promise.all([
         fetchATSScore(submittedResume, parsedJD).catch(() => null),
         apiFetch("/optimize/resume", {
@@ -129,11 +134,15 @@ export default function ProcessingPage() {
       const { optimized_resume, change_map, keywords_used } =
         optimizeData.result;
 
+      // ── Step 3: Score AFTER using the SAME parsedJD ────────────────────────
+      // This is the critical fix: we pass the exact same parsedJD that was used
+      // for the before-score. This ensures the two scores are directly comparable
+      // and that the after-score reflects only content changes, not JD variation.
       const afterScore = await fetchATSScore(optimized_resume, parsedJD).catch(
         () => null,
       );
 
-      // Write everything to store
+      // ── Step 4: Write everything to store ──────────────────────────────────
       setOptimizedResume(optimized_resume);
       setChangeMap(change_map);
       setKeywords(keywords_used || []);
@@ -143,7 +152,6 @@ export default function ProcessingPage() {
       setBeforeATS(beforeScore);
       setAfterATS(afterScore);
 
-      // Navigate to results
       router.push("/tools/optimize-resume/results");
     } catch (err) {
       setError(

@@ -59,26 +59,36 @@ function PersonalInfoBlock({ contact }) {
   if (contact.dob) fields.push(["Date of Birth", contact.dob]);
   if (contact.nationality) fields.push(["Nationality", contact.nationality]);
   if (contact.cnic) fields.push(["CNIC", contact.cnic]);
-  if (contact.marital_status) fields.push(["Marital Status", contact.marital_status]);
+  if (contact.marital_status)
+    fields.push(["Marital Status", contact.marital_status]);
   if (contact.religion) fields.push(["Religion", contact.religion]);
   if (fields.length === 0) return null;
   return (
     <section style={{ marginBottom: "11px" }}>
-      <h2 style={{
-        fontSize: "10.5pt",
-        fontWeight: "700",
-        textTransform: "uppercase",
-        letterSpacing: "0.07em",
-        borderBottom: "2px solid #1a1a1a",
-        paddingBottom: "2px",
-        marginBottom: "5px",
-        marginTop: 0,
-        breakAfter: "avoid",
-        pageBreakAfter: "avoid",
-      }}>
+      <h2
+        style={{
+          fontSize: "10.5pt",
+          fontWeight: "700",
+          textTransform: "uppercase",
+          letterSpacing: "0.07em",
+          borderBottom: "2px solid #1a1a1a",
+          paddingBottom: "2px",
+          marginBottom: "5px",
+          marginTop: 0,
+          breakAfter: "avoid",
+          pageBreakAfter: "avoid",
+        }}
+      >
         Personal Information
       </h2>
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "2px 20px", fontSize: "10.5pt" }}>
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "1fr 1fr",
+          gap: "2px 20px",
+          fontSize: "10.5pt",
+        }}
+      >
         {fields.map(([label, val]) => (
           <div key={label}>
             <strong>{label}:</strong> {val}
@@ -284,9 +294,9 @@ export default function ResumeTemplate_Pakistan({ resumeData, sectionOrder }) {
       <PersonalInfoBlock contact={contact} />
 
       {/* References line — Pakistani CVs typically include this */}
-      <p className="pk-references">
+      {/* <p className="pk-references">
         References will be furnished upon request.
-      </p>
+      </p> */}
 
       <style>{`
         .pk-cv-root {

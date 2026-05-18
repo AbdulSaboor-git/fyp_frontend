@@ -41,6 +41,7 @@ export default function ReviewPage() {
     setSubmittedResume,
     selectedTemplate,
     setSelectedTemplate,
+    resetAll,
   } = useOptimizeStore();
 
   const editor = useResumeEditor();
@@ -86,6 +87,7 @@ export default function ReviewPage() {
 
   const handleBack = useCallback(() => {
     router.push("/tools/optimize-resume");
+    resetAll();
   }, [router]);
 
   // Template modal state lives locally (no need to persist)
