@@ -51,7 +51,7 @@ function DragHandle({ listeners, attributes }) {
     <button
       {...listeners}
       {...attributes}
-      className="p-1.5 text-gray-300 hover:text-gray-500 cursor-grab active:cursor-grabbing touch-none flex-shrink-0"
+      className="p-1.5 text-gray-500 hover:text-gray-600 cursor-grab active:cursor-grabbing touch-none flex-shrink-0"
       tabIndex={-1}
       aria-label="Drag to reorder"
     >
