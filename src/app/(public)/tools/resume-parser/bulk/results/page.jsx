@@ -1,20 +1,5 @@
 "use client";
 
-// =============================================================================
-// /tools/resume-parser/bulk/results/page.jsx — Bulk Parser: Results (Step 2)
-//
-// Responsibilities:
-//   - On first mount with window.__bulkParserFiles: init queue with those files
-//   - On refresh / "Continue session": restore queue from localStorage draft
-//     (File objects gone, but resumeData / status are preserved for done items)
-//   - Auto-save draft after every queue state change
-//   - Auto-save draft immediately when queue completes
-//   - Per-card + "Save All" to DB
-//   - Bulk PDF export
-//   - Edit modal
-//   - "Start Over" → clear draft + navigate back to setup
-// =============================================================================
-
 import { useState, useRef, useEffect, useCallback } from "react";
 import { useReactToPrint } from "react-to-print";
 import { motion as Motion, AnimatePresence } from "framer-motion";
@@ -249,6 +234,8 @@ export default function BulkParserResultsPage() {
       // Fresh run — files passed from setup page
       window.__bulkParserFiles = null;
       queue.initQueue(files);
+      const saved = draft.loadDraft();
+      if (saved?.globalTemplate) setGlobalTemplate(saved.globalTemplate);
     } else if (draft.hasDraft()) {
       // Refresh / continue session — restore from localStorage
       const saved = draft.loadDraft();
