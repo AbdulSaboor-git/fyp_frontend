@@ -267,7 +267,7 @@ export default function ResumeParserPage() {
             className="mb-8"
           >
             <button
-              onClick={() => router.push("/tools/resume-parser/history")}
+              onClick={() => router.push("/tools/resume-parser/saved")}
               className="w-full bg-gradient-to-r from-blue-50 to-indigo-50 rounded-2xl border border-blue-100 shadow-sm p-6 hover:shadow-md hover:border-blue-200 transition-all duration-200 text-left group"
             >
               <div className="flex items-start justify-between gap-4">
