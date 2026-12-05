@@ -271,7 +271,7 @@ export default function ResumeParserEditorPage() {
 
   if (!hasDraftData) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-purple-50 via-blue-50 to-pink-50 p-4 sm:p-6 lg:p-8">
+      <div className="min-h-screen bg-[#fafafa] p-4 sm:p-6 lg:p-8">
         <div className="max-w-7xl mx-auto">
           <NoDraftFallback
             onGoSetup={() => router.push("/tools/resume-parser/single")}
@@ -282,7 +282,7 @@ export default function ResumeParserEditorPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-blue-50 to-pink-50">
+    <div className="min-h-screen bg-[#fafafa]">
       {/* <AuthGate /> */}
 
       <div className="p-4 sm:p-6 lg:p-8 pb-14">

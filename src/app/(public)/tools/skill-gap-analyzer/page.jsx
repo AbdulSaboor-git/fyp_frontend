@@ -22,7 +22,6 @@ import {
   Loader2,
   ArrowRight,
   ChevronRight,
-  Sparkles,
   Target,
   TrendingUp,
   Lightbulb,
@@ -338,10 +337,9 @@ export default function SkillGapAnalyzerPage() {
           {/* Page header */}
           <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
             <div>
-              <div className="inline-flex items-center gap-2 bg-violet-50 border border-violet-200 text-violet-700 text-xs font-semibold px-3 py-1.5 rounded-full mb-3">
-                <BarChart3 className="w-3.5 h-3.5" />
-                Semantic AI Matching
-              </div>
+              <p className="text-xs font-semibold text-gray-500 uppercase tracking-widest mb-2">
+                Semantic Skill Matching
+              </p>
               <h1 className="text-3xl font-black text-gray-900 tracking-tight">
                 Skill Gap Analyzer
               </h1>
@@ -468,9 +466,7 @@ export default function SkillGapAnalyzerPage() {
                 disabled={!canMatch}
                 className="w-full sm:w-auto px-8 py-3.5 rounded-xl text-white text-sm font-black transition-all disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2 shadow-lg hover:shadow-xl hover:-translate-y-0.5"
                 style={{
-                  background: canMatch
-                    ? "linear-gradient(135deg, #7c3aed, #0ea5e9)"
-                    : "#d1d5db",
+                  background: canMatch ? "#7c3aed" : "#d1d5db",
                 }}
               >
                 <Target className="w-4 h-4" />
@@ -761,7 +757,7 @@ export default function SkillGapAnalyzerPage() {
                       onClick={() => router.push("/tools/resume-parser/single")}
                       className="w-full py-3 rounded-xl text-sm font-bold text-white flex items-center justify-center gap-2 transition-all hover:opacity-90"
                       style={{
-                        background: "linear-gradient(135deg, #7c3aed, #0ea5e9)",
+                        background: "#7c3aed",
                       }}
                     >
                       <TrendingUp className="w-4 h-4" /> Optimize My Resume

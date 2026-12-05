@@ -44,20 +44,7 @@ export default function ContactPage() {
   return (
     <div className="min-h-screen bg-[#fafafa]">
       {/* Hero */}
-      <div className="relative bg-white border-b border-gray-100 overflow-hidden">
-        <div
-          className="absolute inset-0 opacity-[0.035]"
-          style={{
-            backgroundImage: `linear-gradient(rgba(0,0,0,1) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,1) 1px, transparent 1px)`,
-            backgroundSize: "40px 40px",
-          }}
-        />
-        <div
-          className="absolute top-0 left-0 w-[500px] h-[300px] opacity-10 blur-3xl pointer-events-none"
-          style={{
-            background: "radial-gradient(ellipse, #0ea5e9 0%, transparent 70%)",
-          }}
-        />
+      <div className="relative bg-white border-b border-gray-200/80 overflow-hidden">
         <div className="relative max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 ">
           <AutoBreadcrumb />
           <Motion.div
@@ -66,19 +53,12 @@ export default function ContactPage() {
             transition={{ duration: 0.5 }}
             className="mt-8 max-w-xl"
           >
-            <div className="inline-flex items-center gap-2 bg-sky-50 border border-sky-200 text-sky-700 text-xs font-bold px-3 py-1.5 rounded-full mb-5 uppercase tracking-wide">
-              <Mail className="w-3.5 h-3.5" /> Contact Us
-            </div>
+            <p className="text-xs font-semibold text-gray-500 uppercase tracking-widest mb-3">
+              Contact Us
+            </p>
             <h1 className="text-4xl sm:text-5xl font-black text-gray-900 tracking-tight leading-tight mb-4">
               Got feedback?{" "}
-              <span
-                className="text-transparent bg-clip-text"
-                style={{
-                  backgroundImage: "linear-gradient(135deg, #0ea5e9, #7c3aed)",
-                }}
-              >
-                We want it.
-              </span>
+              <span className="text-purple-700">We want it.</span>
             </h1>
             <p className="text-lg text-gray-500 leading-relaxed">
               Found a bug, have a feature idea, or just want to say hi — we read
@@ -134,8 +114,8 @@ export default function ContactPage() {
               </a>
             </div>
           </div> */}
-          <div className="bg-violet-50 border border-violet-100 rounded-2xl p-5">
-            <MessageSquare className="w-6 h-6 text-violet-600 mb-2" />
+          <div className="bg-white border border-gray-200 rounded-2xl p-5">
+            <MessageSquare className="w-5 h-5 text-gray-700 mb-2" />
             <p className="text-sm text-gray-700 font-semibold mb-1">
               Response time
             </p>

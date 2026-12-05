@@ -418,7 +418,7 @@ export default function BulkParserResultsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-blue-50 to-pink-50">
+    <div className="min-h-screen bg-[#fafafa]">
       <AuthGate />
 
       <AnimatePresence>

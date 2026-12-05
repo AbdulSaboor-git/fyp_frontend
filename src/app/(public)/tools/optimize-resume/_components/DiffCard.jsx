@@ -19,7 +19,7 @@ function Side({ items, side }) {
   return (
     <div className={`flex-1 rounded-xl border p-3.5 ${colorCls}`}>
       <p className={`text-xs font-bold mb-2 ${labelCls}`}>
-        {isAfter ? "✨ After" : "📄 Before"}
+        {isAfter ? "After" : "Before"}
       </p>
       <ul className="space-y-1.5">
         {arr.map((item, j) => (

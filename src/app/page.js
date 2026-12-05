@@ -9,10 +9,9 @@ import {
   ChevronDown,
   Star,
   Upload,
-  Brain,
+  SlidersHorizontal,
   Target,
   Download,
-  Sparkles,
 } from "lucide-react";
 import { PrimaryButton, SecondaryButton } from "@/components/ui/components";
 import { TOOLS, TOOLS_COUNT } from "@/lib/toolsRegistry";
@@ -25,14 +24,14 @@ const HOW_IT_WORKS = [
     description:
       "Drop your existing resume in PDF or DOCX, or start building one from scratch using our guided editor.",
     icon: Upload,
-    color: "#7c3aed",
+    color: "#6d28d9",
   },
   {
     step: "02",
     title: "Choose Your Tool",
-    description: `Pick from ${TOOLS_COUNT} AI-powered tools - optimize for a job, check ATS score, rewrite sections, or generate a cover letter.`,
-    icon: Brain,
-    color: "#0ea5e9",
+    description: `Pick from ${TOOLS_COUNT} resume tools - optimize for a job, check ATS score, rewrite sections, or generate a cover letter.`,
+    icon: SlidersHorizontal,
+    color: "#0369a1",
   },
   {
     step: "03",
@@ -40,7 +39,7 @@ const HOW_IT_WORKS = [
     description:
       "See exactly what changed with before/after diffs. Accept, reject, or tweak every suggestion - you stay in control.",
     icon: Target,
-    color: "#ec4899",
+    color: "#334155",
   },
   {
     step: "04",
@@ -48,7 +47,7 @@ const HOW_IT_WORKS = [
     description:
       "Download your polished resume as a PDF with professional templates. Apply confidently to more roles, faster.",
     icon: Download,
-    color: "#3C9E3A",
+    color: "#15803d",
   },
 ];
 
@@ -149,21 +148,7 @@ export default function HomePage() {
   return (
     <div className="min-h-screen bg-[#fafafa]">
       {/* HERO */}
-      <section className="relative overflow-hidden bg-white border-b border-gray-100">
-        <div
-          className="absolute inset-0 opacity-[0.035]"
-          style={{
-            backgroundImage: `linear-gradient(rgba(0,0,0,1) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,1) 1px, transparent 1px)`,
-            backgroundSize: "40px 40px",
-          }}
-        />
-        <div
-          className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[400px] rounded-full opacity-15 blur-3xl pointer-events-none"
-          style={{
-            background:
-              "radial-gradient(ellipse, #7c3aed 0%, #0ea5e9 50%, transparent 70%)",
-          }}
-        />
+      <section className="relative overflow-hidden bg-white border-b border-gray-200/80">
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 lg:py-28">
           <div className="max-w-3xl mx-auto text-center">
             <Motion.div
@@ -171,21 +156,11 @@ export default function HomePage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5 }}
             >
-              <div className="inline-flex items-center gap-2 bg-violet-50 border border-violet-200 text-violet-700 text-xs font-bold px-3 py-1.5 rounded-full mb-6 uppercase tracking-wide">
-                <Sparkles className="w-3.5 h-3.5" /> AI-powered career tools -
-                free to try
-              </div>
+              <p className="text-xs font-semibold text-gray-500 uppercase tracking-widest mb-4">
+                Career tools . free to try
+              </p>
               <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-gray-900 tracking-tight leading-[1.07] mb-5">
-                Your resume,{" "}
-                <span
-                  className="text-transparent bg-clip-text"
-                  style={{
-                    backgroundImage:
-                      "linear-gradient(135deg, #7c3aed, #0ea5e9)",
-                  }}
-                >
-                  job-ready
-                </span>{" "}
+                Your resume, <span className="text-purple-700">job-ready</span>{" "}
                 in minutes
               </h1>
               <p className="text-lg sm:text-xl text-gray-500 leading-relaxed mb-8 max-w-2xl mx-auto">
@@ -198,8 +173,8 @@ export default function HomePage() {
                   className="py-3 px-7 text-base flex items-center justify-center"
                 >
                   <span className="flex items-center gap-2">
-                    <Sparkles className="w-4 h-4" />
                     Explore All Tools
+                    <ArrowRight className="w-4 h-4" />
                   </span>
                 </PrimaryButton>
                 <SecondaryButton
@@ -308,7 +283,7 @@ export default function HomePage() {
             </p>
           </Motion.div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8 relative">
-            <div className="hidden lg:block absolute top-10 left-[12.5%] right-[12.5%] h-0.5 bg-gradient-to-r from-violet-200 via-sky-200 to-green-200 pointer-events-none" />
+            <div className="hidden lg:block absolute top-10 left-[12.5%] right-[12.5%] h-px bg-gray-200 pointer-events-none" />
             {HOW_IT_WORKS.map((step, i) => {
               const Icon = step.icon;
               return (
@@ -422,12 +397,7 @@ export default function HomePage() {
       </section>
 
       {/* CTA */}
-      <section
-        className="py-16 sm:py-20"
-        style={{
-          background: "linear-gradient(135deg, #7c3aed 0%, #0ea5e9 100%)",
-        }}
-      >
+      <section className="py-16 sm:py-20 bg-gray-900">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 text-center">
           <Motion.div
             initial={{ opacity: 0, y: 16 }}
@@ -444,7 +414,7 @@ export default function HomePage() {
             <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
               <button
                 onClick={() => router.push("/tools")}
-                className="bg-white text-purple-700 font-bold px-8 py-3 rounded-xl hover:bg-purple-50 transition-colors text-base"
+                className="bg-white text-gray-900 font-bold px-8 py-3 rounded-xl hover:bg-gray-100 transition-colors text-base"
               >
                 Start for Free
               </button>

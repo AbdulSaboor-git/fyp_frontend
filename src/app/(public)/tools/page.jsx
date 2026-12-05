@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion as Motion, AnimatePresence } from "framer-motion";
-import { ArrowRight, Sparkles, UserPlus } from "lucide-react";
+import { ArrowRight, UserPlus } from "lucide-react";
 import AutoBreadcrumb from "@/components/layout/autoBreadcrumb";
 import { useAuth } from "@/context/AuthProvider";
 import {
@@ -35,23 +35,7 @@ export default function ToolsPage() {
   return (
     <div className="min-h-screen bg-[#fafafa]">
       {/* Hero */}
-      <div className="relative overflow-hidden border-b border-gray-100 bg-white">
-        <div
-          className="absolute inset-0 opacity-[0.03]"
-          style={{
-            backgroundImage: `
-              linear-gradient(rgba(0,0,0,1) 1px, transparent 1px),
-              linear-gradient(90deg, rgba(0,0,0,1) 1px, transparent 1px)
-            `,
-            backgroundSize: "40px 40px",
-          }}
-        />
-        <div
-          className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] rounded-full opacity-20 blur-3xl"
-          style={{
-            background: "radial-gradient(ellipse, #7c3aed 0%, transparent 60%)",
-          }}
-        />
+      <div className="relative overflow-hidden border-b border-gray-200/80 bg-white">
 
         <div className="relative max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 text-center">
           <AutoBreadcrumb />
@@ -62,30 +46,13 @@ export default function ToolsPage() {
             transition={{ duration: 0.5 }}
             className="mt-8"
           >
-            <div className="inline-flex items-center gap-2 bg-violet-50 border border-violet-200 text-violet-700 text-xs font-semibold px-3 py-1.5 rounded-full mb-6">
-              <Sparkles className="w-3.5 h-3.5" />
-              {availableCount} tools available now
-            </div>
+            <p className="text-xs font-semibold text-gray-500 uppercase tracking-widest mb-4">
+              {availableCount} tools available
+            </p>
 
             <h1 className="text-4xl sm:text-5xl font-black text-gray-900 tracking-tight leading-none mb-4">
               Your career,{" "}
-              <span className="relative">
-                <span
-                  className="relative z-10 text-transparent bg-clip-text"
-                  style={{
-                    backgroundImage:
-                      "linear-gradient(135deg, #7c3aed, #0ea5e9)",
-                  }}
-                >
-                  accelerated
-                </span>
-                <span
-                  className="absolute bottom-1 left-0 right-0 h-3 opacity-20 rounded-sm -z-0"
-                  style={{
-                    background: "linear-gradient(135deg, #7c3aed, #0ea5e9)",
-                  }}
-                />
-              </span>
+              <span className="text-purple-700">accelerated</span>
             </h1>
 
             <p className="text-gray-500 text-lg max-w-xl mx-auto leading-relaxed">
@@ -99,10 +66,10 @@ export default function ToolsPage() {
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.3 }}
-                className="mt-6 inline-flex flex-col sm:flex-row items-center gap-3 bg-gradient-to-r from-violet-50 to-indigo-50 border border-violet-200 rounded-2xl px-5 py-3"
+                className="mt-6 inline-flex flex-col sm:flex-row items-center gap-3 bg-gray-50 border border-gray-200 rounded-xl px-5 py-3"
               >
-                <span className="text-sm text-violet-700 font-medium">
-                  🎉 Try any tool free — 5 uses per tool, no sign-up needed
+                <span className="text-sm text-gray-700 font-medium">
+                  Try any tool free — 5 uses per tool, no sign-up needed
                 </span>
                 <button
                   onClick={() => router.push("/register")}

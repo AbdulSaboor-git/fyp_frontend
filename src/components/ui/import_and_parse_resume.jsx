@@ -32,7 +32,7 @@ export default function ImportAndParseResume({
       className="max-w-xl mx-auto"
     >
       <div className="bg-white rounded-2xl shadow-sm border border-purple-100 overflow-hidden">
-        <div className="bg-gradient-to-r from-purple-600 to-violet-600 px-6 py-5 text-white">
+        <div className="bg-gray-900 px-6 py-5 text-white">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
               <FileText className="w-5 h-5" />

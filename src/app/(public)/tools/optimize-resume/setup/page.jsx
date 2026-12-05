@@ -14,7 +14,6 @@ import { useRouter } from "next/navigation";
 import { motion as Motion, AnimatePresence } from "framer-motion";
 import {
   SlidersHorizontal,
-  Sparkles,
   ChevronRight,
   History,
 } from "lucide-react";
@@ -80,20 +79,7 @@ export default function SetupPage() {
       </AnimatePresence>
 
       {/* ── Hero ──────────────────────────────────────────────────────────── */}
-      <div className="relative overflow-hidden border-b border-gray-100 bg-white">
-        <div
-          className="absolute inset-0 opacity-[0.025]"
-          style={{
-            backgroundImage: `linear-gradient(rgba(0,0,0,1) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,1) 1px, transparent 1px)`,
-            backgroundSize: "32px 32px",
-          }}
-        />
-        <div
-          className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[280px] rounded-full opacity-[0.15] blur-3xl"
-          style={{
-            background: "radial-gradient(ellipse, #6366f1 0%, transparent 65%)",
-          }}
-        />
+      <div className="relative overflow-hidden border-b border-gray-200/80 bg-white">
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 py-5 sm:py-6">
           <div className="flex items-start justify-between gap-4 flex-wrap">
             <AutoBreadcrumb />
@@ -105,10 +91,9 @@ export default function SetupPage() {
             transition={{ duration: 0.45 }}
             className="mt-5"
           >
-            <div className="inline-flex items-center gap-2 bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-semibold px-3 py-1.5 rounded-full mb-3">
-              <SlidersHorizontal className="w-3 h-3" /> AI-Powered · LangGraph ·
-              ATS Before/After
-            </div>
+            <p className="text-xs font-semibold text-gray-500 uppercase tracking-widest mb-2">
+              ATS Before / After Comparison
+            </p>
             <h1 className="text-2xl sm:text-4xl font-black text-gray-900 tracking-tight mb-2">
               Resume Optimizer
             </h1>
@@ -133,7 +118,7 @@ export default function SetupPage() {
         >
           <button
             onClick={() => router.push("/tools/optimize-resume/history")}
-            className="w-full bg-gradient-to-r from-blue-50 to-indigo-50 rounded-2xl border border-blue-100 shadow-sm p-5 hover:shadow-md hover:border-blue-200 transition-all duration-200 text-left group"
+            className="w-full bg-white rounded-2xl border border-gray-200 shadow-xs p-5 hover:shadow-sm hover:border-gray-300 transition-all duration-200 text-left group"
           >
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-start gap-4">
@@ -214,8 +199,8 @@ export default function SetupPage() {
               <JobDescriptionInput value={jdText} onChange={setJdText} />
             ) : (
               <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-8 text-center">
-                <div className="w-14 h-14 rounded-2xl bg-violet-50 flex items-center justify-center mx-auto mb-4">
-                  <Sparkles className="w-7 h-7 text-violet-600" />
+                <div className="w-14 h-14 rounded-2xl bg-gray-100 flex items-center justify-center mx-auto mb-4">
+                  <SlidersHorizontal className="w-6 h-6 text-gray-700" />
                 </div>
                 <p className="font-bold text-gray-900 mb-2">No JD Required</p>
                 <p className="text-sm text-gray-400 leading-relaxed">

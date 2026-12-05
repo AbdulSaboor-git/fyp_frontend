@@ -187,7 +187,7 @@ export default function AuthGateModal({ onSuccess, onClose }) {
         className="relative z-10 w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col"
       >
         {/* Header */}
-        <div className="bg-gradient-to-r from-purple-600 to-violet-600 px-6 py-5 text-white shrink-0">
+        <div className="bg-gray-900 px-6 py-5 text-white shrink-0">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center">
@@ -197,7 +197,7 @@ export default function AuthGateModal({ onSuccess, onClose }) {
                 <h2 className="font-bold text-base leading-tight">
                   Save your resume
                 </h2>
-                <p className="text-purple-200 text-xs">
+                <p className="text-gray-300 text-xs">
                   Sign in to save and access it anytime
                 </p>
               </div>

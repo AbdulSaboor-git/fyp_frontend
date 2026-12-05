@@ -23,7 +23,7 @@ export function InfoCard({ icon: Icon, label, value, highlight = false }) {
     <div
       className={`p-4 rounded-xl transition-all ${
         highlight
-          ? "bg-gradient-to-br from-green-50 to-green-50 border border-green-200"
+          ? "bg-emerald-50/60 border border-emerald-200"
           : "bg-white border border-gray-100"
       }`}
     >
@@ -69,7 +69,7 @@ export function QuickLinkCard({
       className="cursor-pointer"
     >
       <div
-        className={`bg-gradient-to-br ${color} rounded-2xl p-6 text-white shadow-lg hover:shadow-xl transition-all transform hover:scale-105 h-full flex flex-col justify-between`}
+        className={`bg-gray-900 rounded-2xl p-6 text-white shadow-sm hover:shadow-md transition-shadow h-full flex flex-col justify-between`}
       >
         <div>
           <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center mb-3 backdrop-blur-sm">
@@ -92,7 +92,7 @@ export function InformationPanel({ icon: Icon, title, children }) {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.1 }}
-      className="bg-gradient-to-r from-purple-700/20 to-purple-500/20 rounded-2xl shadow-lg shadow-black/20 border border-purple-300/40 p-6 sm:p-8"
+      className="bg-white rounded-2xl shadow-xs border border-gray-200 p-6 sm:p-8"
     >
       <div className="flex items-center gap-3 mb-6">
         <Icon className="w-6 h-6 text-purple-600" />
@@ -634,7 +634,7 @@ function SessionCard({
       exit={{ opacity: 0, x: -10 }}
       className={`rounded-xl border p-4 transition-all ${
         isCurrent
-          ? "bg-gradient-to-br from-green-50 to-emerald-50 border-green-200"
+          ? "bg-emerald-50/60 border-emerald-200"
           : "bg-white border-gray-200 hover:border-purple-200"
       }`}
     >

@@ -3,16 +3,14 @@
 import { useRouter } from "next/navigation";
 import { motion as Motion } from "framer-motion";
 import {
-  Zap,
   LayoutGrid,
   FileText,
   CheckCircle2,
   ArrowRight,
   Shield,
   Clock,
-  Sparkles,
   ChevronRight,
-  Brain,
+  ScanText,
   ScanLine,
   Layers,
   History,
@@ -36,7 +34,7 @@ const MODES = [
   {
     id: "single",
     href: "/tools/resume-parser/single",
-    icon: Zap,
+    icon: FileText,
     label: "Single Resume",
     tagline: "One resume, perfected",
     description:
@@ -84,7 +82,7 @@ const HOW_IT_WORKS = [
   },
   {
     step: "02",
-    icon: Brain,
+    icon: ScanText,
     title: "Parse",
     body: "Our AI parser extracts every detail — contact info, experience, education, skills, projects, certifications, and more — into a structured format.",
   },
@@ -219,23 +217,14 @@ export default function ResumeParserPage() {
             transition={{ duration: 0.5 }}
             className="mt-8"
           >
-            <div className="inline-flex items-center gap-2 bg-violet-50 border border-violet-200 text-violet-700 text-xs font-semibold px-3 py-1.5 rounded-full mb-5">
-              <Sparkles className="w-3.5 h-3.5" />
-              AI-Powered Resume Parsing
-            </div>
+            <p className="text-xs font-semibold text-gray-500 uppercase tracking-widest mb-3">
+              Resume Parsing
+            </p>
 
             <div className="max-w-3xl">
               <h1 className="text-4xl sm:text-5xl font-black text-gray-800  tracking-tight leading-[1.05] mb-5">
                 Turn any resume into a{" "}
-                <span
-                  className="text-transparent bg-clip-text"
-                  style={{
-                    backgroundImage:
-                      "linear-gradient(135deg, #7c3aed, #0ea5e9)",
-                  }}
-                >
-                  polished document
-                </span>
+                <span className="text-purple-700">polished document</span>
               </h1>
               <p className="text-gray-500 text-lg leading-relaxed max-w-2xl">
                 Upload a resume in any format. Our AI extracts every detail and
@@ -268,7 +257,7 @@ export default function ResumeParserPage() {
           >
             <button
               onClick={() => router.push("/tools/resume-parser/saved")}
-              className="w-full bg-gradient-to-r from-blue-50 to-indigo-50 rounded-2xl border border-blue-100 shadow-sm p-6 hover:shadow-md hover:border-blue-200 transition-all duration-200 text-left group"
+              className="w-full bg-white rounded-2xl border border-gray-200 shadow-xs p-6 hover:shadow-sm hover:border-gray-300 transition-all duration-200 text-left group"
             >
               <div className="flex items-start justify-between gap-4">
                 <div className="flex items-start gap-4">
@@ -357,8 +346,8 @@ export default function ResumeParserPage() {
           >
             <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
               <div className="px-8 py-6 border-b border-gray-100 flex items-center gap-3">
-                <div className="w-8 h-8 rounded-lg bg-violet-50 flex items-center justify-center">
-                  <Brain className="w-4 h-4 text-violet-600" />
+                <div className="w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center">
+                  <ScanText className="w-4 h-4 text-gray-700" />
                 </div>
                 <div>
                   <h2 className="font-black text-gray-800  text-lg">
@@ -439,7 +428,7 @@ export default function ResumeParserPage() {
             transition={{ delay: 0.6, duration: 0.4 }}
             className="rounded-2xl overflow-hidden mb-4"
             style={{
-              background: "linear-gradient(135deg, #7c3aed 0%, #0ea5e9 100%)",
+              background: "#111827",
             }}
           >
             <div className="px-8 py-10 flex flex-col sm:flex-row items-center justify-between gap-6">
@@ -457,7 +446,7 @@ export default function ResumeParserPage() {
                   onClick={() => router.push("/tools/resume-parser/single")}
                   className="px-6 py-3 bg-white text-violet-700 rounded-xl text-sm font-bold hover:bg-violet-50 transition-all flex items-center gap-2"
                 >
-                  <Zap className="w-4 h-4" /> Single Resume
+                  <FileText className="w-4 h-4" /> Single Resume
                 </button>
                 <button
                   onClick={() => router.push("/tools/resume-parser/bulk")}

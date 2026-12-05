@@ -92,7 +92,7 @@ export default function SavedBuiltResumesPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-blue-50 to-pink-50">
+    <div className="min-h-screen bg-[#fafafa]">
       <div className="p-4 sm:p-6 lg:p-8 pb-14">
         <div className="max-w-7xl mx-auto">
           {/* Top bar */}

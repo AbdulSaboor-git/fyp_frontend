@@ -54,7 +54,7 @@ export default function ScoreComparison({ beforeScore, afterScore }) {
             </span>
           </div>
           <div className="flex flex-col items-center gap-2">
-            <span className="text-xs font-bold text-violet-600 uppercase tracking-wider">After ✨</span>
+            <span className="text-xs font-bold text-violet-600 uppercase tracking-wider">After</span>
             <ScoreRing score={afterScore.overall_score} grade={afterScore.grade} size={130} />
             <span className="text-sm font-bold" style={{ color: afterCfg.color }}>
               {afterScore.label}

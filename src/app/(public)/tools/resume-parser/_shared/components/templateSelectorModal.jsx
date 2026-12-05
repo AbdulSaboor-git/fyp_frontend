@@ -439,7 +439,7 @@ export default function TemplateSelectorModal({
                       : "border-gray-200 hover:border-purple-400 hover:shadow-md"
                   }`}
                 >
-                  <div className="aspect-[8.5/11] bg-gradient-to-br from-gray-50 to-gray-100 relative overflow-hidden">
+                  <div className="aspect-[8.5/11] bg-gray-100 relative overflow-hidden">
                     <TemplateThumbnail
                       template={template}
                       isSelected={isSelected}

@@ -6,7 +6,7 @@
 
 import { useState, useEffect } from "react";
 import { motion as Motion } from "framer-motion";
-import { Loader2, CheckCircle2, Sparkles } from "lucide-react";
+import { Loader2, CheckCircle2, SlidersHorizontal } from "lucide-react";
 import { MODE, OPTIMIZATION_STEPS, GENERAL_STEPS } from "./constants";
 
 export default function OptimizingScreen({ mode }) {
@@ -29,7 +29,7 @@ export default function OptimizingScreen({ mode }) {
     return () => clearInterval(interval);
   }, [steps.length]);
 
-  const CurrentIcon = steps[activeStep]?.icon ?? Sparkles;
+  const CurrentIcon = steps[activeStep]?.icon ?? SlidersHorizontal;
 
   return (
     <div className="flex flex-col items-center justify-center py-16 px-4">

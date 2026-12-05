@@ -35,12 +35,7 @@ export function Hero({
   stats,
 }) {
   return (
-    <section className="relative overflow-hidden bg-gradient-to-b from-purple-50 via-white to-transparent py-12 sm:py-16 lg:py-28">
-      {/* Background Decoration */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-20 sm:-top-40 -right-20 sm:-right-40 w-48 sm:w-96 h-48 sm:h-96 bg-purple-200 rounded-full blur-3xl opacity-20" />
-        <div className="absolute -bottom-20 sm:-bottom-40 -left-20 sm:-left-40 w-48 sm:w-96 h-48 sm:h-96 bg-pink-200 rounded-full blur-3xl opacity-20" />
-      </div>
+    <section className="relative overflow-hidden bg-white py-12 sm:py-16 lg:py-28 border-b border-gray-100">
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 relative">
         <div className="grid lg:grid-cols-2 gap-8 sm:gap-12 items-center">
@@ -106,8 +101,7 @@ export function Hero({
             <div className="relative w-full aspect-square max-w-md lg:max-w-lg mx-auto">
               {/* Placeholder for hero image */}
               <div
-                className="w-full h-full border border-t-cyan-200 border-l-cyan-200 border-r-purple-300 border-b-purple-300 bg-gradient-to-br from-purple-100 via-blue-50 to-pink-100 
-              shadow-black/15 shadow-xl rounded-3xl flex items-center justify-center"
+                className="w-full h-full border border-gray-200 bg-gray-50 shadow-sm rounded-2xl flex items-center justify-center"
               >
                 <BrandLogoOnly className={"h-32 opacity-50"} />
               </div>
@@ -145,12 +139,12 @@ export function Hero({
 // ==========================================
 export function FeatureCard({ icon, title, description, color, index }) {
   const colorClasses = {
-    purple: "from-purple-500 to-purple-600",
-    blue: "from-blue-500 to-blue-600",
-    green: "from-green-500 to-green-600",
-    orange: "from-orange-500 to-orange-600",
-    pink: "from-pink-500 to-pink-600",
-    indigo: "from-indigo-500 to-indigo-600",
+    purple: "bg-purple-600",
+    blue: "bg-sky-700",
+    green: "bg-emerald-700",
+    orange: "bg-amber-700",
+    pink: "bg-slate-700",
+    indigo: "bg-indigo-700",
   };
 
   return (
@@ -162,7 +156,7 @@ export function FeatureCard({ icon, title, description, color, index }) {
       className="group bg-gray-50 rounded-xl sm:rounded-2xl p-5 sm:p-6 shadow-black/15 shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100 hover:border-purple-200"
     >
       <div
-        className={`w-12 h-12 sm:w-14 sm:h-14 rounded-lg sm:rounded-xl bg-gradient-to-br ${colorClasses[color]} flex items-center justify-center text-white mb-3 sm:mb-4 group-hover:scale-110 transition-transform`}
+        className={`w-12 h-12 sm:w-14 sm:h-14 rounded-lg sm:rounded-xl ${colorClasses[color]} flex items-center justify-center text-white mb-3 sm:mb-4`}
       >
         {icon}
       </div>
@@ -181,7 +175,7 @@ export function FeatureCard({ icon, title, description, color, index }) {
 // ==========================================
 export function StatsSection({ stats }) {
   return (
-    <section className="py-12 sm:py-16 bg-gradient-to-r from-purple-600 to-pink-600">
+    <section className="py-12 sm:py-16 bg-gray-900">
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8">
           {stats.map((stat, idx) => (
@@ -242,7 +236,7 @@ export function TestimonialCard({
         &quot;{content}&quot;
       </p>
       <div className="flex items-center gap-3">
-        <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white font-bold text-sm sm:text-base">
+        <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-gray-900 flex items-center justify-center text-white font-bold text-sm sm:text-base">
           {name.charAt(0)}
         </div>
         <div>
@@ -280,8 +274,8 @@ export function PricingCard({
       transition={{ delay: index * 0.1 }}
       className={`relative rounded-xl sm:rounded-2xl p-6 sm:p-8 ${
         highlighted
-          ? "bg-gradient-to-br from-purple-600 to-pink-600 text-white shadow-xl shadow-black/15 hover:shadow-xl sm:scale-105"
-          : "bg-gradient-to-br from-purple-200 to-pink-200 border border-purple-300/30 text-gray-900 shadow-black/15 shadow-lg hover:shadow-xl"
+          ? "bg-gray-900 text-white shadow-lg sm:scale-105"
+          : "bg-white border border-gray-200 text-gray-900 shadow-sm hover:shadow-md"
       } transition-all`}
     >
       {highlighted && (
@@ -330,8 +324,8 @@ export function PricingCard({
         onClick={onClick}
         className={`w-full py-2.5 sm:py-3 rounded-lg font-semibold text-sm sm:text-base transition-all ${
           highlighted
-            ? "bg-white text-purple-600 hover:bg-gradient-to-br hover:from-pink-100 hover:to-pink-200"
-            : "bg-purple-600 text-white hover:bg-gradient-to-br hover:from-purple-600 hover:to-purple-700"
+            ? "bg-white text-gray-900 hover:bg-gray-100"
+            : "bg-purple-600 text-white hover:bg-purple-700"
         }`}
       >
         {cta}
@@ -356,7 +350,7 @@ export function FAQItem({ question, answer, index }) {
     >
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between text-left hover:bg-gradient-to-b hover:from-gray-100 hover:to-gray-300 transition-all"
+        className="w-full px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between text-left hover:bg-gray-50 transition-colors"
       >
         <span className="font-semibold text-sm sm:text-base text-gray-900 pr-4">
           {question}
@@ -383,7 +377,7 @@ export function FAQItem({ question, answer, index }) {
 // ==========================================
 export function CTASection({ title, subtitle, primaryCTA, secondaryCTA }) {
   return (
-    <section className="py-12 sm:py-16 lg:py-20 bg-gradient-to-r from-purple-600 to-pink-600">
+    <section className="py-12 sm:py-16 lg:py-20 bg-gray-900">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center">
         <Motion.div
           initial={{ opacity: 0, y: 20 }}

@@ -19,7 +19,6 @@ import {
   CheckCircle2,
   Eye,
   EyeOff,
-  Zap,
 } from "lucide-react";
 import { useReactToPrint } from "react-to-print";
 import ResumeEditForm from "@/app/(public)/tools/resume-parser/_shared/components/ResumeEditForm";
@@ -143,9 +142,7 @@ export default function ReviewStage({
             disabled={!canProceed || isProceedLoading}
             className="group relative inline-flex items-center gap-2.5 px-7 py-3.5 rounded-xl text-white text-sm font-black transition-all disabled:opacity-40 disabled:cursor-not-allowed shadow-md hover:shadow-lg hover:-translate-y-0.5 overflow-hidden shrink-0"
             style={{
-              background: canProceed
-                ? "linear-gradient(135deg, #6366f1, #7c3aed)"
-                : "#d1d5db",
+              background: canProceed ? "#7c3aed" : "#d1d5db",
             }}
           >
             <div className="absolute inset-0 bg-white opacity-0 group-hover:opacity-[0.08] transition-opacity" />
@@ -155,7 +152,7 @@ export default function ReviewStage({
               </>
             ) : (
               <>
-                <Zap className="w-4 h-4" /> Proceed to Optimise{" "}
+                Proceed to Optimise{" "}
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </>
             )}

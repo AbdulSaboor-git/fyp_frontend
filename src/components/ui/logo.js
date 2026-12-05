@@ -60,14 +60,14 @@ export default function BrandLogo({
     <div className={`flex items-center gap-3 justify-center ${className}`}>
       {!titleOnly && (
         <div
-          className={`${sizes[size]} rounded-xl bg-gradient-to-br from-purple-600 to-pink-600 flex items-center justify-center drop-shadow-xs drop-shadow-white/30 `}
+          className={`${sizes[size]} rounded-xl bg-purple-600  flex items-center justify-center drop-shadow-xs drop-shadow-white/30 `}
         >
           <FileText className="text-white w-2/3 h-2/3 " />
         </div>
       )}
       <div>
         <h1
-          className={`${titleSize} font-bold bg-gradient-to-r bg-clip-text text-transparent drop-shadow-xs drop-shadow-white/30`}
+          className={`${titleSize} font-bold bg-purple-600 bg-clip-text text-transparent drop-shadow-xs drop-shadow-white/30`}
         >
           Resume AI
         </h1>

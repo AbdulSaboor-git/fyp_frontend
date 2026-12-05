@@ -12,7 +12,7 @@
 
 import { useRouter } from "next/navigation";
 import { motion as Motion, AnimatePresence } from "framer-motion";
-import { Lock, Sparkles, ArrowRight, X, Zap, Star } from "lucide-react";
+import { Lock, Layers, ArrowRight, X, CheckCircle2, BookmarkCheck } from "lucide-react";
 import { TOOLS_COUNT } from "@/lib/toolsRegistry";
 
 export default function TrialGateModal({ toolName, onClose }) {
@@ -43,11 +43,8 @@ export default function TrialGateModal({ toolName, onClose }) {
         className="relative z-10 w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Gradient header */}
-        <div className="relative bg-gradient-to-br from-violet-600 via-purple-600 to-indigo-600 px-6 pt-8 pb-6 text-white overflow-hidden">
-          {/* decorative blobs */}
-          <div className="absolute -top-6 -right-6 w-32 h-32 rounded-full bg-white/10 blur-2xl" />
-          <div className="absolute bottom-0 left-0 w-24 h-24 rounded-full bg-white/5 blur-xl" />
+        {/* Header */}
+        <div className="relative bg-gray-900 px-6 pt-7 pb-6 text-white">
 
           <div className="relative flex items-start justify-between">
             <div className="flex items-center gap-3">
@@ -55,7 +52,7 @@ export default function TrialGateModal({ toolName, onClose }) {
                 <Lock className="w-5 h-5" />
               </div>
               <div>
-                <p className="text-purple-200 text-xs font-semibold uppercase tracking-wider mb-0.5">
+                <p className="text-gray-300 text-xs font-semibold uppercase tracking-wider mb-0.5">
                   Free trial limit reached
                 </p>
                 <h2 className="font-bold text-lg leading-snug">
@@ -74,7 +71,7 @@ export default function TrialGateModal({ toolName, onClose }) {
 
           {/* Usage bar */}
           <div className="relative mt-5">
-            <div className="flex justify-between text-xs text-purple-200 mb-1.5">
+            <div className="flex justify-between text-xs text-gray-300 mb-1.5">
               <span>Free uses</span>
               <span>5 / 5 used</span>
             </div>
@@ -99,19 +96,19 @@ export default function TrialGateModal({ toolName, onClose }) {
           <ul className="space-y-2.5 mb-6">
             {[
               {
-                icon: Zap,
+                icon: CheckCircle2,
                 text: "20 free uses per tool / month",
-                color: "#7c3aed",
+                color: "#6d28d9",
               },
               {
-                icon: Star,
+                icon: BookmarkCheck,
                 text: "Save & export your results anytime",
-                color: "#0ea5e9",
+                color: "#0369a1",
               },
               {
-                icon: Sparkles,
-                text: `Access all ${TOOLS_COUNT} AI-powered tools`,
-                color: "#f59e0b",
+                icon: Layers,
+                text: `Access all ${TOOLS_COUNT} career tools`,
+                color: "#334155",
               },
             ].map(({ icon: Icon, text, color }) => (
               <li
@@ -133,7 +130,7 @@ export default function TrialGateModal({ toolName, onClose }) {
           <div className="space-y-3">
             <button
               onClick={handleRegister}
-              className="w-full py-3 rounded-xl bg-gradient-to-r from-violet-600 to-purple-600 text-white text-sm font-bold hover:from-violet-700 hover:to-purple-700 transition-all flex items-center justify-center gap-2 shadow-lg shadow-purple-200"
+              className="w-full py-3 rounded-xl bg-purple-600 text-white text-sm font-bold hover:bg-purple-700 transition-colors flex items-center justify-center gap-2"
             >
               Create free account
               <ArrowRight className="w-4 h-4" />

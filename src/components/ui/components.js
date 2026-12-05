@@ -14,8 +14,8 @@ export function AuthLayout({ children, backgroundImage = "/images/bg.jpg" }) {
       className="min-h-screen flex items-center justify-center p-4 sm:p-6 lg:p-8 bg-fixed bg-cover bg-center relative"
       style={{ backgroundImage: `url('${backgroundImage}')` }}
     >
-      {/* Gradient Overlay */}
-      <div className="absolute inset-0 backdrop-blur-md bg-gradient-to-br from-purple-950/30 via-transparent to-pink-900/30" />
+      {/* Subtle Dark Overlay */}
+      <div className="absolute inset-0 backdrop-blur-sm bg-gray-950/40" />
       <div className=" z-10 fixed top-8 left-8 hidden md:block">
         <BrandLogo size="lg" theme="dark" />
       </div>
@@ -35,7 +35,7 @@ export function AuthCard({ children, className = "" }) {
       initial={{ opacity: 0, y: 40 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6 }}
-      className={`bg-purple-50/95 backdrop-blur-lg rounded-3xl shadow-xl border border-purple-400/50 ${className}`}
+      className={`bg-white/95 backdrop-blur-md rounded-2xl shadow-xl border border-gray-200 ${className}`}
     >
       {children}
     </Motion.div>
@@ -282,7 +282,7 @@ export function PrimaryButton({
         ${!disabled && shadow && "shadow-md hover:shadow-lg"} ${
           disabled || loading
             ? "bg-purple-400 cursor-not-allowed"
-            : "bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700"
+            : "bg-purple-600 hover:bg-purple-700"
         } ${className}`}
     >
       {loading ? (
@@ -562,9 +562,9 @@ export function Modal({
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className={`bg-purple-50 backdrop-blur-sm rounded-2xl shadow-2xl ${sizeClasses[size]} w-full max-h-[90vh] overflow-y-auto scrollbar-hidden`}
+              className={`bg-white rounded-2xl shadow-2xl border border-gray-200 ${sizeClasses[size]} w-full max-h-[90vh] overflow-y-auto scrollbar-hidden`}
             >
-              <div className="sticky top-0 bg-purple-50 z-10 px-6 py-4 space-y-2 flex flex-col ">
+              <div className="sticky top-0 bg-white border-b border-gray-100 z-10 px-6 py-4 space-y-2 flex flex-col ">
                 <div className="flex items-center justify-between">
                   <h3 className="text-xl font-bold text-gray-900">{title}</h3>
                   <button

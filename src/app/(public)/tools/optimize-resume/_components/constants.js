@@ -4,8 +4,8 @@
 // =============================================================================
 
 import {
-  Tag, FileText, Wand2, Target, GitCompareArrows, BarChart3,
-  Sparkles, Shield, Star, Zap, Briefcase,
+  Tag, FileText, PenLine, Target, GitCompareArrows, BarChart3,
+  AlignLeft, Shield, Star, ScanText, Briefcase,
 } from "lucide-react";
 
 // ---------------------------------------------------------------------------
@@ -29,7 +29,7 @@ export const MODE = {
 export const OPTIMIZATION_STEPS = [
   { id: "extract", label: "Extracting keywords from job description", icon: Tag, color: "#6366f1" },
   { id: "analyse", label: "Analysing your resume content", icon: FileText, color: "#0ea5e9" },
-  { id: "rewrite", label: "Rewriting bullets with action verbs + metrics", icon: Wand2, color: "#7c3aed" },
+  { id: "rewrite", label: "Rewriting bullets with action verbs + metrics", icon: PenLine, color: "#6d28d9" },
   { id: "tailor", label: "Tailoring summary to the target role", icon: Target, color: "#f59e0b" },
   { id: "merge", label: "Merging optimised content into your resume", icon: GitCompareArrows, color: "#10b981" },
   { id: "score", label: "Calculating before & after ATS scores", icon: BarChart3, color: "#ec4899" },
@@ -37,8 +37,8 @@ export const OPTIMIZATION_STEPS = [
 
 export const GENERAL_STEPS = [
   { id: "analyse", label: "Analysing your resume for improvement areas", icon: FileText, color: "#6366f1" },
-  { id: "rewrite", label: "Rewriting bullets with action verbs + metrics", icon: Wand2, color: "#7c3aed" },
-  { id: "summary", label: "Crafting a stronger professional summary", icon: Sparkles, color: "#f59e0b" },
+  { id: "rewrite", label: "Rewriting bullets with action verbs + metrics", icon: PenLine, color: "#6d28d9" },
+  { id: "summary", label: "Crafting a stronger professional summary", icon: AlignLeft, color: "#b45309" },
   { id: "merge", label: "Merging optimised content into your resume", icon: GitCompareArrows, color: "#10b981" },
   { id: "score", label: "Calculating before & after quality scores", icon: BarChart3, color: "#ec4899" },
 ];
@@ -66,7 +66,7 @@ export const DIM_ICONS = {
   sections: BarChart3,
   format: Shield,
   content: Star,
-  parse_rate: Zap,
+  parse_rate: ScanText,
   experience: Briefcase,
   keywords: Target,
 };

@@ -39,7 +39,7 @@ export default function AccountCreated() {
           </div>
 
           <AuthHeader
-            title="Account Created Successfully! 🎉"
+            title="Account Created Successfully"
             subtitle={
               <div className="">
                 <div className="flex items-center justify-center gap-2">

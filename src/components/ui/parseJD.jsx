@@ -5,7 +5,7 @@ import {
   CheckCircle2,
   Loader2,
   RefreshCw,
-  Sparkles,
+  FileSearch,
 } from "lucide-react";
 
 export default function JDInputPanel({
@@ -94,7 +94,7 @@ export default function JDInputPanel({
             </>
           ) : (
             <>
-              <Sparkles className="w-4 h-4" /> Parse Job Description
+              <FileSearch className="w-4 h-4" /> Parse Job Description
             </>
           )}
         </button>

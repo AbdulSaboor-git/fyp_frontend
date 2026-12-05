@@ -3,15 +3,10 @@
 import { motion as Motion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import {
-  Sparkles,
   Target,
-  Users,
   Shield,
-  Zap,
+  Clock,
   Heart,
-  FileText,
-  BarChart3,
-  Wand2,
   ArrowRight,
 } from "lucide-react";
 import { PrimaryButton } from "@/components/ui/components";
@@ -24,28 +19,28 @@ const VALUES = [
     title: "Built for real job seekers",
     description:
       "Every tool was designed around the actual frustrations of applying for jobs — not theoretical use cases.",
-    color: "#7c3aed",
+    color: "#6d28d9",
   },
   {
     icon: Shield,
     title: "Honest about what AI can do",
     description:
       "AI helps you write better, not lie better. Our tools improve clarity and relevance — your experience stays yours.",
-    color: "#0ea5e9",
+    color: "#0369a1",
   },
   {
-    icon: Zap,
+    icon: Clock,
     title: "Speed without sacrificing quality",
     description:
       "You shouldn't spend hours reformatting a resume. We automate the tedious parts so you can focus on the right parts.",
-    color: "#f59e0b",
+    color: "#b45309",
   },
   {
     icon: Heart,
     title: "Free first, always",
     description:
       "Every tool is accessible without an account. We believe you should see value before we ask anything from you.",
-    color: "#ec4899",
+    color: "#334155",
   },
 ];
 
@@ -55,20 +50,7 @@ export default function AboutPage() {
   return (
     <div className="min-h-screen bg-[#fafafa]">
       {/* Hero */}
-      <div className="relative bg-white border-b border-gray-100 overflow-hidden">
-        <div
-          className="absolute inset-0 opacity-[0.035]"
-          style={{
-            backgroundImage: `linear-gradient(rgba(0,0,0,1) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,1) 1px, transparent 1px)`,
-            backgroundSize: "40px 40px",
-          }}
-        />
-        <div
-          className="absolute top-0 right-0 w-[500px] h-[300px] opacity-10 blur-3xl pointer-events-none"
-          style={{
-            background: "radial-gradient(ellipse, #7c3aed 0%, transparent 70%)",
-          }}
-        />
+      <div className="relative bg-white border-b border-gray-200/80 overflow-hidden">
         <div className="relative max-w-7xl mx-auto p-4 sm:p-6 lg:p-8  ">
           <AutoBreadcrumb />
           <Motion.div
@@ -77,19 +59,12 @@ export default function AboutPage() {
             transition={{ duration: 0.5 }}
             className="mt-8 max-w-2xl"
           >
-            <div className="inline-flex items-center gap-2 bg-violet-50 border border-violet-200 text-violet-700 text-xs font-bold px-3 py-1.5 rounded-full mb-5 uppercase tracking-wide">
-              <Users className="w-3.5 h-3.5" /> About Resume AI
-            </div>
+            <p className="text-xs font-semibold text-gray-500 uppercase tracking-widest mb-3">
+              About Resume AI
+            </p>
             <h1 className="text-4xl sm:text-5xl font-black text-gray-900 tracking-tight leading-tight mb-4">
               We built the tools we{" "}
-              <span
-                className="text-transparent bg-clip-text"
-                style={{
-                  backgroundImage: "linear-gradient(135deg, #7c3aed, #0ea5e9)",
-                }}
-              >
-                wished existed
-              </span>
+              <span className="text-purple-700">wished existed</span>
             </h1>
             <p className="text-lg text-gray-500 leading-relaxed max-w-xl">
               Resume AI is a suite of AI-powered tools for job seekers — built

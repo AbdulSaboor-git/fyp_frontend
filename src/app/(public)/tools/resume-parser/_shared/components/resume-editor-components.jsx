@@ -15,8 +15,8 @@ import {
 export function Section({ title, expanded, toggle, children }) {
   return (
     <div
-      className="bg-gradient-to-b from-20% from-purple-300/30 to-pink-300/30 rounded-2xl shadow-sm border 
-    border-purple-200 hover:border-purple-300 overflow-hidden hover:shadow-lg transition-shadow duration-300"
+      className="bg-white rounded-2xl shadow-xs border
+    border-gray-200 hover:border-gray-300 overflow-hidden transition-colors duration-200"
     >
       <button
         onClick={toggle}
@@ -24,8 +24,8 @@ export function Section({ title, expanded, toggle, children }) {
             
           ${
             expanded
-              ? "bg-gradient-to-b from-purple-400/40 to-transparent hover:from-purple-500/50"
-              : "bg-gradient-to-r from-purple-100 to-purple-50 hover:from-purple-200"
+              ? "bg-gray-50 border-b border-gray-200 hover:bg-gray-100/80"
+              : "bg-white hover:bg-gray-50"
           }
           transition-all duration-300`}
       >
@@ -136,7 +136,7 @@ export function FileUploadButton({
   accept = ".pdf,.doc,.docx",
 }) {
   return (
-    <label className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-blue-500 to-purple-600 text-white font-bold rounded-xl shadow-lg hover:shadow-xl cursor-pointer transition-all duration-300 transform hover:scale-105">
+    <label className="inline-flex items-center gap-2 px-6 py-3 bg-purple-600 hover:bg-purple-700 text-white font-semibold rounded-xl shadow-sm cursor-pointer transition-colors">
       <IoCloudUploadOutline className="text-xl" />
       {text}
       <input
@@ -157,8 +157,8 @@ export function FileUploadButton({
 export function SectionCard({ children, onRemove, dragHandle }) {
   return (
     <div
-      className="relative p-5 bg-gradient-to-br from-gray-50 to-white rounded-xl 
-      transition-all duration-300 shadow-sm mb-3"
+      className="relative p-5 bg-gray-50/70 border border-gray-200/70 rounded-xl
+      transition-colors duration-200 mb-3"
     >
       <div className="absolute top-3 left-3 flex items-center gap-1">
         {dragHandle}

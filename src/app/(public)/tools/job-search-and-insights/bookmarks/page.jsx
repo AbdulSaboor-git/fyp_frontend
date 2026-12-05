@@ -20,7 +20,7 @@ import {
   CheckCircle2,
   ChevronDown,
   Globe,
-  Sparkles,
+  TrendingUp,
   RefreshCw,
   LayoutGrid,
   Loader2,
@@ -263,7 +263,7 @@ function SavedJobCard({ job, selected, onSelect, onUnsave, onApply, onMarkApplie
               <img src={job.companyLogo} alt={job.company}
                 className="w-10 h-10 rounded-xl object-contain border border-gray-100 shrink-0 bg-gray-50" />
             ) : (
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-100 to-sky-100 flex items-center justify-center shrink-0 text-violet-700 font-black text-sm">
+              <div className="w-10 h-10 rounded-xl bg-gray-100 border border-gray-200 flex items-center justify-center shrink-0 text-gray-700 font-bold text-sm">
                 {getInitials(job.company)}
               </div>
             )}
@@ -322,7 +322,7 @@ function SavedJobCard({ job, selected, onSelect, onUnsave, onApply, onMarkApplie
           <button
             onClick={(e) => { e.stopPropagation(); onApply(job); }}
             className="flex-1 py-2 rounded-xl text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-all hover:opacity-90"
-            style={{ background: "linear-gradient(135deg, #7c3aed, #0ea5e9)" }}
+            style={{ background: "#7c3aed" }}
             title={job.applied ? "View" : job.applyUrl ? "Apply Now" : job.applyEmail ? "Apply via Email" : "View Job"}
           >
             <ArrowUpRight className="w-3.5 h-3.5" />
@@ -368,7 +368,7 @@ function JobDetailPanel({ job, onUnsave, onApply, onMarkApplied }) {
               <img src={job.companyLogo} alt={job.company}
                 className="w-14 h-14 rounded-2xl object-contain border border-gray-100 bg-gray-50 shrink-0" />
             ) : (
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-violet-100 to-sky-100 flex items-center justify-center text-violet-700 font-black text-lg shrink-0">
+              <div className="w-14 h-14 rounded-2xl bg-gray-100 border border-gray-200 flex items-center justify-center text-gray-700 font-bold text-lg shrink-0">
                 {getInitials(job.company)}
               </div>
             )}
@@ -434,7 +434,7 @@ function JobDetailPanel({ job, onUnsave, onApply, onMarkApplied }) {
             onClick={() => onApply(job)}
             disabled={!job.applyUrl && !job.applyEmail && !job.url}
             className="flex-1 py-3 rounded-xl text-white text-sm font-bold flex items-center justify-center gap-2 transition-all hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed"
-            style={{ background: "linear-gradient(135deg, #7c3aed, #0ea5e9)" }}
+            style={{ background: "#7c3aed" }}
           >
             {job.applyUrl ? (
               <><ArrowUpRight className="w-4 h-4" /> Apply Now</>
@@ -773,10 +773,9 @@ export default function BookmarksPage() {
         {/* Page header */}
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div>
-            <div className="inline-flex items-center gap-2 bg-violet-50 border border-violet-200 text-violet-700 text-xs font-semibold px-3 py-1.5 rounded-full mb-3">
-              <Bookmark className="w-3.5 h-3.5" />
+            <p className="text-xs font-semibold text-gray-500 uppercase tracking-widest mb-2">
               Saved Jobs
-            </div>
+            </p>
             <h1 className="text-3xl font-black text-gray-900 tracking-tight">Bookmarks</h1>
             <p className="text-gray-500 text-sm mt-1.5">
               Track the jobs you've saved and keep tabs on your applications.
@@ -844,7 +843,7 @@ export default function BookmarksPage() {
               { label: "Applied", value: totalApplied,             icon: CheckCircle2, color: "text-emerald-600", bg: "bg-emerald-50" },
               { label: "Pending", value: totalSaved - totalApplied, icon: Clock,        color: "text-amber-600",  bg: "bg-amber-50" },
               avgMatch !== null
-                ? { label: "Avg Match", value: `${avgMatch}%`, icon: Sparkles, color: "text-sky-600", bg: "bg-sky-50" }
+                ? { label: "Avg Match", value: `${avgMatch}%`, icon: TrendingUp, color: "text-sky-700", bg: "bg-sky-50" }
                 : { label: "Sources",   value: new Set(jobs.map((j) => j.source)).size, icon: Globe, color: "text-sky-600", bg: "bg-sky-50" },
             ].map((stat) => {
               const Icon = stat.icon;

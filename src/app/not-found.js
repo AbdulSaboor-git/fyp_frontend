@@ -14,7 +14,7 @@ export default function NotFoundPage() {
   const router = useRouter();
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-white to-pink-50 relative overflow-hidden">
+    <div className="min-h-screen bg-[#fafafa] relative overflow-hidden">
       <div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 ">
         {/* <BackButton
           onClick={() => {
@@ -42,7 +42,7 @@ export default function NotFoundPage() {
             >
               <div className="relative">
                 {/* Background Circle */}
-                <div className="w-24 h-24 sm:w-32 sm:h-32 bg-gradient-to-br from-purple-100 to-pink-100 rounded-full flex items-center justify-center">
+                <div className="w-24 h-24 sm:w-32 sm:h-32 bg-gray-100 border border-gray-200 rounded-full flex items-center justify-center">
                   <FileQuestion className="w-12 h-12 sm:w-16 sm:h-16 text-purple-600" />
                 </div>
 
@@ -67,7 +67,7 @@ export default function NotFoundPage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3 }}
-              className="text-7xl sm:text-8xl md:text-9xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-pink-600 mb-3 sm:mb-4"
+              className="text-7xl sm:text-8xl md:text-9xl font-extrabold text-gray-900 mb-3 sm:mb-4"
             >
               404
             </Motion.h1>

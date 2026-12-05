@@ -4,20 +4,10 @@ import { motion as Motion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import {
   Upload,
-  Brain,
   Target,
   Download,
-  FileText,
-  Zap,
-  BarChart3,
-  Wand2,
   SlidersHorizontal,
-  Sparkles,
-  MessageSquareText,
-  GitCompareArrows,
-  SearchCheck,
   ArrowRight,
-  CheckCircle2,
 } from "lucide-react";
 import AutoBreadcrumb from "@/components/layout/autoBreadcrumb";
 import { PrimaryButton } from "@/components/ui/components";
@@ -35,7 +25,7 @@ const STEPS = [
     description:
       "Start by uploading an existing resume (PDF or DOCX) or use the Resume Builder to create one from scratch. Your resume is the foundation — every other tool works from it.",
     icon: Upload,
-    color: "#7c3aed",
+    color: "#6d28d9",
     tip: "Don't have a resume yet? The Resume Builder walks you through each section with guidance.",
   },
   {
@@ -43,8 +33,8 @@ const STEPS = [
     title: "Pick the right tool for your goal",
     description:
       "Each tool solves a different problem. Need to check your ATS compatibility? Use the ATS Score Checker. Applying to a specific job? Use the Resume Optimizer with the job description.",
-    icon: Brain,
-    color: "#0ea5e9",
+    icon: SlidersHorizontal,
+    color: "#0369a1",
     tip: "You can use multiple tools on the same resume — most job seekers run the ATS checker first, then optimize.",
   },
   {
@@ -53,7 +43,7 @@ const STEPS = [
     description:
       "AI does the first pass — but you review the output. The Resume Optimizer shows a before/after diff. The Section Rewriter gives you multiple rewrites to choose from. Nothing is applied without your approval.",
     icon: Target,
-    color: "#ec4899",
+    color: "#334155",
     tip: "Always read the suggestions — the AI knows keywords and structure, but you know your actual experience.",
   },
   {
@@ -62,7 +52,7 @@ const STEPS = [
     description:
       "Once you're satisfied, export your resume as a PDF using one of our professional templates. The output is clean, ATS-parseable, and ready to submit directly to job applications.",
     icon: Download,
-    color: "#3C9E3A",
+    color: "#15803d",
     tip: "Use the ATS Score Checker on your final version to confirm the score before applying.",
   },
 ];
@@ -73,21 +63,7 @@ export default function HowItWorksPage() {
   return (
     <div className="min-h-screen bg-[#fafafa]">
       {/* Hero */}
-      <div className="relative bg-white border-b border-gray-100 overflow-hidden">
-        <div
-          className="absolute inset-0 opacity-[0.035]"
-          style={{
-            backgroundImage: `linear-gradient(rgba(0,0,0,1) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,1) 1px, transparent 1px)`,
-            backgroundSize: "40px 40px",
-          }}
-        />
-        <div
-          className="absolute top-0 right-0 w-[600px] h-[300px] opacity-10 blur-3xl pointer-events-none"
-          style={{
-            background:
-              "radial-gradient(ellipse, #0ea5e9 0%, #7c3aed 40%, transparent 70%)",
-          }}
-        />
+      <div className="relative bg-white border-b border-gray-200/80 overflow-hidden">
         <div className="relative max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 ">
           <AutoBreadcrumb />
           <Motion.div
@@ -96,19 +72,12 @@ export default function HowItWorksPage() {
             transition={{ duration: 0.5 }}
             className="mt-8 max-w-2xl"
           >
-            <div className="inline-flex items-center gap-2 bg-sky-50 border border-sky-200 text-sky-700 text-xs font-bold px-3 py-1.5 rounded-full mb-5 uppercase tracking-wide">
-              <CheckCircle2 className="w-3.5 h-3.5" /> How It Works
-            </div>
+            <p className="text-xs font-semibold text-gray-500 uppercase tracking-widest mb-3">
+              How It Works
+            </p>
             <h1 className="text-4xl sm:text-5xl font-black text-gray-900 tracking-tight leading-tight mb-4">
               From upload to{" "}
-              <span
-                className="text-transparent bg-clip-text"
-                style={{
-                  backgroundImage: "linear-gradient(135deg, #7c3aed, #0ea5e9)",
-                }}
-              >
-                offer letter
-              </span>
+              <span className="text-purple-700">offer letter</span>
             </h1>
             <p className="text-lg text-gray-500 leading-relaxed max-w-xl">
               A practical guide to using Resume AI — what each tool does, when

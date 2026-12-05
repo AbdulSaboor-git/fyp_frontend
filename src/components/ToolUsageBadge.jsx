@@ -10,7 +10,7 @@
 // =============================================================================
 
 import { useAuth } from "@/context/AuthProvider";
-import { Zap, CheckCircle2 } from "lucide-react";
+import { Gauge, CheckCircle2 } from "lucide-react";
 
 export default function ToolUsageBadge({ usesLeft, GUEST_LIMIT, className = "" }) {
   const { user } = useAuth();
@@ -36,7 +36,7 @@ export default function ToolUsageBadge({ usesLeft, GUEST_LIMIT, className = "" }
     <div
       className={`inline-flex items-center gap-1.5 text-xs font-medium ${color.bg} ${color.border} ${color.text} border px-2.5 py-1 rounded-full ${className}`}
     >
-      <Zap className={`w-3.5 h-3.5 ${color.icon}`} />
+      <Gauge className={`w-3.5 h-3.5 ${color.icon}`} />
       {usesLeft === 0
         ? "Trial limit reached — sign up to continue"
         : `${usesLeft} free use${usesLeft !== 1 ? "s" : ""} left`}

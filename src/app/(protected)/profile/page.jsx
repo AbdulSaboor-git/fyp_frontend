@@ -87,7 +87,7 @@ export default function ProfilePage() {
   ]
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-white to-blue-50">
+    <div className="min-h-screen bg-[#fafafa]">
       <div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 py-4 sm:pb-12 sm:pt-6">
         <AutoBreadcrumb />
 
@@ -162,7 +162,7 @@ export default function ProfilePage() {
                 {/* Plan Badge */}
                 {user.plan && (
                   <div className="mt-3">
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-purple-50 to-blue-50 text-purple-700 rounded-full text-xs sm:text-sm font-medium border border-purple-200">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gray-100 text-gray-700 rounded-md text-xs sm:text-sm font-medium border border-gray-200">
                       <Crown className="w-4 h-4" />
                       {user.plan.charAt(0).toUpperCase() + user.plan.slice(1)}
                     </span>
@@ -245,7 +245,7 @@ export default function ProfilePage() {
             {/* Authentication Methods */}
             <InformationPanel icon={Globe} title="Authentication Methods">
               <div className="space-y-3">
-                <div className="p-4 bg-gradient-to-r from-blue-50 to-blue-50 rounded-xl border border-blue-200">
+                <div className="p-4 bg-gray-50 rounded-xl border border-gray-200">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
@@ -320,7 +320,7 @@ export default function ProfilePage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3 }}
-              className="bg-gradient-to-br from-purple-600 via-blue-600 to-pink-600 rounded-2xl shadow-xl shadow-black/20 p-6 sm:p-8 text-white"
+              className="bg-gray-900 rounded-2xl shadow-md p-6 sm:p-8 text-white"
             >
               <h3 className="text-lg sm:text-xl font-bold mb-6">
                 Account Statistics

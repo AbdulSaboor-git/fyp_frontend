@@ -24,20 +24,17 @@ export default function ToolCard({ tool, index }) {
         ease: [0.22, 1, 0.36, 1],
       }}
       onClick={() => isAvailable && router.push(tool.href)}
-      className={`group relative bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden transition-all duration-300 ${
+      className={`group relative bg-white rounded-2xl border border-gray-200/80 shadow-xs overflow-hidden transition-all duration-200 ${
         isAvailable
-          ? "cursor-pointer hover:shadow-xl hover:-translate-y-1 hover:border-gray-200"
+          ? "cursor-pointer hover:shadow-md hover:border-gray-300"
           : "opacity-70 cursor-default"
       }`}
     >
-      {/* Top accent strip */}
-      <div className="h-1 w-full" style={{ backgroundColor: tool.accent }} />
-
       <div className="p-6 flex flex-col justify-between h-full">
         {/* Icon + status */}
         <div className="flex items-start justify-between mb-4">
           <div
-            className="w-12 h-12 rounded-xl flex items-center justify-center transition-transform duration-300 group-hover:scale-110"
+            className="w-11 h-11 rounded-xl flex items-center justify-center border border-gray-100"
             style={{ backgroundColor: tool.accentLight }}
           >
             <Icon className="w-6 h-6" style={{ color: tool.accent }} />
@@ -61,10 +58,7 @@ export default function ToolCard({ tool, index }) {
         <h3 className="font-bold text-gray-900 text-lg leading-tight mb-1">
           {tool.name}
         </h3>
-        <p
-          className="text-xs font-semibold uppercase tracking-wider mb-3"
-          style={{ color: tool.accent }}
-        >
+        <p className="text-xs font-medium text-gray-500 mb-3">
           {tool.tagline}
         </p>
         <p className="text-sm text-gray-500 leading-relaxed">
@@ -87,8 +81,7 @@ export default function ToolCard({ tool, index }) {
             </span>
           )}
 
-          {/* Category pill */}
-          <span className="text-xs text-gray-400 capitalize bg-gray-50 px-2.5 py-1 rounded-full border border-gray-100">
+          <span className="text-xs text-gray-400 capitalize">
             {tool.category}
           </span>
         </div>

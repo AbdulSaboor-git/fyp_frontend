@@ -16,7 +16,8 @@ import { useRouter } from "next/navigation";
 import { motion as Motion, AnimatePresence } from "framer-motion";
 import { useReactToPrint } from "react-to-print";
 import {
-  Sparkles,
+  Mail,
+  CheckCircle2,
   FileText,
   AlertCircle,
   Tag,
@@ -290,7 +291,7 @@ export default function ResultsPage() {
           </div>
         ) : (
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-10 text-center">
-            <Sparkles className="w-12 h-12 text-green-400 mx-auto mb-3" />
+            <CheckCircle2 className="w-12 h-12 text-green-600 mx-auto mb-3" />
             <p className="font-bold text-gray-700 text-lg">Resume Already Strong</p>
             <p className="text-sm text-gray-400 mt-1 max-w-sm mx-auto">
               No significant content changes were needed. Your resume is already well-optimised.
@@ -380,9 +381,9 @@ export default function ResultsPage() {
           <button
             onClick={() => router.push("/tools/cover-letter")}
             className="flex-1 py-3 rounded-xl text-white text-sm font-bold flex items-center justify-center gap-2 hover:opacity-90 transition-all"
-            style={{ background: "linear-gradient(135deg, #f97316, #ef4444)" }}
+            style={{ background: "#111827" }}
           >
-            <Sparkles className="w-4 h-4" /> Generate Cover Letter
+            <Mail className="w-4 h-4" /> Generate Cover Letter
           </button>
           <button
             onClick={() => router.push("/tools/interview-prep")}

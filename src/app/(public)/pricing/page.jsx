@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { motion as Motion } from "framer-motion";
 import { useRouter } from "next/navigation";
-import { Check, Sparkles, ChevronDown, Zap } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
 import AutoBreadcrumb from "@/components/layout/autoBreadcrumb";
 import { PrimaryButton } from "@/components/ui/components";
 import { TOOLS_COUNT } from "@/lib/toolsRegistry";
@@ -96,20 +96,7 @@ export default function PricingPage() {
   return (
     <div className="min-h-screen bg-[#fafafa]">
       {/* Hero */}
-      <div className="relative bg-white border-b border-gray-100 overflow-hidden">
-        <div
-          className="absolute inset-0 opacity-[0.035]"
-          style={{
-            backgroundImage: `linear-gradient(rgba(0,0,0,1) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,1) 1px, transparent 1px)`,
-            backgroundSize: "40px 40px",
-          }}
-        />
-        <div
-          className="absolute top-0 right-1/4 w-[500px] h-[300px] opacity-10 blur-3xl pointer-events-none"
-          style={{
-            background: "radial-gradient(ellipse, #7c3aed 0%, transparent 70%)",
-          }}
-        />
+      <div className="relative bg-white border-b border-gray-200/80 overflow-hidden">
         <div className="relative max-w-7xl mx-auto p-4 sm:p-6 lg:p-8  text-center">
           <AutoBreadcrumb />
           <Motion.div
@@ -118,19 +105,11 @@ export default function PricingPage() {
             transition={{ duration: 0.5 }}
             className="mt-8"
           >
-            <div className="inline-flex items-center gap-2 bg-violet-50 border border-violet-200 text-violet-700 text-xs font-bold px-3 py-1.5 rounded-full mb-5 uppercase tracking-wide">
-              <Sparkles className="w-3.5 h-3.5" /> Simple, transparent pricing
-            </div>
+            <p className="text-xs font-semibold text-gray-500 uppercase tracking-widest mb-3">
+              Simple, transparent pricing
+            </p>
             <h1 className="text-4xl sm:text-5xl font-black text-gray-900 tracking-tight leading-tight mb-4">
-              Start free.{" "}
-              <span
-                className="text-transparent bg-clip-text"
-                style={{
-                  backgroundImage: "linear-gradient(135deg, #7c3aed, #0ea5e9)",
-                }}
-              >
-                Stay free.
-              </span>
+              Start free. <span className="text-purple-700">Stay free.</span>
             </h1>
             <p className="text-lg text-gray-500 max-w-xl mx-auto">
               No credit card. No trial. All {TOOLS_COUNT} tools available on the
@@ -177,12 +156,12 @@ export default function PricingPage() {
                 transition={{ delay: i * 0.1 }}
                 className={`relative rounded-2xl p-6 sm:p-7 ${
                   plan.highlighted
-                    ? "bg-gradient-to-br from-violet-600 to-indigo-600 text-white shadow-xl shadow-violet-200"
-                    : "bg-white border border-gray-100 shadow-sm"
+                    ? "bg-gray-900 text-white shadow-lg"
+                    : "bg-white border border-gray-200/80 shadow-xs"
                 }`}
               >
                 {plan.highlighted && (
-                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-amber-400 text-gray-900 text-xs font-black px-4 py-1 rounded-full whitespace-nowrap uppercase tracking-wide">
+                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-purple-600 text-white text-xs font-semibold px-3 py-1 rounded-md whitespace-nowrap uppercase tracking-wide">
                     Coming Soon
                   </div>
                 )}
@@ -273,7 +252,7 @@ export default function PricingPage() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
           >
-            <Zap className="w-8 h-8 text-purple-500 mx-auto mb-3" />
+
             <h2 className="text-xl font-black text-gray-900 mb-2">
               Not sure? Just try it.
             </h2>

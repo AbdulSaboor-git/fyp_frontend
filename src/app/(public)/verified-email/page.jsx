@@ -62,7 +62,7 @@ export default function VerifiedEmail() {
           </div>
 
           <AuthHeader
-            title="Email Verified Successfully! 🎉"
+            title="Email Verified Successfully"
             subtitle="Your email has been successfully verified. You can now access all features of Resume AI."
           />
 

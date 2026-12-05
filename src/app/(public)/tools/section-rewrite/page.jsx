@@ -9,14 +9,14 @@
 import { useState } from "react";
 import { motion as Motion, AnimatePresence } from "framer-motion";
 import {
-  Wand2,
+  PenLine,
   Loader2,
   ArrowRight,
   RefreshCw,
   Copy,
   CheckCircle2,
   AlertCircle,
-  Sparkles,
+  Info,
 } from "lucide-react";
 import AutoBreadcrumb from "@/components/layout/autoBreadcrumb";
 import { apiFetch } from "@/lib/api";
@@ -109,11 +109,7 @@ export default function SectionRewritePage() {
 
       <div className="min-h-screen bg-[#fafafa]">
         {/* Hero */}
-        <div className="relative overflow-hidden border-b border-gray-100 bg-white">
-          <div
-            className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] rounded-full opacity-20 blur-3xl pointer-events-none"
-            style={{ background: "radial-gradient(ellipse, #ec4899 0%, transparent 60%)" }}
-          />
+        <div className="relative overflow-hidden border-b border-gray-200/80 bg-white">
           <div className="relative max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">
             <div className="flex items-start justify-between gap-4 flex-wrap">
               <AutoBreadcrumb />
@@ -125,10 +121,9 @@ export default function SectionRewritePage() {
               transition={{ duration: 0.5 }}
               className="mt-6"
             >
-              <div className="inline-flex items-center gap-2 bg-pink-50 border border-pink-200 text-pink-700 text-xs font-semibold px-3 py-1.5 rounded-full mb-4">
-                <Wand2 className="w-3.5 h-3.5" />
-                AI-Powered · No Upload Needed
-              </div>
+              <p className="text-xs font-semibold text-gray-500 uppercase tracking-widest mb-2">
+                No Upload Needed
+              </p>
               <h1 className="text-3xl sm:text-4xl font-black text-gray-900 tracking-tight mb-2">
                 Section Rewriter
               </h1>
@@ -142,9 +137,9 @@ export default function SectionRewritePage() {
 
         <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 space-y-6">
           {/* Tip banner */}
-          <div className="bg-pink-50 border border-pink-200 rounded-2xl p-4 flex items-start gap-3">
-            <Sparkles className="w-4 h-4 text-pink-500 mt-0.5 shrink-0" />
-            <p className="text-sm text-pink-800">
+          <div className="bg-white border border-gray-200 rounded-2xl p-4 flex items-start gap-3">
+            <Info className="w-4 h-4 text-gray-500 mt-0.5 shrink-0" />
+            <p className="text-sm text-gray-700">
               <span className="font-bold">How it works: </span>
               Paste any section — experience bullets, a summary, skills list, project description.
               Every bullet gets rewritten with a strong action verb, quantified metrics, and tight formatting.
@@ -211,12 +206,10 @@ export default function SectionRewritePage() {
                     disabled={!canRewrite}
                     className="px-8 py-3.5 rounded-xl text-white text-sm font-black transition-all disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-2 shadow-lg hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0"
                     style={{
-                      background: canRewrite
-                        ? "linear-gradient(135deg, #ec4899, #7c3aed)"
-                        : "#d1d5db",
+                      background: canRewrite ? "#7c3aed" : "#d1d5db",
                     }}
                   >
-                    <Wand2 className="w-4 h-4" />
+                    <PenLine className="w-4 h-4" />
                     Rewrite Section
                     <ArrowRight className="w-4 h-4" />
                   </button>
@@ -308,7 +301,7 @@ export default function SectionRewritePage() {
                     onClick={handleRewriteAgain}
                     className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-pink-600 text-white text-sm font-bold hover:bg-pink-700 transition-all"
                   >
-                    <Wand2 className="w-4 h-4" /> Rewrite Again
+                    <PenLine className="w-4 h-4" /> Rewrite Again
                   </button>
                   <button
                     onClick={handleReset}

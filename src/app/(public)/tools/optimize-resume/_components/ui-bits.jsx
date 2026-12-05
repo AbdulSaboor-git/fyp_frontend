@@ -7,7 +7,7 @@
 //   - JobDescriptionInput
 // =============================================================================
 
-import { Tag, Briefcase, Sparkles, CheckCircle2 } from "lucide-react";
+import { Tag, Briefcase, SlidersHorizontal, CheckCircle2 } from "lucide-react";
 import { MODE } from "./constants";
 
 // ---------------------------------------------------------------------------
@@ -48,8 +48,8 @@ const MODES = [
     id: MODE.GENERAL,
     label: "General Optimisation",
     desc: "Best-practice rewrites — action verbs, quantification, stronger bullets — no JD needed",
-    icon: Sparkles,
-    color: "#7c3aed",
+    icon: SlidersHorizontal,
+    color: "#6d28d9",
     bg: "#f5f3ff",
   },
 ];

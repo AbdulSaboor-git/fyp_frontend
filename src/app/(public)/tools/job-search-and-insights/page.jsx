@@ -18,7 +18,7 @@ import {
   Loader2,
   AlertCircle,
   ArrowUpRight,
-  Sparkles,
+  FileSearch,
   LayoutGrid,
   List,
   SlidersHorizontal,
@@ -27,7 +27,7 @@ import {
   CheckCircle2,
   XCircle,
   User,
-  Zap,
+  Tag,
   RefreshCw,
 } from "lucide-react";
 import Link from "next/link";
@@ -267,11 +267,11 @@ function ResumeSkillsPanel({ resumeData, onClose }) {
     <Motion.div
       initial={{ opacity: 0, y: -12 }}
       animate={{ opacity: 1, y: 0 }}
-      className="bg-gradient-to-br from-sky-50 to-violet-50 border border-sky-200 rounded-2xl p-5"
+      className="bg-white border border-gray-200 rounded-2xl p-5"
     >
       <div className="flex items-start justify-between gap-3 mb-4">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-400 to-violet-500 flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-gray-900 flex items-center justify-center shrink-0">
             <User className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -304,7 +304,7 @@ function ResumeSkillsPanel({ resumeData, onClose }) {
       {skills.length > 0 && (
         <>
           <p className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2.5 flex items-center gap-1.5">
-            <Zap className="w-3 h-3" /> Extracted Skills
+            <Tag className="w-3 h-3" /> Extracted Skills
           </p>
           <div className="flex flex-wrap gap-1.5 mb-2">
             {visibleSkills.map((skill) => (
@@ -383,7 +383,7 @@ function JobCard({
       <div className="p-5">
         <div className="flex items-start justify-between gap-3 mb-3">
           <div className="flex items-start gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-100 to-sky-100 flex items-center justify-center shrink-0 text-violet-700 font-black text-sm">
+            <div className="w-10 h-10 rounded-xl bg-gray-100 border border-gray-200 flex items-center justify-center shrink-0 text-gray-700 font-bold text-sm">
               {getInitials(job.company)}
             </div>
             <div className="min-w-0">
@@ -539,7 +539,7 @@ function JobDetailPanel({
                 className="w-14 h-14 rounded-2xl object-contain border border-gray-100 bg-gray-50 shrink-0"
               />
             ) : (
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-violet-100 to-sky-100 flex items-center justify-center text-violet-700 font-black text-lg shrink-0">
+              <div className="w-14 h-14 rounded-2xl bg-gray-100 border border-gray-200 flex items-center justify-center text-gray-700 font-bold text-lg shrink-0">
                 {getInitials(job.company)}
               </div>
             )}
@@ -617,7 +617,7 @@ function JobDetailPanel({
             onClick={() => onApply(job)}
             disabled={!job.applyUrl && !job.applyEmail && !job.url}
             className="flex-1 py-3 rounded-xl text-white text-sm font-bold flex items-center justify-center gap-2 transition-all hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed"
-            style={{ background: "linear-gradient(135deg, #7c3aed, #0ea5e9)" }}
+            style={{ background: "#7c3aed" }}
           >
             {job.applyUrl ? (
               <>
@@ -1067,9 +1067,9 @@ export default function JobSearchPage() {
         {/* Page header */}
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div>
-            <div className="inline-flex items-center gap-2 bg-violet-50 border border-violet-200 text-violet-700 text-xs font-semibold px-3 py-1.5 rounded-full mb-3">
-              <Search className="w-3.5 h-3.5" /> Tech Job Search
-            </div>
+            <p className="text-xs font-semibold text-gray-500 uppercase tracking-widest mb-2">
+              Tech Job Search
+            </p>
             <h1 className="text-3xl font-black text-gray-900 tracking-tight">
               Find Your Next Role
             </h1>
@@ -1115,7 +1115,7 @@ export default function JobSearchPage() {
                 },
                 {
                   id: MODE.RESUME,
-                  icon: Sparkles,
+                  icon: FileSearch,
                   title: "Resume-based Search",
                   desc: "Upload or pick a saved resume. Jobs are automatically ranked by how well they match your skills.",
                   color: "#0ea5e9",

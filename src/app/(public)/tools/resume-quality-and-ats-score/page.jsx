@@ -32,18 +32,17 @@ import {
   ChevronUp,
   Loader2,
   RefreshCw,
-  Sparkles,
   Target,
   ArrowRight,
   Info,
   FileText,
   Briefcase,
   Shield,
-  Zap,
+  ScanText,
   TrendingUp,
   Award,
   Star,
-  Wand2,
+  SlidersHorizontal,
 } from "lucide-react";
 import AutoBreadcrumb from "@/components/layout/autoBreadcrumb";
 import ImportAndParseResume from "@/components/ui/import_and_parse_resume";
@@ -137,7 +136,7 @@ const DIMENSION_ICONS = {
   sections: BarChart3,
   format: Shield,
   content: Star,
-  parse_rate: Zap,
+  parse_rate: ScanText,
   experience: Briefcase,
   keywords: Target,
 };
@@ -512,10 +511,9 @@ export default function ATSScorePage() {
           {/* Page header */}
           <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
             <div>
-              <div className="inline-flex items-center gap-2 bg-violet-50 border border-violet-200 text-violet-700 text-xs font-semibold px-3 py-1.5 rounded-full mb-3">
-                <BarChart3 className="w-3.5 h-3.5" />
+              <p className="text-xs font-semibold text-gray-500 uppercase tracking-widest mb-2">
                 7-Dimension ATS Analysis
-              </div>
+              </p>
               <h1 className="text-3xl font-black text-gray-900 tracking-tight">
                 ATS Score Checker
               </h1>
@@ -544,7 +542,7 @@ export default function ATSScorePage() {
                 exit={{ opacity: 0 }}
                 className="flex items-center gap-3 bg-violet-50 border border-violet-200 text-violet-800 rounded-xl px-4 py-3 text-sm"
               >
-                <Wand2 className="w-4 h-4 shrink-0 text-violet-600" />
+                <SlidersHorizontal className="w-4 h-4 shrink-0 text-purple-600" />
                 <span>
                   <span className="font-bold">Scoring your optimized resume</span>{" "}
                   — loaded directly from the Resume Optimizer. No re-parsing,
@@ -716,9 +714,7 @@ export default function ATSScorePage() {
                   disabled={!resumeData || isLoading}
                   className="px-8 py-3.5 rounded-xl text-white text-sm font-black transition-all disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-2 shadow-lg hover:shadow-xl hover:-translate-y-0.5"
                   style={{
-                    background: resumeData
-                      ? "linear-gradient(135deg, #7c3aed, #0ea5e9)"
-                      : "#d1d5db",
+                    background: resumeData ? "#7c3aed" : "#d1d5db",
                   }}
                 >
                   <BarChart3 className="w-4 h-4" />
@@ -932,7 +928,7 @@ export default function ATSScorePage() {
                   onClick={() => router.push("/tools/resume-parser/single")}
                   className="flex-1 py-3 rounded-xl text-white text-sm font-bold flex items-center justify-center gap-2 transition-all hover:opacity-90"
                   style={{
-                    background: "linear-gradient(135deg, #7c3aed, #0ea5e9)",
+                    background: "#7c3aed",
                   }}
                 >
                   <Award className="w-4 h-4" /> Improve & Reformat Resume
