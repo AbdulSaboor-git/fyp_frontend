@@ -157,7 +157,7 @@ export default function HomePage() {
               transition={{ duration: 0.5 }}
             >
               <p className="text-xs font-semibold text-gray-500 uppercase tracking-widest mb-4">
-                Career tools . free to try
+                Career tools • free to try
               </p>
               <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-gray-900 tracking-tight leading-[1.07] mb-5">
                 Your resume, <span className="text-purple-700">job-ready</span>{" "}
