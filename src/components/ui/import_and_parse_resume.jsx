@@ -32,7 +32,7 @@ export default function ImportAndParseResume({
       className="max-w-xl mx-auto"
     >
       <div className="bg-white rounded-2xl shadow-sm border border-purple-100 overflow-hidden">
-        <div className="bg-gray-900 px-6 py-5 text-white">
+        <div className="bg-purple-700 px-6 py-5 text-white">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
               <FileText className="w-5 h-5" />
@@ -42,9 +42,10 @@ export default function ImportAndParseResume({
                 {title ?? `${bulkImport ? "Bulk " : ""}Resume Parser`}
               </h1>
               <p className="text-purple-200 text-sm">
-                {subtitle ?? (bulkImport
-                  ? `Parse up to ${maxFiles} resumes at once`
-                  : "Upload a resume to parse it")}
+                {subtitle ??
+                  (bulkImport
+                    ? `Parse up to ${maxFiles} resumes at once`
+                    : "Upload a resume to parse it")}
               </p>
             </div>
           </div>
