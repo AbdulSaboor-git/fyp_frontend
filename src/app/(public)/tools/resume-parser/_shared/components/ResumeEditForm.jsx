@@ -617,7 +617,7 @@ export default function ResumeEditForm({
             rowMode
             renderItem={(item, idx) => (
               <SortableRow key={item.__id} id={item.__id}>
-                <div className="grid grid-cols-3 gap-2 items-end w-full">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 items-end w-full">
                   <InputField
                     label="Skill Name"
                     value={resumeData.skills[idx]?.name}
@@ -682,7 +682,7 @@ export default function ResumeEditForm({
             rowMode
             renderItem={(item, idx) => (
               <SortableRow key={item.__id} id={item.__id}>
-                <div className="grid grid-cols-2 gap-2 items-end w-full">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 items-end w-full">
                   <InputField
                     label="Tool Name"
                     value={resumeData.tools[idx]?.name}
@@ -1007,7 +1007,7 @@ export default function ResumeEditForm({
             rowMode
             renderItem={(item, idx) => (
               <SortableRow key={item.__id} id={item.__id}>
-                <div className="grid grid-cols-2 gap-2 items-end w-full">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 items-end w-full">
                   <InputField
                     label="Language"
                     value={resumeData.languages[idx]?.language}
@@ -1293,7 +1293,7 @@ export default function ResumeEditForm({
             rowMode
             renderItem={(item, idx) => (
               <SortableRow key={item.__id} id={item.__id}>
-                <div className="grid grid-cols-2 gap-2 items-end w-full">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 items-end w-full">
                   <InputField
                     label="Hobby"
                     value={resumeData.hobbies[idx]?.name}

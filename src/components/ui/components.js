@@ -9,7 +9,7 @@ import { useBodyScrollLock } from "@/hooks/useBodyScrollLock";
 // ==========================================
 // AUTH LAYOUT WRAPPER
 // ==========================================
-export function AuthLayout({ children }) {
+export function AuthLayout({ children, showLogo = false }) {
   return (
     <div className="min-h-[calc(100vh-4.5rem)] flex flex-col items-center justify-center px-4 py-10 sm:px-6 lg:px-8 bg-[#fafafa] relative overflow-hidden">
       {/* Subtle ambient brand glow matching main pages */}
@@ -19,9 +19,11 @@ export function AuthLayout({ children }) {
       />
 
       <div className="relative z-10 w-full max-w-md space-y-6">
-        <div className="flex justify-center">
-          <BrandLogo size="md" />
-        </div>
+        {showLogo && (
+          <div className="flex justify-center">
+            <BrandLogo size="md" />
+          </div>
+        )}
         {children}
       </div>
     </div>

@@ -1,18 +1,19 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion as Motion } from "framer-motion";
 import {
-  Mail,
   MessageSquare,
   Send,
   CheckCircle2,
   AlertCircle,
+  Sparkles,
 } from "lucide-react";
 import { toast } from "react-toastify";
 import AutoBreadcrumb from "@/components/layout/autoBreadcrumb";
 import { PrimaryButton, InputField, Alert } from "@/components/ui/components";
 import { apiFetch, extractErrorMessage } from "@/lib/api";
+import { useAuth } from "@/context/AuthProvider";
 
 const CONTACT_REASONS = [
   "Bug report",
@@ -23,6 +24,7 @@ const CONTACT_REASONS = [
 ];
 
 export default function ContactPage() {
+  const { user } = useAuth();
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -32,6 +34,16 @@ export default function ContactPage() {
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
+
+  // Pre-fill name and email for logged-in users without overwriting manual edits
+  useEffect(() => {
+    if (!user) return;
+    setForm((prev) => ({
+      ...prev,
+      name: prev.name || user.name || "",
+      email: prev.email || user.email || "",
+    }));
+  }, [user]);
 
   const handleSubmit = async (e) => {
     e?.preventDefault?.();
@@ -70,10 +82,15 @@ export default function ContactPage() {
 
       toast.success("Message sent! We'll get back to you soon.");
       setSubmitted(true);
-      setForm({ name: "", email: "", reason: "General feedback", message: "" });
+      setForm({
+        name: user?.name || "",
+        email: user?.email || "",
+        reason: "General feedback",
+        message: "",
+      });
     } catch {
       const msg =
-        "Unable to connect to the server. You can also email mail.resumeai@gmail.com directly.";
+        "Unable to connect to the server. Please check your connection and try again.";
       setErrorMsg(msg);
       toast.error(msg);
     } finally {
@@ -91,16 +108,16 @@ export default function ContactPage() {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
-            className="mt-8 max-w-xl"
+            className="mt-6 sm:mt-8 max-w-xl"
           >
             <p className="text-xs font-semibold text-gray-500 uppercase tracking-widest mb-3">
               Contact Us
             </p>
-            <h1 className="text-4xl sm:text-5xl font-black text-gray-900 tracking-tight leading-tight mb-4">
+            <h1 className="text-3xl sm:text-5xl font-black text-gray-900 tracking-tight leading-tight mb-4">
               Got feedback?{" "}
               <span className="text-purple-700">We want it.</span>
             </h1>
-            <p className="text-lg text-gray-500 leading-relaxed">
+            <p className="text-base sm:text-lg text-gray-500 leading-relaxed">
               Found a bug, have a feature idea, or just want to say hi — we read
               every message.
             </p>
@@ -108,59 +125,60 @@ export default function ContactPage() {
         </div>
       </div>
 
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 grid grid-cols-1 lg:grid-cols-5 gap-10 lg:gap-14">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 grid grid-cols-1 lg:grid-cols-5 gap-8 lg:gap-12">
         {/* Left: info */}
         <Motion.div
-          initial={{ opacity: 0, x: -16 }}
-          animate={{ opacity: 1, x: 0 }}
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
-          className="lg:col-span-2 space-y-6"
+          className="lg:col-span-2 space-y-5 min-w-0"
         >
-          <div className="bg-white border border-gray-200 rounded-2xl p-5">
-            <h2 className="font-bold text-gray-900 text-base mb-3">
-              Direct email
+          <div className="bg-white border border-gray-200 rounded-2xl p-5 sm:p-6">
+            <div className="w-10 h-10 rounded-xl bg-purple-50 flex items-center justify-center mb-3">
+              <MessageSquare className="w-5 h-5 text-purple-600" />
+            </div>
+            <h2 className="text-base font-bold text-gray-900 mb-1.5">
+              Response time
             </h2>
-            <a
-              href="mailto:mail.resumeai@gmail.com"
-              className="flex items-center gap-3 text-sm text-gray-700 hover:text-purple-600 transition-colors group"
-            >
-              <div className="w-9 h-9 rounded-lg bg-purple-50 flex items-center justify-center group-hover:bg-purple-100 transition-colors shrink-0">
-                <Mail className="w-4 h-4 text-purple-600" />
-              </div>
-              <span className="font-medium break-all">mail.resumeai@gmail.com</span>
-            </a>
+            <p className="text-sm text-gray-600 leading-relaxed">
+              We typically respond within 1–2 business days directly to the
+              email address you provide in the form.
+            </p>
           </div>
 
-          <div className="bg-white border border-gray-200 rounded-2xl p-5">
-            <MessageSquare className="w-5 h-5 text-gray-700 mb-2" />
-            <p className="text-sm text-gray-700 font-semibold mb-1">
-              Response time
-            </p>
-            <p className="text-sm text-gray-500">
-              We typically respond within 1–2 business days. For bugs, include
-              steps to reproduce and your browser/device.
-            </p>
+          <div className="bg-white border border-gray-200 rounded-2xl p-5 sm:p-6">
+            <div className="w-10 h-10 rounded-xl bg-pink-50 flex items-center justify-center mb-3">
+              <Sparkles className="w-5 h-5 text-pink-600" />
+            </div>
+            <h2 className="text-base font-bold text-gray-900 mb-1.5">
+              Helpful details to include
+            </h2>
+            <ul className="text-sm text-gray-600 space-y-1.5 list-disc list-inside leading-relaxed">
+              <li>For bugs: steps to reproduce and your browser/device.</li>
+              <li>For feature ideas: what problem it solves for you.</li>
+              <li>For account issues: the email tied to your account.</li>
+            </ul>
           </div>
         </Motion.div>
 
         {/* Right: form */}
         <Motion.div
-          initial={{ opacity: 0, x: 16 }}
-          animate={{ opacity: 1, x: 0 }}
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.15 }}
-          className="lg:col-span-3"
+          className="lg:col-span-3 min-w-0"
         >
           {submitted ? (
             <Motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
-              className="bg-white rounded-2xl border border-gray-200 shadow-xs p-10 text-center space-y-4"
+              className="bg-white rounded-2xl border border-gray-200 shadow-xs p-8 sm:p-10 text-center space-y-4"
             >
               <CheckCircle2 className="w-14 h-14 text-green-500 mx-auto" />
               <h3 className="text-xl font-black text-gray-900">
                 Message sent!
               </h3>
-              <p className="text-gray-500 text-sm">
+              <p className="text-gray-600 text-sm">
                 Thanks for reaching out. We&apos;ll reply to your email soon.
               </p>
               <button
@@ -174,7 +192,7 @@ export default function ContactPage() {
           ) : (
             <form
               onSubmit={handleSubmit}
-              className="bg-white rounded-2xl border border-gray-200 shadow-xs p-6 sm:p-8 space-y-5"
+              className="bg-white rounded-2xl border border-gray-200 shadow-xs p-5 sm:p-8 space-y-5"
             >
               {errorMsg && (
                 <Alert
@@ -196,18 +214,26 @@ export default function ContactPage() {
                   required
                   disabled={loading}
                 />
-                <InputField
-                  label="Email address"
-                  type="email"
-                  placeholder="you@example.com"
-                  value={form.email}
-                  onChange={(e) => {
-                    setForm({ ...form, email: e.target.value });
-                    if (errorMsg) setErrorMsg("");
-                  }}
-                  required
-                  disabled={loading}
-                />
+                <div>
+                  <InputField
+                    label="Email address"
+                    type="email"
+                    placeholder="you@example.com"
+                    value={form.email}
+                    onChange={(e) => {
+                      setForm({ ...form, email: e.target.value });
+                      if (errorMsg) setErrorMsg("");
+                    }}
+                    required
+                    disabled={loading}
+                  />
+                  {user?.email && (
+                    <p className="mt-1 text-xs text-gray-500">
+                      Pre-filled from your account — edit if you prefer a reply
+                      elsewhere.
+                    </p>
+                  )}
+                </div>
               </div>
 
               <div>

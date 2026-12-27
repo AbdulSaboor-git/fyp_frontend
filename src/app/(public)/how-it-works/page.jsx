@@ -11,12 +11,7 @@ import {
 } from "lucide-react";
 import AutoBreadcrumb from "@/components/layout/autoBreadcrumb";
 import { PrimaryButton } from "@/components/ui/components";
-import {
-  TOOLS,
-  CATEGORIES,
-  STATUS_CONFIG,
-  AVAILABLE_TOOLS_COUNT,
-} from "@/lib/toolsRegistry";
+import { TOOLS } from "@/lib/toolsRegistry";
 
 const STEPS = [
   {
@@ -64,22 +59,22 @@ export default function HowItWorksPage() {
     <div className="min-h-screen bg-[#fafafa]">
       {/* Hero */}
       <div className="relative bg-white border-b border-gray-200/80 overflow-hidden">
-        <div className="relative max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 ">
+        <div className="relative max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">
           <AutoBreadcrumb />
           <Motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
-            className="mt-8 max-w-2xl"
+            className="mt-6 sm:mt-8 max-w-2xl"
           >
             <p className="text-xs font-semibold text-gray-500 uppercase tracking-widest mb-3">
               How It Works
             </p>
-            <h1 className="text-4xl sm:text-5xl font-black text-gray-900 tracking-tight leading-tight mb-4">
+            <h1 className="text-3xl sm:text-5xl font-black text-gray-900 tracking-tight leading-tight mb-4">
               From upload to{" "}
               <span className="text-purple-700">offer letter</span>
             </h1>
-            <p className="text-lg text-gray-500 leading-relaxed max-w-xl">
+            <p className="text-base sm:text-lg text-gray-600 leading-relaxed max-w-xl">
               A practical guide to using Resume AI — what each tool does, when
               to use it, and how to get the most out of the suite.
             </p>
@@ -88,45 +83,54 @@ export default function HowItWorksPage() {
       </div>
 
       {/* Main steps */}
-      <section className="py-16 sm:py-20">
+      <section className="py-12 sm:py-20">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <Motion.div
             initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="text-center mb-14"
+            className="text-center mb-10 sm:mb-14"
           >
-            <h2 className="text-3xl sm:text-4xl font-black text-gray-900 mb-3 tracking-tight">
+            <h2 className="text-2xl sm:text-4xl font-black text-gray-900 mb-3 tracking-tight">
               The four-step process
             </h2>
-            <p className="text-gray-500 text-lg">
+            <p className="text-gray-600 text-base sm:text-lg">
               Most users follow this path from start to applied.
             </p>
           </Motion.div>
 
-          <div className="space-y-8">
+          <div className="space-y-5 sm:space-y-8">
             {STEPS.map((step, i) => {
               const Icon = step.icon;
               return (
                 <Motion.div
                   key={i}
-                  initial={{ opacity: 0, x: -20 }}
-                  whileInView={{ opacity: 1, x: 0 }}
+                  initial={{ opacity: 0, y: 16 }}
+                  whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
-                  transition={{ delay: i * 0.1 }}
-                  className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 sm:p-8 flex gap-5 sm:gap-7"
+                  transition={{ delay: i * 0.08 }}
+                  className="bg-white rounded-2xl border border-gray-200/80 shadow-xs p-5 sm:p-8 flex flex-col sm:flex-row gap-4 sm:gap-7"
                 >
-                  <div className="flex-shrink-0">
+                  <div className="flex items-center gap-3 sm:block flex-shrink-0">
                     <div
-                      className="w-14 h-14 rounded-2xl flex items-center justify-center"
+                      className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center shrink-0"
                       style={{ backgroundColor: step.color + "18" }}
                     >
-                      <Icon className="w-7 h-7" style={{ color: step.color }} />
+                      <Icon
+                        className="w-6 h-6 sm:w-7 sm:h-7"
+                        style={{ color: step.color }}
+                      />
+                    </div>
+                    <div
+                      className="sm:hidden text-xs font-black uppercase tracking-widest"
+                      style={{ color: step.color }}
+                    >
+                      Step {step.number}
                     </div>
                   </div>
                   <div className="flex-1 min-w-0">
                     <div
-                      className="text-xs font-black uppercase tracking-widest mb-1.5"
+                      className="hidden sm:block text-xs font-black uppercase tracking-widest mb-1.5"
                       style={{ color: step.color }}
                     >
                       Step {step.number}
@@ -137,11 +141,11 @@ export default function HowItWorksPage() {
                     <p className="text-sm text-gray-600 leading-relaxed mb-3">
                       {step.description}
                     </p>
-                    <div className="flex items-start gap-2 bg-gray-50 rounded-xl px-4 py-3">
-                      <span className="text-xs font-bold text-gray-400 uppercase tracking-wide flex-shrink-0 mt-0.5">
-                        Tip
+                    <div className="flex flex-col xs:flex-row sm:flex-row items-start gap-1.5 sm:gap-2 bg-gray-50 border border-gray-100 rounded-xl px-3.5 py-2.5 sm:px-4 sm:py-3">
+                      <span className="text-xs font-bold text-gray-700 uppercase tracking-wide flex-shrink-0 sm:mt-0.5">
+                        Tip:
                       </span>
-                      <p className="text-xs text-gray-600 leading-relaxed">
+                      <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
                         {step.tip}
                       </p>
                     </div>
@@ -154,18 +158,18 @@ export default function HowItWorksPage() {
       </section>
 
       {/* Tool-by-tool guide */}
-      <section className="py-16 sm:py-20 bg-white border-y border-gray-100">
+      <section className="py-12 sm:py-20 bg-white border-y border-gray-200/80">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           <Motion.div
             initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="text-center mb-12"
+            className="text-center mb-10 sm:mb-12"
           >
-            <h2 className="text-3xl sm:text-4xl font-black text-gray-900 mb-3 tracking-tight">
+            <h2 className="text-2xl sm:text-4xl font-black text-gray-900 mb-3 tracking-tight">
               Which tool should I use?
             </h2>
-            <p className="text-gray-500 text-lg">
+            <p className="text-gray-600 text-base sm:text-lg">
               A quick reference for when to reach for each tool.
             </p>
           </Motion.div>
@@ -179,9 +183,9 @@ export default function HowItWorksPage() {
                   initial={{ opacity: 0, y: 16 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
-                  transition={{ delay: i * 0.06 }}
+                  transition={{ delay: i * 0.05 }}
                   onClick={() => router.push(tool.href)}
-                  className="group bg-white border border-gray-100 rounded-2xl p-5 flex gap-4 cursor-pointer hover:shadow-md hover:-translate-y-0.5 transition-all duration-200"
+                  className="group bg-white border border-gray-200/80 rounded-2xl p-4 sm:p-5 flex gap-3.5 sm:gap-4 cursor-pointer hover:border-purple-200 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 min-w-0"
                 >
                   <div
                     className="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0 transition-transform duration-200 group-hover:scale-110"
@@ -191,12 +195,12 @@ export default function HowItWorksPage() {
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-2 mb-1">
-                      <h3 className="font-bold text-gray-900 text-sm">
+                      <h3 className="font-bold text-gray-900 text-sm sm:text-base truncate">
                         {tool.name}
                       </h3>
-                      <ArrowRight className="w-3.5 h-3.5 text-gray-300 group-hover:text-gray-500 transition-colors flex-shrink-0" />
+                      <ArrowRight className="w-4 h-4 text-gray-400 group-hover:text-purple-600 transition-colors flex-shrink-0" />
                     </div>
-                    <p className="text-xs text-gray-500 leading-relaxed">
+                    <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
                       {tool.when}
                     </p>
                   </div>
@@ -208,7 +212,7 @@ export default function HowItWorksPage() {
       </section>
 
       {/* CTA */}
-      <section className="py-14 sm:py-16 bg-[#fafafa]">
+      <section className="py-12 sm:py-16 bg-[#fafafa]">
         <div className="max-w-xl mx-auto px-4 sm:px-6 text-center">
           <Motion.div
             initial={{ opacity: 0, y: 16 }}
@@ -218,21 +222,21 @@ export default function HowItWorksPage() {
             <h2 className="text-2xl sm:text-3xl font-black text-gray-900 mb-3">
               Ready to start?
             </h2>
-            <p className="text-gray-500 mb-6 text-sm">
+            <p className="text-gray-600 mb-6 text-sm sm:text-base">
               No account needed. Jump straight in.
             </p>
-            <div className="flex flex-col sm:flex-row gap-3 justify-center">
+            <div className="flex flex-col sm:flex-row gap-3 justify-center items-stretch sm:items-center">
               <PrimaryButton
                 onClick={() => router.push("/tools")}
-                className="py-3 px-8"
+                className="py-3 px-8 w-full sm:w-auto"
               >
-                <span className="flex items-center gap-2">
+                <span className="flex items-center justify-center gap-2">
                   Open Tools Hub <ArrowRight className="w-4 h-4" />
                 </span>
               </PrimaryButton>
               <button
                 onClick={() => router.push("/register")}
-                className="py-3 px-8 rounded-xl border border-gray-200 text-gray-700 font-semibold hover:bg-gray-50 transition-colors text-sm"
+                className="py-3 px-8 rounded-xl border border-gray-300 bg-white text-gray-700 font-semibold hover:bg-gray-50 transition-colors text-sm w-full sm:w-auto"
               >
                 Create Free Account
               </button>

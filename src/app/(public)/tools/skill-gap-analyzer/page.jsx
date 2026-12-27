@@ -522,7 +522,7 @@ export default function SkillGapAnalyzerPage() {
                   initial={{ opacity: 0, scale: 0.95 }}
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ delay: 0.1 }}
-                  className="bg-white rounded-2xl border border-gray-100 shadow-sm p-7 flex flex-col items-center gap-4 min-w-[220px]"
+                  className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 sm:p-7 flex flex-col items-center gap-4 lg:min-w-[220px]"
                 >
                   <ScoreRing score={matchResult.overall_score} />
                   <div className="text-center">

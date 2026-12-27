@@ -108,7 +108,7 @@ export default function PricingPage() {
             <p className="text-xs font-semibold text-gray-500 uppercase tracking-widest mb-3">
               Simple, transparent pricing
             </p>
-            <h1 className="text-4xl sm:text-5xl font-black text-gray-900 tracking-tight leading-tight mb-4">
+            <h1 className="text-3xl sm:text-5xl font-black text-gray-900 tracking-tight leading-tight mb-4">
               Start free. <span className="text-purple-700">Stay free.</span>
             </h1>
             <p className="text-lg text-gray-500 max-w-xl mx-auto">
@@ -147,7 +147,7 @@ export default function PricingPage() {
       {/* Plans */}
       <section className="py-14 sm:py-20">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 items-start">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-start">
             {PLANS.map((plan, i) => (
               <Motion.div
                 key={plan.name}

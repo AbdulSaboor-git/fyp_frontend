@@ -21,40 +21,42 @@ const { Smartphone, Shield, Save, User, Image } = require("lucide-react");
 export function InfoCard({ icon: Icon, label, value, highlight = false }) {
   return (
     <div
-      className={`p-4 rounded-xl transition-all ${
+      className={`p-3.5 sm:p-4 rounded-xl transition-all min-w-0 ${
         highlight
-          ? "bg-emerald-50/60 border border-emerald-200"
-          : "bg-white border border-gray-100"
+          ? "bg-emerald-50/70 border border-emerald-200"
+          : "bg-gray-50/70 border border-gray-200/80"
       }`}
     >
-      <div className="flex items-center gap-2 mb-2">
+      <div className="flex items-center gap-2 mb-1.5">
         <Icon
           className={`w-4 h-4 flex-shrink-0 ${
-            highlight ? "text-green-600" : "text-purple-600"
+            highlight ? "text-emerald-600" : "text-purple-600"
           }`}
         />
-        <span className="text-xs sm:text-sm text-gray-600 font-medium">
+        <span className="text-xs sm:text-sm text-gray-600 font-medium truncate">
           {label}
         </span>
       </div>
-      <p className="text-sm sm:text-base text-gray-900 font-semibold break-words">
+      <p className="text-sm sm:text-base text-gray-900 font-semibold break-all sm:break-words">
         {value}
       </p>
     </div>
   );
 }
 
-// Stat Card
+// Stat Card — light high-contrast tile
 export function StatCard({ label, value }) {
   return (
-    <div className="text-center">
-      <p className="text-2xl sm:text-3xl font-bold mb-1">{value}</p>
-      <p className="text-xs sm:text-sm text-white/80">{label}</p>
+    <div className="bg-gray-50 border border-gray-200/80 rounded-xl p-3.5 sm:p-4 text-center min-w-0">
+      <p className="text-lg sm:text-2xl font-extrabold text-gray-900 mb-1 break-words leading-tight">
+        {value}
+      </p>
+      <p className="text-xs font-medium text-gray-600">{label}</p>
     </div>
   );
 }
 
-// Quick Link Card
+// Quick Link Card — clean light card with gradient icon badge
 export function QuickLinkCard({
   icon: Icon,
   title,
@@ -63,26 +65,32 @@ export function QuickLinkCard({
   color = "from-purple-500 to-purple-600",
 }) {
   return (
-    <Motion.div
-      whileHover={{ y: -4 }}
+    <Motion.button
+      type="button"
+      whileHover={{ y: -2 }}
       onClick={onClick}
-      className="cursor-pointer"
+      className="group w-full text-left cursor-pointer min-w-0"
     >
-      <div
-        className={`bg-gray-900 rounded-2xl p-6 text-white shadow-sm hover:shadow-md transition-shadow h-full flex flex-col justify-between`}
-      >
-        <div>
-          <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center mb-3 backdrop-blur-sm">
-            <Icon className="w-6 h-6" />
+      <div className="bg-white rounded-2xl p-4 sm:p-5 border border-gray-200 hover:border-purple-300 shadow-xs hover:shadow-md transition-all h-full flex flex-col justify-between min-w-0">
+        <div className="min-w-0">
+          <div
+            className={`w-11 h-11 bg-gradient-to-br ${color} text-white rounded-xl flex items-center justify-center mb-3 shadow-xs`}
+          >
+            <Icon className="w-5 h-5" />
           </div>
-          <h3 className="text-lg font-bold mb-2">{title}</h3>
-          <p className="text-sm text-white/90">{description}</p>
+          <h3 className="text-base sm:text-lg font-bold text-gray-900 mb-1 break-words">
+            {title}
+          </h3>
+          <p className="text-xs sm:text-sm text-gray-600 leading-relaxed break-words">
+            {description}
+          </p>
         </div>
-        <div className="flex items-center gap-2 text-white/80 mt-4 text-sm font-medium">
-          View <ChevronRight className="w-4 h-4" />
+        <div className="flex items-center gap-1.5 text-purple-700 group-hover:text-purple-800 mt-4 text-sm font-semibold">
+          View{" "}
+          <ChevronRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
         </div>
       </div>
-    </Motion.div>
+    </Motion.button>
   );
 }
 
@@ -92,11 +100,13 @@ export function InformationPanel({ icon: Icon, title, children }) {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.1 }}
-      className="bg-white rounded-2xl shadow-xs border border-gray-200 p-6 sm:p-8"
+      className="bg-white rounded-2xl shadow-xs border border-gray-200 p-4 sm:p-6 lg:p-8 min-w-0 overflow-hidden"
     >
-      <div className="flex items-center gap-3 mb-6">
-        <Icon className="w-6 h-6 text-purple-600" />
-        <h3 className="text-lg sm:text-xl font-bold text-gray-900">{title}</h3>
+      <div className="flex items-center gap-2.5 sm:gap-3 mb-5 sm:mb-6">
+        <Icon className="w-5 h-5 sm:w-6 sm:h-6 text-purple-600 shrink-0" />
+        <h3 className="text-base sm:text-xl font-bold text-gray-900 truncate">
+          {title}
+        </h3>
       </div>
       {children}
     </Motion.div>

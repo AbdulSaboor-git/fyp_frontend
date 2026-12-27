@@ -62,7 +62,7 @@ export default function AboutPage() {
             <p className="text-xs font-semibold text-gray-500 uppercase tracking-widest mb-3">
               About Resume AI
             </p>
-            <h1 className="text-4xl sm:text-5xl font-black text-gray-900 tracking-tight leading-tight mb-4">
+            <h1 className="text-3xl sm:text-5xl font-black text-gray-900 tracking-tight leading-tight mb-4">
               We built the tools we{" "}
               <span className="text-purple-700">wished existed</span>
             </h1>
@@ -134,7 +134,7 @@ export default function AboutPage() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.1 }}
-                  className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm flex gap-4"
+                  className="bg-white border border-gray-200/80 rounded-2xl p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row gap-4"
                 >
                   <div
                     className="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0"
@@ -173,7 +173,7 @@ export default function AboutPage() {
               {TOOLS_COUNT} tools in the suite and growing.
             </p>
           </Motion.div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
             {TOOLS.map((t, i) => {
               const Icon = t.icon;
               return (
@@ -218,7 +218,7 @@ export default function AboutPage() {
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <PrimaryButton
                 onClick={() => router.push("/tools")}
-                className="py-3 px-7 flex justify-center"
+                className="py-3 px-7 w-full sm:w-auto flex justify-center"
               >
                 <span className="flex items-center gap-2">
                   Explore Tools <ArrowRight className="w-4 h-4" />
