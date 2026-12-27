@@ -114,8 +114,7 @@ export default function ContactPage() {
               Contact Us
             </p>
             <h1 className="text-3xl sm:text-5xl font-black text-gray-900 tracking-tight leading-tight mb-4">
-              Got feedback?{" "}
-              <span className="text-purple-700">We want it.</span>
+              Got feedback? <span className="text-purple-700">We want it.</span>
             </h1>
             <p className="text-base sm:text-lg text-gray-500 leading-relaxed">
               Found a bug, have a feature idea, or just want to say hi — we read
@@ -229,8 +228,7 @@ export default function ContactPage() {
                   />
                   {user?.email && (
                     <p className="mt-1 text-xs text-gray-500">
-                      Pre-filled from your account — edit if you prefer a reply
-                      elsewhere.
+                      Edit if you prefer a reply elsewhere.
                     </p>
                   )}
                 </div>
