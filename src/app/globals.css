@@ -140,3 +140,26 @@ button {
 .scrollbar-hidden::-webkit-scrollbar {
   display: none;
 }
+
+/* Swipeable, mobile-friendly toast styling */
+.Toastify__toast-container--top-center {
+  top: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(calc(100vw - 24px), 420px);
+  padding: 0;
+}
+
+.Toastify__toast {
+  border-radius: 14px !important;
+  box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.14), 0 4px 10px -4px rgba(15, 23, 42, 0.08) !important;
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  font-size: 0.875rem !important;
+  line-height: 1.4 !important;
+  padding: 12px 14px !important;
+  margin-bottom: 10px !important;
+  min-height: 48px !important;
+  touch-action: pan-y !important;
+  user-select: none;
+  cursor: pointer;
+}

@@ -2,25 +2,42 @@
 import { jwtDecode } from "jwt-decode";
 import { apiFetch } from "./api";
 
-export async function logoutUser() {
-  try {
-    const accessToken = localStorage.getItem("resumeai-accessToken");
-    const refreshToken = localStorage.getItem("resumeai-refreshToken");
+/**
+ * Optimistic instant logout:
+ * 1. Clears local tokens & updates UI immediately (<1ms).
+ * 2. Revokes the session on the backend in the background with keepalive: true.
+ */
+export function logoutUser({ silent = false } = {}) {
+  if (typeof window === "undefined") return;
 
-    if (accessToken && refreshToken) {
-      await apiFetch("/auth/logout", {
+  const accessToken = localStorage.getItem("resumeai-accessToken");
+  const refreshToken = localStorage.getItem("resumeai-refreshToken");
+
+  // Clear local auth state immediately so UI reacts with zero delay
+  localStorage.removeItem("resumeai-accessToken");
+  localStorage.removeItem("resumeai-refreshToken");
+  localStorage.removeItem("resumeai-userProfile");
+
+  window.dispatchEvent(
+    new CustomEvent("resumeai:logged-out", { detail: { silent } }),
+  );
+
+  // Revoke session in backend behind the scenes (survives page navigation)
+  if (accessToken && refreshToken) {
+    const apiBase = process.env.NEXT_PUBLIC_BACKEND_URL;
+    if (apiBase) {
+      fetch(`${apiBase}/api/auth/logout`, {
         method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${accessToken}`,
+        },
         body: JSON.stringify({ refreshToken }),
-        headers: { "Content-Type": "application/json" },
+        keepalive: true,
+      }).catch(() => {
+        // Best-effort background cleanup
       });
     }
-  } catch (err) {
-    console.error("Logout API error:", err);
-  } finally {
-    localStorage.removeItem("resumeai-accessToken");
-    localStorage.removeItem("resumeai-refreshToken");
-    localStorage.removeItem("resumeai-userProfile");
-    window.location.href = "/";
   }
 }
 

@@ -70,12 +70,18 @@ export default function RootLayout({ children }) {
 
         <ToastContainer
           position="top-center"
-          autoClose={4000}
+          autoClose={3500}
           hideProgressBar={false}
           newestOnTop
           closeOnClick
-          pauseOnHover
+          draggable
+          draggableDirection="x"
+          draggablePercent={30}
+          pauseOnHover={false}
+          pauseOnFocusLoss={false}
+          limit={3}
           closeButton={false}
+          theme="light"
         />
       </body>
     </html>
