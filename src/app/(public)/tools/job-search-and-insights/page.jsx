@@ -33,6 +33,7 @@ import {
 import Link from "next/link";
 import AutoBreadcrumb from "@/components/layout/autoBreadcrumb";
 import { useToolGate } from "@/hooks/useToolGate";
+import { useBodyScrollLock } from "@/hooks/useBodyScrollLock";
 import ToolUsageBadge from "@/components/ToolUsageBadge";
 import TrialGateModal from "@/components/TrialGateModal";
 import ImportAndParseResume from "@/components/ui/import_and_parse_resume";
@@ -836,6 +837,7 @@ export default function JobSearchPage() {
 
   const [jobs, setJobs] = useState([]);
   const [selectedJob, setSelectedJob] = useState(null);
+  useBodyScrollLock(Boolean(selectedJob) && typeof window !== "undefined" && window.innerWidth < 1024, () => setSelectedJob(null));
   const [loading, setLoading] = useState(false);
   const [matching, setMatching] = useState(false);
   const [error, setError] = useState("");

@@ -80,9 +80,17 @@ export async function apiFetch(path, options = {}) {
     }
   }
 
-  // 🔹 If session not found (418) → logout
-  if (res.status === 418) {
-    await logoutUser();
+  // 🔹 If session revoked (418) or token invalid (420) → clear stale tokens cleanly
+  if (res.status === 418 || res.status === 420) {
+    const hadToken = Boolean(localStorage.getItem("resumeai-accessToken"));
+    if (hadToken) {
+      localStorage.removeItem("resumeai-accessToken");
+      localStorage.removeItem("resumeai-refreshToken");
+      localStorage.removeItem("resumeai-userProfile");
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("resumeai:session-invalid"));
+      }
+    }
     return res;
   }
 
@@ -120,4 +128,29 @@ export async function apiFetch(path, options = {}) {
   }
 
   return res;
+}
+
+
+/**
+ * Extracts a clean, user-friendly error message from any API Response.
+ */
+export async function extractErrorMessage(res, fallback = "Something went wrong. Please try again.") {
+  if (!res) return fallback;
+  try {
+    const data = await res.clone().json();
+    if (typeof data?.message === "string" && data.message.trim()) return data.message;
+    if (typeof data?.detail === "string" && data.detail.trim()) return data.detail;
+    if (typeof data?.error === "string" && data.error.trim()) return data.error;
+  } catch {
+    // non-JSON response
+  }
+  if (res.status === 413) return "File is too large. Please upload a file under 4 MB.";
+  if (res.status === 415) return "Unsupported file type. Please upload a PDF or DOCX file.";
+  if (res.status === 416 || res.status === 401) return "Please sign in to continue.";
+  if (res.status === 418 || res.status === 420) return "Your session expired. Please sign in again.";
+  if (res.status === 429) return "Too many requests. Please wait a moment and try again.";
+  if (res.status === 502 || res.status === 503 || res.status === 504) {
+    return "The service is temporarily busy. Please try again in a few seconds.";
+  }
+  return fallback;
 }

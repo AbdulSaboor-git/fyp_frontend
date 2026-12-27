@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { Suspense, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { LogIn, Mail } from "lucide-react";
 import {
@@ -16,7 +16,7 @@ import {
 import LoadingPage from "@/app/loading";
 import BrandLogo from "@/components/ui/logo";
 
-export default function AccountCreated() {
+function AccountCreatedContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const success = searchParams.get("success");
@@ -84,5 +84,14 @@ export default function AccountCreated() {
         </CardSection>
       </AuthCard>
     </AuthLayout>
+  );
+}
+
+
+export default function AccountCreated() {
+  return (
+    <Suspense fallback={<LoadingPage />}>
+      <AccountCreatedContent />
+    </Suspense>
   );
 }

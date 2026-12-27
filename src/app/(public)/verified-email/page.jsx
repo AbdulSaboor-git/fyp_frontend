@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { LogIn } from "lucide-react";
 import {
@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/components";
 import LoadingPage from "@/app/loading";
 
-export default function VerifiedEmail() {
+function VerifiedEmailContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const verified = searchParams.get("verified");
@@ -87,5 +87,14 @@ export default function VerifiedEmail() {
         </CardSection>
       </AuthCard>
     </AuthLayout>
+  );
+}
+
+
+export default function VerifiedEmail() {
+  return (
+    <Suspense fallback={<LoadingPage />}>
+      <VerifiedEmailContent />
+    </Suspense>
   );
 }

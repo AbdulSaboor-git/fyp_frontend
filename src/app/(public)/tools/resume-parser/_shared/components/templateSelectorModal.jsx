@@ -1,6 +1,7 @@
 "use client";
 
 import { Modal } from "@/components/ui/components";
+import { useBodyScrollLock } from "@/hooks/useBodyScrollLock";
 import { Eye, CheckCircle2, Loader2 } from "lucide-react";
 import { motion as Motion, AnimatePresence } from "framer-motion";
 import {
@@ -274,6 +275,7 @@ function PreviewScaler({ children }) {
 // PreviewModal — FIXED: uses useEffect instead of misused useState for loading
 // ---------------------------------------------------------------------------
 function PreviewModal({ template, onClose }) {
+  useBodyScrollLock(Boolean(template), onClose);
   const [TemplateComponent, setTemplateComponent] = useState(null);
   const [error, setError] = useState(false);
 

@@ -4,24 +4,26 @@ import { AnimatePresence, motion as Motion } from "framer-motion";
 import { ArrowLeft, ChevronRight, FileText, X } from "lucide-react";
 import Loader from "../loader";
 import BrandLogo from "./logo";
+import { useBodyScrollLock } from "@/hooks/useBodyScrollLock";
 
 // ==========================================
 // AUTH LAYOUT WRAPPER
 // ==========================================
-export function AuthLayout({ children, backgroundImage = "/images/bg.jpg" }) {
+export function AuthLayout({ children }) {
   return (
-    <div
-      className="min-h-screen flex items-center justify-center p-4 sm:p-6 lg:p-8 bg-fixed bg-cover bg-center relative"
-      style={{ backgroundImage: `url('${backgroundImage}')` }}
-    >
-      {/* Subtle Dark Overlay */}
-      <div className="absolute inset-0 backdrop-blur-sm bg-gray-950/40" />
-      <div className=" z-10 fixed top-8 left-8 hidden md:block">
-        <BrandLogo size="lg" theme="dark" />
-      </div>
+    <div className="min-h-[calc(100vh-4.5rem)] flex flex-col items-center justify-center px-4 py-10 sm:px-6 lg:px-8 bg-[#fafafa] relative overflow-hidden">
+      {/* Subtle ambient brand glow matching main pages */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[560px] h-[320px] rounded-full bg-gradient-to-r from-purple-200/45 via-pink-200/35 to-violet-200/45 blur-3xl"
+      />
 
-      {/* Content */}
-      <div className="relative z-10 w-full max-w-md">{children}</div>
+      <div className="relative z-10 w-full max-w-md space-y-6">
+        <div className="flex justify-center">
+          <BrandLogo size="md" />
+        </div>
+        {children}
+      </div>
     </div>
   );
 }
@@ -32,10 +34,10 @@ export function AuthLayout({ children, backgroundImage = "/images/bg.jpg" }) {
 export function AuthCard({ children, className = "" }) {
   return (
     <Motion.div
-      initial={{ opacity: 0, y: 40 }}
+      initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.6 }}
-      className={`bg-white/95 backdrop-blur-md rounded-2xl shadow-xl border border-gray-200 ${className}`}
+      transition={{ duration: 0.35, ease: "easeOut" }}
+      className={`bg-white text-gray-900 rounded-2xl shadow-sm border border-gray-200/90 ${className}`}
     >
       {children}
     </Motion.div>
@@ -106,7 +108,7 @@ export function InputField({
           disabled={disabled}
           autoComplete={autoComplete}
           spellCheck="false"
-          className={`w-full px-4 ${icon ? "pl-12" : ""} py-3 border-2 text-sm rounded-xl transition-all outline-none text-gray-700 ${
+          className={`w-full px-4 ${icon ? "pl-12" : ""} py-3 border-2 text-sm rounded-xl transition-all outline-none bg-white text-gray-900 placeholder:text-gray-400 ${
             error
               ? "border-red-300 focus:border-red-500 focus:ring-2 focus:ring-red-100"
               : "border-purple-600/20 focus:border-purple-500 focus:ring-2 focus:ring-purple-50"
@@ -192,7 +194,7 @@ export function PasswordInput({
           required={required}
           disabled={disabled}
           spellCheck="false"
-          className={`w-full px-4 py-3 text-gray-700 text-sm rounded-xl border-2 pr-12 transition-all outline-none ${
+          className={`w-full px-4 py-3 bg-white text-gray-900 placeholder:text-gray-400 text-sm rounded-xl border-2 pr-12 transition-all outline-none ${
             error
               ? "border-red-300 focus:border-red-500 focus:ring-2 focus:ring-red-100"
               : "border-purple-600/20 focus:border-purple-500 focus:ring-2 focus:ring-purple-100"
@@ -536,6 +538,8 @@ export function Modal({
   subtitle,
   children,
 }) {
+  useBodyScrollLock(Boolean(isOpen), onClose);
+
   const sizeClasses = {
     sm: "max-w-md",
     md: "max-w-2xl",
@@ -557,12 +561,16 @@ export function Modal({
           />
 
           {/* Modal */}
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 ">
+          <div
+            onClick={onClose}
+            className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          >
             <Motion.div
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className={`bg-white rounded-2xl shadow-2xl border border-gray-200 ${sizeClasses[size]} w-full max-h-[90vh] overflow-y-auto scrollbar-hidden`}
+              onClick={(e) => e.stopPropagation()}
+              className={`bg-white text-gray-900 rounded-2xl shadow-2xl border border-gray-200 ${sizeClasses[size]} w-full max-h-[90vh] overflow-y-auto scrollbar-hidden`}
             >
               <div className="sticky top-0 bg-white border-b border-gray-100 z-10 px-6 py-4 space-y-2 flex flex-col ">
                 <div className="flex items-center justify-between">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { toast } from "react-toastify";
 import { useRouter, useSearchParams } from "next/navigation";
 import { apiFetch } from "@/lib/api";
@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/components";
 import LoadingPage from "@/app/loading";
 
-export default function VerifyEmailPage() {
+function VerifyEmailContent() {
   const [loading, setLoading] = useState(false);
   const [resending, setResending] = useState(false);
   const [email, setEmail] = useState("");
@@ -195,5 +195,14 @@ export default function VerifyEmailPage() {
         </CardSection>
       </AuthCard>
     </AuthLayout>
+  );
+}
+
+
+export default function VerifyEmailPage() {
+  return (
+    <Suspense fallback={<LoadingPage />}>
+      <VerifyEmailContent />
+    </Suspense>
   );
 }

@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
-import { useRouter } from "next/navigation";
-import { apiFetch } from "@/lib/api";
+import { Suspense, useState, useEffect, useRef, useCallback } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { apiFetch, extractErrorMessage } from "@/lib/api";
 import { toast } from "react-toastify";
-import { Mail, Lock } from "lucide-react";
+import { Mail, Lock, AlertCircle } from "lucide-react";
 import {
   AuthLayout,
   AuthCard,
@@ -20,76 +20,79 @@ import {
   CardSection,
   FormContainer,
 } from "@/components/ui/components";
-import BrandLogo from "@/components/ui/logo";
 import { useAuth } from "@/context/AuthProvider";
-import { getUserProfile, getUserProfileFromLocalStorage } from "@/lib/auth";
+import { getUserProfile } from "@/lib/auth";
+import { getReturnUrl, clearReturnUrl } from "@/lib/redirect";
+import LoadingPage from "@/app/loading";
 
-export default function LoginPage() {
+function LoginContent() {
   const [form, setForm] = useState({ email: "", password: "" });
   const [showPassword, setShowPassword] = useState(false);
   const [verifyEmail, setVerifyEmail] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
   const [loading, setLoading] = useState(false);
   const [googleReady, setGoogleReady] = useState(false);
+
   const { user, setUser } = useAuth();
   const googleButtonRef = useRef(null);
   const router = useRouter();
+  const searchParams = useSearchParams();
 
-  // Redirect already-logged-in users away from login page
-  useEffect(() => {
-    if (user) router.replace("/");
-  }, [user, router]);
+  const returnUrl = getReturnUrl(searchParams, "/tools");
 
-  // Detect Google script load
+  // Redirect already-logged-in users back to their last page
   useEffect(() => {
-    if (window.google) {
+    if (user) {
+      clearReturnUrl();
+      router.replace(returnUrl);
+    }
+  }, [user, router, returnUrl]);
+
+  const completeLogin = useCallback(
+    async (data) => {
+      localStorage.setItem("resumeai-accessToken", data.accessToken);
+      localStorage.setItem("resumeai-refreshToken", data.refreshToken);
+
+      const profile = await getUserProfile();
+      if (profile) {
+        setUser(profile);
+      }
+
+      const target = getReturnUrl(searchParams, "/tools");
+      clearReturnUrl();
+      router.replace(target);
+    },
+    [setUser, searchParams, router],
+  );
+
+  // Detect Google GSI script cleanly with bounded timeout (10s max)
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (window.google?.accounts?.id) {
       setGoogleReady(true);
       return;
     }
 
-    function handleLoaded() {
-      setGoogleReady(true);
-    }
-
-    window.addEventListener("google-gsi-loaded", handleLoaded);
-    return () => window.removeEventListener("google-gsi-loaded", handleLoaded);
-  }, []);
-
-  async function onLogin(data) {
-    localStorage.setItem("resumeai-accessToken", data.accessToken);
-    localStorage.setItem("resumeai-refreshToken", data.refreshToken);
-
-    const user = await getUserProfile(); // <-- must await
-
-    if (user) {
-      setUser(user);
-    }
-
-    router.push("/");
-  }
-
-  useEffect(() => {
-    let interval;
-
-    function checkGoogle() {
+    let elapsed = 0;
+    const interval = setInterval(() => {
+      elapsed += 150;
       if (window.google?.accounts?.id) {
         setGoogleReady(true);
         clearInterval(interval);
+      } else if (elapsed >= 10_000) {
+        clearInterval(interval);
       }
-    }
-
-    checkGoogle();
-    interval = setInterval(checkGoogle, 100);
+    }, 150);
 
     return () => clearInterval(interval);
   }, []);
 
-  // Google Login Handler
   const handleGoogleResponse = useCallback(
     async (response) => {
+      setErrorMsg("");
+      setVerifyEmail(false);
       try {
         setLoading(true);
-        // toast.info("Signing in with Google...");
-
         const res = await apiFetch("/auth/google-login", {
           method: "POST",
           body: JSON.stringify({
@@ -97,104 +100,96 @@ export default function LoginPage() {
           }),
         });
 
-        const data = await res.json();
-
         if (!res.ok) {
-          toast.error(data.message || "Google login failed");
+          const msg = await extractErrorMessage(res, "Google sign-in failed. Please try again.");
+          setErrorMsg(msg);
+          toast.error(msg);
           return;
         }
 
+        const data = await res.json();
         if (!data.accessToken || !data.refreshToken) {
-          toast.error("Invalid server response");
+          const msg = "Unexpected sign-in response. Please try again.";
+          setErrorMsg(msg);
+          toast.error(msg);
           return;
         }
 
-        onLogin(data);
-      } catch (err) {
-        toast.error("Google login failed");
+        toast.success("Welcome back!");
+        await completeLogin(data);
+      } catch {
+        const msg = "Unable to connect to the server. Please check your connection.";
+        setErrorMsg(msg);
+        toast.error(msg);
       } finally {
         setLoading(false);
       }
     },
-    [router],
+    [completeLogin],
   );
 
-  // Initialize Google button
   useEffect(() => {
     if (!googleReady || !googleButtonRef.current) return;
     if (googleButtonRef.current.childNodes.length > 0) return;
 
     try {
-      google.accounts.id.initialize({
+      window.google.accounts.id.initialize({
         client_id: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID,
         callback: handleGoogleResponse,
       });
 
-      google.accounts.id.renderButton(googleButtonRef.current, {
+      window.google.accounts.id.renderButton(googleButtonRef.current, {
         theme: "outline",
         size: "large",
         text: "continue_with",
-        logo_alignment: "center",
-        shape: "pill",
+        shape: "rectangular",
+        width: googleButtonRef.current.offsetWidth || 340,
       });
-    } catch (err) {
-      console.error("Google init failed:", err);
+    } catch {
+      // GSI unavailable
     }
   }, [googleReady, handleGoogleResponse]);
 
-  // Standard login
   async function handleSubmit(e) {
     e.preventDefault();
+    setErrorMsg("");
+    setVerifyEmail(false);
 
-    const email = form.email.trim().toLowerCase();
-    const password = form.password.trim();
-
-    if (!email || !password) {
-      toast.error("Please fill in all fields");
+    if (!form.email.trim() || !form.password) {
+      setErrorMsg("Please enter both your email and password.");
       return;
     }
 
     setLoading(true);
-
     try {
       const res = await apiFetch("/auth/login", {
         method: "POST",
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({
+          email: form.email.trim().toLowerCase(),
+          password: form.password,
+        }),
       });
 
-      const data = await res.json();
-
-      if (res.status === 403) {
-        toast.error("Email not verified. Please verify first.");
-        setVerifyEmail(true);
-        return;
-      }
-
       if (!res.ok) {
-        toast.error("Invalid email or password");
+        const msg = await extractErrorMessage(res, "Invalid email or password.");
+        if (res.status === 403 && msg.toLowerCase().includes("verify")) {
+          setVerifyEmail(true);
+        }
+        setErrorMsg(msg);
+        toast.error(msg);
         return;
       }
 
-      // if (!res.ok) {
-      //   toast.error(data.error || "Login failed");
-      //   return;
-      // }
-
-      if (!data.accessToken || !data.refreshToken) {
-        toast.error("Invalid server response");
-        return;
-      }
-
-      onLogin(data);
+      const data = await res.json();
+      toast.success("Signed in successfully!");
+      await completeLogin(data);
     } catch {
-      toast.error("Something went wrong!");
+      const msg = "Unable to connect to the server. Please try again.";
+      setErrorMsg(msg);
+      toast.error(msg);
     } finally {
       setLoading(false);
     }
-  }
-
-  function goToVerify() {
-    router.push(`/verify-email?email=${encodeURIComponent(form.email)}`);
   }
 
   return (
@@ -202,94 +197,114 @@ export default function LoginPage() {
       <AuthCard>
         <CardSection>
           <AuthHeader
-            title="Welcome Back 👋"
-            subtitle={
-              <div className="flex items-center justify-center gap-2">
-                Sign in to continue to
-                <BrandLogo size="xs" titleOnly={true} showSubtitle={false} />
-              </div>
-            }
+            title="Welcome back"
+            subtitle="Sign in to continue your work with unlimited access."
           />
+
+          {errorMsg && (
+            <div className="mb-5">
+              <Alert
+                type="error"
+                message={errorMsg}
+                icon={<AlertCircle className="w-4 h-4 shrink-0" />}
+              />
+            </div>
+          )}
+
+          {verifyEmail && (
+            <div className="mb-5">
+              <SecondaryButton
+                onClick={() =>
+                  router.push(
+                    `/verify-email?email=${encodeURIComponent(form.email.trim().toLowerCase())}`,
+                  )
+                }
+              >
+                Verify Your Email Address
+              </SecondaryButton>
+            </div>
+          )}
 
           <FormContainer onSubmit={handleSubmit}>
             <InputField
               label="Email Address"
               type="email"
               value={form.email}
-              onChange={(e) =>
-                setForm({ ...form, email: e.target.value.trim() })
-              }
+              onChange={(e) => {
+                setForm({ ...form, email: e.target.value });
+                if (errorMsg) setErrorMsg("");
+              }}
               placeholder="you@example.com"
               required
               disabled={loading}
               autoComplete="email"
               id="email"
-              icon={<Mail className="w-5 h-5" />}
-              variant="secondary"
+              icon={<Mail className="w-4 h-4" />}
             />
 
-            <PasswordInput
-              label="Password"
-              value={form.password}
-              onChange={(e) => setForm({ ...form, password: e.target.value })}
-              placeholder="Enter your password"
-              required
-              disabled={loading}
-              showPassword={showPassword}
-              onTogglePassword={() => setShowPassword(!showPassword)}
-              id="password"
-              variant="secondary"
-            />
-
-            <div className="flex justify-end">
-              <button
-                type="button"
-                onClick={() => router.push("/forgot-password")}
-                className="text-sm text-purple-600 hover:text-purple-700 font-medium hover:underline"
-              >
-                Forgot Password?
-              </button>
+            <div className="space-y-1.5">
+              <PasswordInput
+                label="Password"
+                value={form.password}
+                onChange={(e) => {
+                  setForm({ ...form, password: e.target.value });
+                  if (errorMsg) setErrorMsg("");
+                }}
+                placeholder="Enter your password"
+                required
+                disabled={loading}
+                showPassword={showPassword}
+                onTogglePassword={() => setShowPassword((v) => !v)}
+                id="password"
+              />
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => router.push("/forgot-password")}
+                  className="text-xs font-semibold text-purple-600 hover:text-purple-700 transition-colors"
+                >
+                  Forgot password?
+                </button>
+              </div>
             </div>
 
             <PrimaryButton type="submit" loading={loading} disabled={loading}>
-              {loading ? "Signing in" : "Sign In"}
+              {loading ? "Signing in..." : "Sign In"}
             </PrimaryButton>
-
-            {verifyEmail && (
-              <Alert
-                type="warning"
-                message="Please verify your email address before signing in."
-                icon={<Mail className="w-5 h-5" />}
-              />
-            )}
-
-            {verifyEmail && (
-              <SecondaryButton
-                onClick={goToVerify}
-                disabled={loading}
-                className="bg-yellow-50 border-yellow-300 text-yellow-700 hover:bg-yellow-100"
-              >
-                Verify Account
-              </SecondaryButton>
-            )}
           </FormContainer>
 
           <Divider text="or continue with" />
 
-          <GoogleSignInButton
-            buttonRef={googleButtonRef}
-            isReady={googleReady}
-          />
-
-          <div className="mt-6 space-y-2">
-            <LinkText
-              text="Don't have an account?"
-              linkText="Register here"
-              href="/register"
-            />
+          <div className="flex justify-center">
+            <div ref={googleButtonRef} className="w-full flex justify-center min-h-[44px]" />
           </div>
+
+          <p className="text-center text-sm text-gray-600 mt-6">
+            Don&apos;t have an account?{" "}
+            <button
+              type="button"
+              onClick={() =>
+                router.push(
+                  returnUrl && returnUrl !== "/tools"
+                    ? `/register?next=${encodeURIComponent(returnUrl)}`
+                    : "/register",
+                )
+              }
+              className="font-semibold text-purple-600 hover:text-purple-700 transition-colors"
+            >
+              Create one free
+            </button>
+          </p>
         </CardSection>
       </AuthCard>
     </AuthLayout>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<LoadingPage />}>
+      <LoginContent />
+    </Suspense>
   );
 }

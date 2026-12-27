@@ -12,6 +12,7 @@
 // =============================================================================
 
 import { useState, useRef, useCallback, useEffect } from "react";
+import { useBodyScrollLock } from "@/hooks/useBodyScrollLock";
 import { motion as Motion, AnimatePresence } from "framer-motion";
 import { X, Save, Loader2, AlertCircle, CheckCircle } from "lucide-react";
 import { apiFetch } from "@/lib/api";
@@ -20,6 +21,7 @@ import { GoogleSignInButton, Divider } from "@/components/ui/components";
 const TAB = { LOGIN: "login", SIGNUP: "signup" };
 
 export default function AuthGateModal({ onSuccess, onClose }) {
+  useBodyScrollLock(true, onClose);
   const [tab, setTab] = useState(TAB.LOGIN);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");

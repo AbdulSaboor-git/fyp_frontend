@@ -1,31 +1,24 @@
 "use client";
 
-// =============================================================================
-// src/app/(protected)/layout.js
-//
-// Guards all routes under (protected): /home, /profile, /view-resume, etc.
-// Tools have been moved to (public)/tools and are NOT guarded here.
-//
-// If no valid token → redirect to /login.
-// =============================================================================
-
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
+import { buildAuthUrl } from "@/lib/redirect";
 import LoadingPage from "@/app/loading";
 
 export default function ProtectedLayout({ children }) {
   const router = useRouter();
+  const pathname = usePathname();
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
     const user = getCurrentUser();
     if (!user) {
-      router.replace("/login");
+      router.replace(buildAuthUrl("/login", pathname));
     } else {
       setReady(true);
     }
-  }, [router]);
+  }, [router, pathname]);
 
   if (!ready) return <LoadingPage />;
 

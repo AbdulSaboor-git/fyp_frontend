@@ -118,7 +118,7 @@ export default function SetupPage() {
           transition={{ delay: 0.15, duration: 0.5 }}
         >
           <button
-            onClick={() => router.push("/tools/optimize-resume/history")}
+            onClick={() => router.push("/tools/optimize-resume/saved")}
             className="w-full bg-white rounded-2xl border border-gray-200 shadow-xs p-5 hover:shadow-sm hover:border-gray-300 transition-all duration-200 text-left group"
           >
             <div className="flex items-start justify-between gap-4">

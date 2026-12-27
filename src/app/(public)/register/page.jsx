@@ -1,10 +1,10 @@
 "use client";
 
-import { apiFetch } from "@/lib/api";
-import { useState, useEffect } from "react";
+import { Suspense, useState, useEffect } from "react";
+import { apiFetch, extractErrorMessage } from "@/lib/api";
 import { toast } from "react-toastify";
-import { useRouter } from "next/navigation";
-import { Mail, User, Lock } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Mail, User, AlertCircle } from "lucide-react";
 import {
   AuthLayout,
   AuthCard,
@@ -12,22 +12,27 @@ import {
   InputField,
   PasswordInput,
   PrimaryButton,
-  LinkText,
   CardSection,
   Alert,
   FormContainer,
 } from "@/components/ui/components";
-import BrandLogo from "@/components/ui/logo";
 import { useAuth } from "@/context/AuthProvider";
+import { getReturnUrl, clearReturnUrl } from "@/lib/redirect";
+import LoadingPage from "@/app/loading";
 
-export default function SignupPage() {
+function RegisterContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { user } = useAuth();
+  const returnUrl = getReturnUrl(searchParams, "/tools");
 
-  // Redirect already-logged-in users
   useEffect(() => {
-    if (user) router.replace("/");
-  }, [user, router]);
+    if (user) {
+      clearReturnUrl();
+      router.replace(returnUrl);
+    }
+  }, [user, router, returnUrl]);
+
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -38,57 +43,52 @@ export default function SignupPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [errors, setErrors] = useState({});
+  const [serverError, setServerError] = useState("");
 
   const validateForm = () => {
     const newErrors = {};
-
+    if (!form.name.trim()) newErrors.name = "Full name is required.";
+    if (!form.email.trim()) newErrors.email = "Email address is required.";
     if (form.password.length < 8) {
-      newErrors.password = "Password must be at least 8 characters";
+      newErrors.password = "Password must be at least 8 characters.";
     }
-
     if (form.password !== form.confirmPassword) {
-      newErrors.confirmPassword = "Passwords do not match";
+      newErrors.confirmPassword = "Passwords do not match.";
     }
-
-    if (!form.name.trim()) {
-      newErrors.name = "Name is required";
-    }
-
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
   async function handleSubmit(e) {
     e.preventDefault();
+    setServerError("");
 
-    if (!validateForm()) {
-      return;
-    }
+    if (!validateForm()) return;
 
     setLoading(true);
     try {
       const res = await apiFetch("/auth/signup", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: form.name.trim(),
           email: form.email.trim().toLowerCase(),
           password: form.password,
         }),
       });
-      const data = await res.json();
 
       if (res.ok) {
-        toast.success("Account created successfully!");
+        toast.success("Account created! Please check your email to verify.");
         setForm({ name: "", email: "", password: "", confirmPassword: "" });
-        setTimeout(() => {
-          router.push("/account-created?success=true");
-        }, 100);
+        router.push("/account-created?success=true");
       } else {
-        toast.error(data.message || "Failed to sign up.");
+        const msg = await extractErrorMessage(res, "Could not create account. Please try again.");
+        setServerError(msg);
+        toast.error(msg);
       }
     } catch {
-      toast.error("Unable to connect to the server. Please try again.");
+      const msg = "Unable to connect to the server. Please try again.";
+      setServerError(msg);
+      toast.error(msg);
     } finally {
       setLoading(false);
     }
@@ -99,14 +99,19 @@ export default function SignupPage() {
       <AuthCard>
         <CardSection>
           <AuthHeader
-            title="Create an Account"
-            subtitle={
-              <div className="">
-                Join thousands of job seekers using
-                <BrandLogo size="xs" titleOnly={true} showSubtitle={false} />
-              </div>
-            }
+            title="Create your account"
+            subtitle="Get free unlimited access to all Resume AI tools."
           />
+
+          {serverError && (
+            <div className="mb-5">
+              <Alert
+                type="error"
+                message={serverError}
+                icon={<AlertCircle className="w-4 h-4 shrink-0" />}
+              />
+            </div>
+          )}
 
           <FormContainer onSubmit={handleSubmit}>
             <InputField
@@ -116,15 +121,15 @@ export default function SignupPage() {
               onChange={(e) => {
                 setForm({ ...form, name: e.target.value });
                 setErrors({ ...errors, name: "" });
+                setServerError("");
               }}
-              placeholder="John Doe"
+              placeholder="Jane Doe"
               required
               disabled={loading}
               autoComplete="name"
               id="name"
-              icon={<User className="w-5 h-5" />}
+              icon={<User className="w-4 h-4" />}
               error={errors.name}
-              variant="secondary"
             />
 
             <InputField
@@ -132,17 +137,17 @@ export default function SignupPage() {
               type="email"
               value={form.email}
               onChange={(e) => {
-                setForm({ ...form, email: e.target.value.trim() });
+                setForm({ ...form, email: e.target.value });
                 setErrors({ ...errors, email: "" });
+                setServerError("");
               }}
               placeholder="you@example.com"
               required
               disabled={loading}
               autoComplete="email"
               id="email"
-              icon={<Mail className="w-5 h-5" />}
+              icon={<Mail className="w-4 h-4" />}
               error={errors.email}
-              variant="secondary"
             />
 
             <PasswordInput
@@ -152,14 +157,13 @@ export default function SignupPage() {
                 setForm({ ...form, password: e.target.value });
                 setErrors({ ...errors, password: "" });
               }}
-              placeholder="Create a strong password"
+              placeholder="At least 8 characters"
               required
               disabled={loading}
               showPassword={showPassword}
-              onTogglePassword={() => setShowPassword(!showPassword)}
+              onTogglePassword={() => setShowPassword((v) => !v)}
               id="password"
               error={errors.password}
-              variant="secondary"
             />
 
             <PasswordInput
@@ -173,40 +177,42 @@ export default function SignupPage() {
               required
               disabled={loading}
               showPassword={showConfirmPassword}
-              onTogglePassword={() =>
-                setShowConfirmPassword(!showConfirmPassword)
-              }
+              onTogglePassword={() => setShowConfirmPassword((v) => !v)}
               id="confirmPassword"
               error={errors.confirmPassword}
-              variant="secondary"
             />
 
-            {/* {form.password && form.password.length < 8 && (
-              <Alert
-                type="info"
-                message="Password must be at least 8 characters long"
-              />
-            )} */}
-
-            <PrimaryButton
-              type="submit"
-              loading={loading}
-              disabled={loading}
-              className="mt-6"
-            >
-              {loading ? "Creating Account..." : "Create Account"}
+            <PrimaryButton type="submit" loading={loading} disabled={loading}>
+              {loading ? "Creating account..." : "Create Free Account"}
             </PrimaryButton>
           </FormContainer>
 
-          <div className="mt-6">
-            <LinkText
-              text="Already have an account?"
-              linkText="Sign in here"
-              href="/login"
-            />
-          </div>
+          <p className="text-center text-sm text-gray-600 mt-6">
+            Already have an account?{" "}
+            <button
+              type="button"
+              onClick={() =>
+                router.push(
+                  returnUrl && returnUrl !== "/tools"
+                    ? `/login?next=${encodeURIComponent(returnUrl)}`
+                    : "/login",
+                )
+              }
+              className="font-semibold text-purple-600 hover:text-purple-700 transition-colors"
+            >
+              Sign in
+            </button>
+          </p>
         </CardSection>
       </AuthCard>
     </AuthLayout>
+  );
+}
+
+export default function SignupPage() {
+  return (
+    <Suspense fallback={<LoadingPage />}>
+      <RegisterContent />
+    </Suspense>
   );
 }

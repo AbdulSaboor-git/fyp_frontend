@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="resumeai-grad" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#9333EA"/>
+      <stop offset="100%" stop-color="#DB2777"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#resumeai-grad)"/>
+  <g stroke="#FFFFFF" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M196 116H284L356 188V364C356 381.673 341.673 396 324 396H196C178.327 396 164 381.673 164 364V148C164 130.327 178.327 116 196 116Z"/>
+    <path d="M284 116V188H356"/>
+    <line x1="212" y1="256" x2="308" y2="256"/>
+    <line x1="212" y1="312" x2="308" y2="312"/>
+    <line x1="212" y1="200" x2="244" y2="200"/>
+  </g>
+</svg>

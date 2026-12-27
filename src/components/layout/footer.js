@@ -1,5 +1,5 @@
 "use client";
-import { FileText } from "lucide-react";
+import { BrandLogoMark } from "@/components/ui/logo";
 import { useRouter } from "next/navigation";
 
 export default function Footer() {
@@ -42,9 +42,7 @@ export default function Footer() {
           {/* Brand */}
           <div className="col-span-2 sm:col-span-1">
             <button onClick={() => router.push("/")} className="flex items-center gap-2.5 mb-3">
-              <div className="w-8 h-8 rounded-lg bg-purple-600 flex items-center justify-center">
-                <FileText className="text-white w-4 h-4" />
-              </div>
+              <BrandLogoMark className="w-8 h-8" />
               <span className="text-white font-bold text-base">Resume AI</span>
             </button>
             <p className="text-sm text-gray-500 leading-relaxed max-w-[200px]">

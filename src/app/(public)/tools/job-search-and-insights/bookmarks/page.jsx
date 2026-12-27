@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
+import { useBodyScrollLock } from "@/hooks/useBodyScrollLock";
 import { useRouter } from "next/navigation";
 import { motion as Motion, AnimatePresence } from "framer-motion";
 import {
@@ -544,6 +545,7 @@ export default function BookmarksPage() {
   // UI state
   const [jobs, setJobs] = useState([]);
   const [selectedJob, setSelectedJob] = useState(null);
+  useBodyScrollLock(Boolean(selectedJob) && typeof window !== "undefined" && window.innerWidth < 1024, () => setSelectedJob(null));
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [sortBy, setSortBy] = useState("savedAt");

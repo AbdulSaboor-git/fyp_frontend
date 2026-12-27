@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect, useCallback } from "react";
+import { useBodyScrollLock } from "@/hooks/useBodyScrollLock";
 import { useReactToPrint } from "react-to-print";
 import { motion as Motion, AnimatePresence } from "framer-motion";
 import {
@@ -41,6 +42,7 @@ import TemplateSelectorModal from "../../_shared/components/templateSelectorModa
 // BulkEditModal
 // =============================================================================
 function BulkEditModal({ item, globalTemplate, onSave, onClose }) {
+  useBodyScrollLock(true, onClose);
   const [localTemplate, setLocalTemplate] = useState(
     item.templateOverride || globalTemplate,
   );

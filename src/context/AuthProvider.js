@@ -9,10 +9,8 @@ export function AuthProvider({ children }) {
   const [user, _setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // wrapper that syncs localStorage
   const setUser = (newUser) => {
     _setUser(newUser);
-
     if (newUser) {
       localStorage.setItem("resumeai-userProfile", JSON.stringify(newUser));
     } else {
@@ -30,8 +28,14 @@ export function AuthProvider({ children }) {
       }
     });
 
+    const onSessionInvalid = () => {
+      if (mounted) _setUser(null);
+    };
+    window.addEventListener("resumeai:session-invalid", onSessionInvalid);
+
     return () => {
       mounted = false;
+      window.removeEventListener("resumeai:session-invalid", onSessionInvalid);
     };
   }, []);
 

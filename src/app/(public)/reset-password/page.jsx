@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { apiFetch } from "@/lib/api";
 import { useSearchParams, useRouter } from "next/navigation";
 import { toast } from "react-toastify";
@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/components";
 import LoadingPage from "@/app/loading";
 
-export default function ResetPassword() {
+function ResetPasswordContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
 
@@ -190,5 +190,14 @@ export default function ResetPassword() {
         </CardSection>
       </AuthCard>
     </AuthLayout>
+  );
+}
+
+
+export default function ResetPassword() {
+  return (
+    <Suspense fallback={<LoadingPage />}>
+      <ResetPasswordContent />
+    </Suspense>
   );
 }

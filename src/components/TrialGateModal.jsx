@@ -14,12 +14,15 @@ import { useRouter } from "next/navigation";
 import { motion as Motion, AnimatePresence } from "framer-motion";
 import { Lock, Layers, ArrowRight, X, CheckCircle2, BookmarkCheck } from "lucide-react";
 import { TOOLS_COUNT } from "@/lib/toolsRegistry";
+import { buildAuthUrl } from "@/lib/redirect";
+import { useBodyScrollLock } from "@/hooks/useBodyScrollLock";
 
 export default function TrialGateModal({ toolName, requiresLogin = false, onClose }) {
   const router = useRouter();
 
-  const handleLogin = () => router.push("/login");
-  const handleRegister = () => router.push("/register");
+  useBodyScrollLock(true, onClose);
+  const handleLogin = () => router.push(buildAuthUrl("/login"));
+  const handleRegister = () => router.push(buildAuthUrl("/register"));
 
   return (
     <Motion.div
