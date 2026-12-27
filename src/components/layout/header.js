@@ -80,8 +80,12 @@ export default function Header() {
             aria-label="Resume AI Home"
             className="focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 rounded-xl"
           >
-            <BrandLogo className="hidden md:inline-flex" />
-            <BrandLogo size="sm" className="md:hidden" />
+            <span className="hidden md:inline-flex">
+              <BrandLogo />
+            </span>
+            <span className="inline-flex md:hidden">
+              <BrandLogo size="sm" />
+            </span>
           </button>
 
           {/* Desktop Navigation */}
