@@ -35,7 +35,7 @@ import { StepIndicator } from "../setup/page";
 // Using the exact same parsedJD for both before/after guarantees consistency.
 // ---------------------------------------------------------------------------
 async function fetchATSScore(resumeData, parsedJD = null) {
-  const res = await apiFetch("/ats/score", {
+  const res = await apiFetch("/optimize/score", {
     method: "POST",
     body: JSON.stringify({ resumeData, parsedJD }),
   });

@@ -160,15 +160,23 @@ export default function ResultsPage() {
     }
   }, [savedResumeId, editor.resumeData, selectedTemplate, saveResume, updateResume, setSavedResumeId]);
 
+  const [exporting, setExporting] = useState(false);
+
   const handleExportPdf = useCallback(async () => {
-    const name = editor.resumeData?.contact?.name || "Optimised_Resume";
-    await exportResumePdf([{
-      id: savedResumeId || "optimised",
-      resumeData: editor.resumeData,
-      templateId: selectedTemplate,
-      fileName: `${name}_Optimised`,
-    }]);
-  }, [editor.resumeData, selectedTemplate, savedResumeId]);
+    if (exporting) return;
+    setExporting(true);
+    try {
+      const name = editor.resumeData?.contact?.name || "Optimised_Resume";
+      await exportResumePdf([{
+        id: savedResumeId || "optimised",
+        resumeData: editor.resumeData,
+        templateId: selectedTemplate,
+        fileName: `${name}_Optimised`,
+      }]);
+    } finally {
+      setExporting(false);
+    }
+  }, [exporting, editor.resumeData, selectedTemplate, savedResumeId]);
 
   const handleNew = useCallback(() => {
     resetAll();
@@ -221,6 +229,7 @@ export default function ResultsPage() {
           onExportPdf={handleExportPdf}
           onNew={handleNew}
           saving={saving}
+          exporting={exporting}
           isSaved={!!savedResumeId}
         />
 

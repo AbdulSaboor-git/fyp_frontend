@@ -16,6 +16,7 @@
 // =============================================================================
 
 import { useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { AnimatePresence, motion as Motion } from "framer-motion";
 import {
   Upload,
@@ -27,6 +28,8 @@ import {
   FileText,
 } from "lucide-react";
 import { apiFetch } from "@/lib/api";
+import { useToolGate, getToolIdFromPathname, TOOL_LABELS } from "@/hooks/useToolGate";
+import TrialGateModal from "@/components/TrialGateModal";
 import { normalizeParserOutput } from "../constants/schema";
 const ALLOWED_EXTS = /\.(pdf|docx)$/i;
 
@@ -45,8 +48,8 @@ const validateFile = (f) => {
   if (!ALLOWED_TYPES.includes(f.type) && !f.name.match(/\.(pdf|docx)$/i)) {
     return "Only PDF and DOCX files are supported.";
   }
-  if (f.size > 5 * 1024 * 1024) {
-    return "File must be under 5 MB.";
+  if (f.size > 4 * 1024 * 1024) {
+    return "File must be under 4 MB.";
   }
   return null;
 };
@@ -70,6 +73,9 @@ export default function ResumeImportDropzone({
   selectedFiles = [],
   setSelectedFiles,
 }) {
+  const pathname = usePathname();
+  const toolId = getToolIdFromPathname(pathname);
+  const { canUse, openGate, closeGate, gateBlocked, requiresLogin } = useToolGate(toolId);
   const fileInputRef = useRef(null);
   const [dragOver, setDragOver] = useState(false);
   const [file, setFile] = useState(null);
@@ -86,8 +92,8 @@ export default function ResumeImportDropzone({
         errors.push(`${f.name}: Only PDF and DOCX files are supported.`);
         continue;
       }
-      if (f.size > 5 * 1024 * 1024) {
-        errors.push(`${f.name}: File must be under 5 MB.`);
+      if (f.size > 4 * 1024 * 1024) {
+        errors.push(`${f.name}: File must be under 4 MB.`);
         continue;
       }
       valid.push(f);
@@ -142,6 +148,12 @@ export default function ResumeImportDropzone({
   const handleParse = async () => {
     if (!file || disabled) return;
 
+    // Smart pre-parse check: never upload or parse if login is required or this tool's limit is reached
+    if (toolId && !canUse()) {
+      openGate();
+      return;
+    }
+
     setStatusWithCallback(DROPZONE_STATUS.PARSING);
     setErrorMsg("");
     setConfidence(null);
@@ -150,10 +162,28 @@ export default function ResumeImportDropzone({
       const formData = new FormData();
       formData.append("resume", file);
 
-      const res = await apiFetch("/resume/parse", {
+      const parseUrl = toolId
+        ? `/resume/parse?tool=${encodeURIComponent(toolId)}`
+        : "/resume/parse";
+      const res = await apiFetch(parseUrl, {
         method: "POST",
         body: formData,
       });
+
+      if (res.status === 416 || res.status === 401 || res.status === 429) {
+        let errData = {};
+        try { errData = await res.json(); } catch {}
+        const msg =
+          errData.message ||
+          (res.status === 429
+            ? "You've reached the free guest limit for this tool. Sign in to continue."
+            : "Please sign in to use this tool.");
+        setStatusWithCallback(DROPZONE_STATUS.IDLE);
+        setErrorMsg(msg);
+        onError?.(msg);
+        openGate();
+        return;
+      }
 
       const data = await res.json();
 
@@ -202,6 +232,15 @@ export default function ResumeImportDropzone({
 
   return (
     <div className="space-y-3 ">
+      <AnimatePresence>
+        {gateBlocked && (
+          <TrialGateModal
+            toolName={TOOL_LABELS[toolId] || "this tool"}
+            requiresLogin={requiresLogin}
+            onClose={closeGate}
+          />
+        )}
+      </AnimatePresence>
       <div className="flex gap-2 items-center justify-between">
         {label && (
           <p className="text-sm font-semibold text-gray-700">{label}</p>

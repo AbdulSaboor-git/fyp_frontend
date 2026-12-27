@@ -1,10 +1,13 @@
 // =============================================================================
 // exportResumePdf.js — Shared PDF export utility
 //
-// Calls /api/resume/export-batch with a single resume.
-// Returns the PDF as a file download.
-// Used by: builder, single parser, bulk parser (per-card export).
+// Calls /api/resume/export-batch with one or more resumes.
+// Prevents duplicate concurrent calls, surfaces cooldown/error toasts,
+// and delays URL.revokeObjectURL so Chrome never truncates/corrupts downloads.
 // =============================================================================
+import { toast } from "react-toastify";
+
+let _exportInFlight = false;
 
 /**
  * Export one or more resumes as a PDF (single) or ZIP (multiple) download.
@@ -14,33 +17,54 @@
  */
 export async function exportResumePdf(resumes) {
   if (!resumes?.length) return { ok: false, error: "No resumes to export." };
+  if (_exportInFlight) {
+    return { ok: false, error: "An export is already in progress." };
+  }
 
+  _exportInFlight = true;
   const accessToken =
     typeof window !== "undefined"
       ? localStorage.getItem("resumeai-accessToken")
       : null;
 
-  let res;
   try {
-    res = await fetch("/api/resume/export-batch", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
-      },
-      body: JSON.stringify({ resumes }),
-    });
-  } catch (err) {
-    return { ok: false, error: "Network error. Please try again." };
-  }
+    let res;
+    try {
+      res = await fetch("/api/resume/export-batch", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+        },
+        body: JSON.stringify({ resumes }),
+      });
+    } catch {
+      const msg = "Network error while exporting PDF. Please try again.";
+      toast.error(msg);
+      return { ok: false, error: msg };
+    }
 
-  if (!res.ok) {
-    const body = await res.json().catch(() => ({}));
-    return { ok: false, error: body.error || `Export failed (${res.status})` };
-  }
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({}));
+      const msg = body.error || `Export failed (${res.status})`;
+      toast.error(msg);
+      return { ok: false, error: msg };
+    }
 
-  try {
+    const contentType = res.headers.get("content-type") || "";
+    if (!contentType.includes("application/pdf") && !contentType.includes("application/zip")) {
+      const msg = "Unexpected export response. Please try again.";
+      toast.error(msg);
+      return { ok: false, error: msg };
+    }
+
     const blob = await res.blob();
+    if (!blob || blob.size < 100) {
+      const msg = "Generated file was empty. Please try again.";
+      toast.error(msg);
+      return { ok: false, error: msg };
+    }
+
     const isSingle = resumes.length === 1;
     const defaultName = resumes[0]?.fileName
       ? resumes[0].fileName.replace(/\.pdf$/i, "")
@@ -55,13 +79,20 @@ export async function exportResumePdf(resumes) {
     const a = document.createElement("a");
     a.href = url;
     a.download = downloadName;
+    a.style.display = "none";
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+
+    // Delay revoking blob URL so browser finishes streaming the file to disk
+    setTimeout(() => URL.revokeObjectURL(url), 10_000);
 
     return { ok: true };
-  } catch (err) {
-    return { ok: false, error: "Failed to trigger download." };
+  } catch {
+    const msg = "Failed to trigger download.";
+    toast.error(msg);
+    return { ok: false, error: msg };
+  } finally {
+    _exportInFlight = false;
   }
 }

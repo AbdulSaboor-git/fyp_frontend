@@ -275,7 +275,7 @@ export default function AuthGateModal({ onSuccess, onClose }) {
                     setLoginForm((p) => ({ ...p, email: e.target.value }))
                   }
                   placeholder="you@example.com"
-                  className="w-full px-4 py-2.5 rounded-xl border-2 border-gray-200 focus:border-purple-500 focus:ring-2 focus:ring-purple-100 outline-none transition-all text-sm"
+                  className="w-full px-4 py-2.5 rounded-xl border-2 border-gray-200 bg-white text-gray-900 placeholder:text-gray-400 focus:border-purple-500 focus:ring-2 focus:ring-purple-100 outline-none transition-all text-sm"
                 />
               </div>
               <div>
@@ -290,7 +290,7 @@ export default function AuthGateModal({ onSuccess, onClose }) {
                     setLoginForm((p) => ({ ...p, password: e.target.value }))
                   }
                   placeholder="••••••••"
-                  className="w-full px-4 py-2.5 rounded-xl border-2 border-gray-200 focus:border-purple-500 focus:ring-2 focus:ring-purple-100 outline-none transition-all text-sm"
+                  className="w-full px-4 py-2.5 rounded-xl border-2 border-gray-200 bg-white text-gray-900 placeholder:text-gray-400 focus:border-purple-500 focus:ring-2 focus:ring-purple-100 outline-none transition-all text-sm"
                 />
               </div>
               <button
@@ -341,7 +341,7 @@ export default function AuthGateModal({ onSuccess, onClose }) {
                     setSignupForm((p) => ({ ...p, name: e.target.value }))
                   }
                   placeholder="Jane Doe"
-                  className="w-full px-4 py-2.5 rounded-xl border-2 border-gray-200 focus:border-purple-500 focus:ring-2 focus:ring-purple-100 outline-none transition-all text-sm"
+                  className="w-full px-4 py-2.5 rounded-xl border-2 border-gray-200 bg-white text-gray-900 placeholder:text-gray-400 focus:border-purple-500 focus:ring-2 focus:ring-purple-100 outline-none transition-all text-sm"
                 />
               </div>
               <div>
@@ -356,7 +356,7 @@ export default function AuthGateModal({ onSuccess, onClose }) {
                     setSignupForm((p) => ({ ...p, email: e.target.value }))
                   }
                   placeholder="you@example.com"
-                  className="w-full px-4 py-2.5 rounded-xl border-2 border-gray-200 focus:border-purple-500 focus:ring-2 focus:ring-purple-100 outline-none transition-all text-sm"
+                  className="w-full px-4 py-2.5 rounded-xl border-2 border-gray-200 bg-white text-gray-900 placeholder:text-gray-400 focus:border-purple-500 focus:ring-2 focus:ring-purple-100 outline-none transition-all text-sm"
                 />
               </div>
               <div>
@@ -372,7 +372,7 @@ export default function AuthGateModal({ onSuccess, onClose }) {
                     setSignupForm((p) => ({ ...p, password: e.target.value }))
                   }
                   placeholder="Min. 8 characters"
-                  className="w-full px-4 py-2.5 rounded-xl border-2 border-gray-200 focus:border-purple-500 focus:ring-2 focus:ring-purple-100 outline-none transition-all text-sm"
+                  className="w-full px-4 py-2.5 rounded-xl border-2 border-gray-200 bg-white text-gray-900 placeholder:text-gray-400 focus:border-purple-500 focus:ring-2 focus:ring-purple-100 outline-none transition-all text-sm"
                 />
               </div>
               <button

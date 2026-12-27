@@ -1,6 +1,6 @@
 {
   "functions": {
-    "app/api/resume/export-batch/route.js": {
+    "src/app/api/resume/export-batch/route.js": {
       "maxDuration": 60
     }
   }

@@ -65,7 +65,7 @@ export function useParseQueue() {
     const formData = new FormData();
     formData.append("resume", file);
 
-    const res = await apiFetch("/resume/parse", {
+    const res = await apiFetch("/resume/parse?tool=bulk-parser", {
       method: "POST",
       body: formData,
     });

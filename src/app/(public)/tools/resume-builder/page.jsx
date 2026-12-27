@@ -15,6 +15,7 @@ import { AnimatePresence } from "framer-motion";
 
 import { useToolGate } from "@/hooks/useToolGate";
 import TrialGateModal from "@/components/TrialGateModal";
+import ToolUsageBadge from "@/components/ToolUsageBadge";
 
 import ImportAndParseResume from "@/components/ui/import_and_parse_resume";
 import AutoBreadcrumb from "@/components/layout/autoBreadcrumb";
@@ -34,7 +35,7 @@ import { History } from "lucide-react";
 
 export default function ResumeBuilderSetupPage() {
   const router = useRouter();
-  const { gateBlocked, checkGate, closeGate } = useToolGate("resume-builder");
+  const { gateBlocked, checkGate, closeGate, usesLeft, GUEST_LIMIT } = useToolGate("resume-builder");
 
   const [selectedTemplate, setSelectedTemplate] = useState(DEFAULT_TEMPLATE_ID);
   const [showTemplateSelector, setShowTemplateSelector] = useState(false);
@@ -89,13 +90,16 @@ export default function ResumeBuilderSetupPage() {
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
               <AutoBreadcrumb />
 
-              <button
-                onClick={() => router.push("/tools/resume-builder/saved")}
+              <div className="flex items-center gap-3 self-start md:self-auto">
+                <ToolUsageBadge usesLeft={usesLeft} GUEST_LIMIT={GUEST_LIMIT} />
+                <button
+                  onClick={() => router.push("/tools/resume-builder/saved")}
                 className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium text-gray-600 hover:text-gray-800 hover:bg-white/60 border border-gray-200 transition-all self-start md:self-auto"
               >
                 <History className="w-4 h-4" />
                 Saved Resumes
-              </button>
+                </button>
+              </div>
             </div>
 
             {/* Template selector modal */}

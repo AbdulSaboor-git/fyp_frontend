@@ -32,6 +32,7 @@ export default function ResultsToolbar({
   onExportPdf,
   onNew,
   saving,
+  exporting,
   isSaved,
 }) {
   return (
@@ -117,10 +118,20 @@ export default function ResultsToolbar({
           {/* Export PDF */}
           <button
             onClick={onExportPdf}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition-all"
+            disabled={exporting}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            <Download className="w-3.5 h-3.5" />
-            Export PDF
+            {exporting ? (
+              <>
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                Exporting…
+              </>
+            ) : (
+              <>
+                <Download className="w-3.5 h-3.5" />
+                Export PDF
+              </>
+            )}
           </button>
 
           {/* New */}

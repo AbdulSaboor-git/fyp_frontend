@@ -15,7 +15,7 @@ import { motion as Motion, AnimatePresence } from "framer-motion";
 import { Lock, Layers, ArrowRight, X, CheckCircle2, BookmarkCheck } from "lucide-react";
 import { TOOLS_COUNT } from "@/lib/toolsRegistry";
 
-export default function TrialGateModal({ toolName, onClose }) {
+export default function TrialGateModal({ toolName, requiresLogin = false, onClose }) {
   const router = useRouter();
 
   const handleLogin = () => router.push("/login");
@@ -40,7 +40,7 @@ export default function TrialGateModal({ toolName, onClose }) {
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.93, y: 8 }}
         transition={{ type: "spring", stiffness: 320, damping: 28 }}
-        className="relative z-10 w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden"
+        className="relative z-10 w-full max-w-md bg-white text-gray-900 rounded-2xl shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -53,10 +53,12 @@ export default function TrialGateModal({ toolName, onClose }) {
               </div>
               <div>
                 <p className="text-gray-300 text-xs font-semibold uppercase tracking-wider mb-0.5">
-                  Free trial limit reached
+                  {requiresLogin ? "Account required" : "Free trial limit reached"}
                 </p>
                 <h2 className="font-bold text-lg leading-snug">
-                  You've used {toolName || "this tool"} 5 times
+                  {requiresLogin
+                    ? `Sign in to use ${toolName || "this tool"}`
+                    : `You've used ${toolName || "this tool"} 5 times`}
                 </h2>
               </div>
             </div>
@@ -69,27 +71,29 @@ export default function TrialGateModal({ toolName, onClose }) {
             </button>
           </div>
 
-          {/* Usage bar */}
-          <div className="relative mt-5">
-            <div className="flex justify-between text-xs text-gray-300 mb-1.5">
-              <span>Free uses</span>
-              <span>5 / 5 used</span>
+          {/* Usage bar (hidden for login-only tools) */}
+          {!requiresLogin && (
+            <div className="relative mt-5">
+              <div className="flex justify-between text-xs text-gray-300 mb-1.5">
+                <span>Free uses</span>
+                <span>5 / 5 used</span>
+              </div>
+              <div className="h-2 rounded-full bg-white/20 overflow-hidden">
+                <div className="h-full w-full rounded-full bg-white/70" />
+              </div>
             </div>
-            <div className="h-2 rounded-full bg-white/20 overflow-hidden">
-              <div className="h-full w-full rounded-full bg-white/70" />
-            </div>
-          </div>
+          )}
         </div>
 
         {/* Body */}
         <div className="px-6 py-5">
           <p className="text-gray-600 text-sm leading-relaxed mb-5">
             Create a free account to keep going — no credit card required. Free
-            accounts get{" "}
+            accounts currently get{" "}
             <span className="font-semibold text-gray-800">
-              20 uses per tool
+              unlimited access
             </span>{" "}
-            each month.
+            to all tools.
           </p>
 
           {/* Perks */}
@@ -97,7 +101,7 @@ export default function TrialGateModal({ toolName, onClose }) {
             {[
               {
                 icon: CheckCircle2,
-                text: "20 free uses per tool / month",
+                text: "Unlimited access to all tools",
                 color: "#6d28d9",
               },
               {

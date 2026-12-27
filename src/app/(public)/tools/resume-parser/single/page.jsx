@@ -13,6 +13,9 @@ import ImportAndParseResume from "@/components/ui/import_and_parse_resume";
 import TemplateSelectorModal from "../_shared/components/templateSelectorModal";
 import AutoBreadcrumb from "@/components/layout/autoBreadcrumb";
 import { useResumeParserDraft } from "../_shared/hooks/useResumeParserDraft";
+import { useToolGate } from "@/hooks/useToolGate";
+import ToolUsageBadge from "@/components/ToolUsageBadge";
+import TrialGateModal from "@/components/TrialGateModal";
 
 // ─── Draft Banner ──────────────────────────────────────────────────────────────
 function DraftBanner({ draft, onContinue, onDiscard }) {
@@ -85,6 +88,7 @@ export default function ResumeParserSetupPage() {
   const [selectedTemplate, setSelectedTemplate] = useState(DEFAULT_TEMPLATE_ID);
   const [showTemplateSelector, setShowTemplateSelector] = useState(false);
   const [draft, setDraft] = useState(null); // null = not checked yet, false = no draft
+  const { gateBlocked, checkGate, closeGate, usesLeft, GUEST_LIMIT } = useToolGate("resume-parser");
 
   // ── Check for existing draft on mount ──
   useEffect(() => {
@@ -104,6 +108,7 @@ export default function ResumeParserSetupPage() {
 
   // ── After parse: persist immediately then navigate ──
   const handleParsed = (resumeData, confidence) => {
+    if (!checkGate()) return;
     saveDraftImmediate({
       resumeData,
       templateId: selectedTemplate,
@@ -127,19 +132,27 @@ export default function ResumeParserSetupPage() {
 
   return (
     <div className="min-h-screen bg-[#fafafa]">
+      <AnimatePresence>
+        {gateBlocked && (
+          <TrialGateModal toolName="Resume Parser" onClose={closeGate} />
+        )}
+      </AnimatePresence>
       <div className="p-4 sm:p-6 lg:p-8 pb-14">
         <div className="max-w-7xl mx-auto">
           {/* ── Top bar ── */}
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
             <AutoBreadcrumb />
 
-            <button
-              onClick={() => router.push("/tools/resume-parser/saved")}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium text-gray-600 hover:text-gray-800 hover:bg-white/60 border border-gray-200 transition-all self-start md:self-auto"
-            >
-              <History className="w-4 h-4" />
-              Saved Resumes
-            </button>
+            <div className="flex items-center gap-3 self-start md:self-auto">
+              <ToolUsageBadge usesLeft={usesLeft} GUEST_LIMIT={GUEST_LIMIT} />
+              <button
+                onClick={() => router.push("/tools/resume-parser/saved")}
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium text-gray-600 hover:text-gray-800 hover:bg-white/60 border border-gray-200 transition-all"
+              >
+                <History className="w-4 h-4" />
+                Saved Resumes
+              </button>
+            </div>
           </div>
 
           {/* ── Draft banner ── */}

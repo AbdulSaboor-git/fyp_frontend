@@ -193,17 +193,69 @@ async function launchBrowser() {
 // -----------------------------------------------------------------------------
 // POST handler
 // -----------------------------------------------------------------------------
-export async function POST(request) {
+// In-memory fallback cooldown (30s) in case backend export-guard is unreachable
+const _localExportCooldown = new Map();
+const EXPORT_COOLDOWN_SECONDS = 15;
+
+async function checkExportGuard(request) {
   const authHeader = request.headers.get("authorization");
-  console.log(`[POST] Authorization header present: ${!!authHeader}`);
+  const forwarded = request.headers.get("x-forwarded-for") || "";
+  const clientIp = forwarded.split(",")[0].trim() || "unknown";
+  const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL;
 
-  // const isAuthed = await validateToken(authHeader);
-  // console.log(`[POST] Token validation result: ${isAuthed}`);
+  if (backendUrl) {
+    try {
+      const headers = { "Content-Type": "application/json" };
+      if (authHeader) headers["Authorization"] = authHeader;
+      if (clientIp !== "unknown") headers["X-Forwarded-For"] = clientIp;
 
-  // if (!isAuthed) {
-  //   console.error("[POST] Rejecting request - authentication failed");
-  //   return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  // }
+      const res = await fetch(`${backendUrl.replace(/\/$/, "")}/api/resume/export-guard`, {
+        method: "POST",
+        headers,
+        signal: AbortSignal.timeout(5000),
+      });
+
+      if (res.status === 429) {
+        const data = await res.json().catch(() => ({}));
+        return {
+          allowed: false,
+          retryAfter: data.retryAfter || EXPORT_COOLDOWN_SECONDS,
+          message: data.message || `Please wait ${EXPORT_COOLDOWN_SECONDS} seconds before exporting another PDF.`,
+        };
+      }
+      if (res.ok) {
+        const data = await res.json();
+        return { allowed: true, maxBatch: data.maxBatch || 1 };
+      }
+    } catch (err) {
+      console.warn("[export-batch] export-guard unreachable, using local cooldown:", err.message);
+    }
+  }
+
+  // Fallback in-memory 30-second freeze per IP
+  const now = Date.now();
+  const last = _localExportCooldown.get(clientIp) || 0;
+  const elapsed = (now - last) / 1000;
+  if (elapsed < EXPORT_COOLDOWN_SECONDS) {
+    const retryAfter = Math.ceil(EXPORT_COOLDOWN_SECONDS - elapsed);
+    return {
+      allowed: false,
+      retryAfter,
+      message: `Please wait ${retryAfter} seconds before exporting another PDF.`,
+    };
+  }
+  _localExportCooldown.set(clientIp, now);
+  return { allowed: true, maxBatch: authHeader ? MAX_BATCH_SIZE : 1 };
+}
+
+export async function POST(request) {
+  const guard = await checkExportGuard(request);
+  if (!guard.allowed) {
+    return NextResponse.json(
+      { error: guard.message, retryAfter: guard.retryAfter },
+      { status: 429, headers: { "Retry-After": String(guard.retryAfter) } },
+    );
+  }
 
   let body;
   try {
@@ -221,9 +273,15 @@ export async function POST(request) {
     );
   }
 
-  if (resumes.length > MAX_BATCH_SIZE) {
+  const allowedMax = Math.min(MAX_BATCH_SIZE, guard.maxBatch || 1);
+  if (resumes.length > allowedMax) {
     return NextResponse.json(
-      { error: `Maximum ${MAX_BATCH_SIZE} resumes per batch` },
+      {
+        error:
+          allowedMax === 1
+            ? "Guests can export 1 PDF at a time. Sign in to export up to 5 resumes in bulk."
+            : `Maximum ${allowedMax} resumes per batch`,
+      },
       { status: 400 },
     );
   }
@@ -323,10 +381,19 @@ export async function POST(request) {
       );
     }
 
-    return new NextResponse(singleResumePdfBuffer, {
+    const pdfNodeBuffer = Buffer.from(singleResumePdfBuffer);
+    if (pdfNodeBuffer.length < 100) {
+      return NextResponse.json(
+        { error: "Generated PDF was empty or corrupted" },
+        { status: 500 },
+      );
+    }
+
+    return new NextResponse(pdfNodeBuffer, {
       status: 200,
       headers: {
         "Content-Type": "application/pdf",
+        "Content-Length": String(pdfNodeBuffer.length),
         "Content-Disposition": `attachment; filename="${singleResumePdfFileName}"`,
       },
     });

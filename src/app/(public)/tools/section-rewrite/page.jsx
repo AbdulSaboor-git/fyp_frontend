@@ -38,7 +38,7 @@ const EXAMPLES = [
 ];
 
 export default function SectionRewritePage() {
-  const { gateBlocked, checkGate, closeGate, usesLeft, GUEST_LIMIT } =
+  const { gateBlocked, checkGate, closeGate, usesLeft, GUEST_LIMIT, requiresLogin } =
     useToolGate("section-rewrite");
 
   const [pageState, setPageState] = useState(PAGE_STATE.INPUT);
@@ -103,7 +103,7 @@ export default function SectionRewritePage() {
     <>
       <AnimatePresence>
         {gateBlocked && (
-          <TrialGateModal toolName="Section Rewriter" onClose={closeGate} />
+          <TrialGateModal toolName="Section Rewriter" requiresLogin={requiresLogin} onClose={closeGate} />
         )}
       </AnimatePresence>
 
@@ -113,7 +113,7 @@ export default function SectionRewritePage() {
           <div className="relative max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">
             <div className="flex items-start justify-between gap-4 flex-wrap">
               <AutoBreadcrumb />
-              <ToolUsageBadge usesLeft={usesLeft} GUEST_LIMIT={GUEST_LIMIT} />
+              <ToolUsageBadge usesLeft={usesLeft} GUEST_LIMIT={GUEST_LIMIT} requiresLogin={requiresLogin} />
             </div>
             <Motion.div
               initial={{ opacity: 0, y: 16 }}

@@ -31,7 +31,7 @@ import { toast } from "react-toastify";
 
 export default function SetupPage() {
   const router = useRouter();
-  const { usesLeft, GUEST_LIMIT, gateBlocked, closeGate } =
+  const { usesLeft, GUEST_LIMIT, gateBlocked, checkGate, closeGate, requiresLogin } =
     useToolGate("optimize-resume");
 
   const {
@@ -46,6 +46,7 @@ export default function SetupPage() {
   // When resume is successfully parsed → validate JD if required → persist + go to review
   const handleResumeImport = useCallback(
     (resumeData, confidence) => {
+      if (!checkGate()) return;
       if (mode === MODE.JOB_SPECIFIC) {
         if (jdText.trim() === "") {
           toast.error(
@@ -65,7 +66,7 @@ export default function SetupPage() {
       setParseConfidence(confidence ?? null);
       router.push("/tools/optimize-resume/review");
     },
-    [mode, jdText, setParsedResume, setParseConfidence, router],
+    [checkGate, mode, jdText, setParsedResume, setParseConfidence, router],
   );
 
   const canShowJD = mode === MODE.JOB_SPECIFIC;
@@ -74,7 +75,7 @@ export default function SetupPage() {
     <div className="min-h-screen bg-[#fafafa]">
       <AnimatePresence>
         {gateBlocked && (
-          <TrialGateModal toolName="Resume Optimizer" onClose={closeGate} />
+          <TrialGateModal toolName="Resume Optimizer" requiresLogin={requiresLogin} onClose={closeGate} />
         )}
       </AnimatePresence>
 
@@ -83,7 +84,7 @@ export default function SetupPage() {
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 py-5 sm:py-6">
           <div className="flex items-start justify-between gap-4 flex-wrap">
             <AutoBreadcrumb />
-            <ToolUsageBadge usesLeft={usesLeft} GUEST_LIMIT={GUEST_LIMIT} />
+            <ToolUsageBadge usesLeft={usesLeft} GUEST_LIMIT={GUEST_LIMIT} requiresLogin={requiresLogin} />
           </div>
           <Motion.div
             initial={{ opacity: 0, y: 14 }}

@@ -32,6 +32,9 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import AutoBreadcrumb from "@/components/layout/autoBreadcrumb";
+import { useToolGate } from "@/hooks/useToolGate";
+import ToolUsageBadge from "@/components/ToolUsageBadge";
+import TrialGateModal from "@/components/TrialGateModal";
 import ImportAndParseResume from "@/components/ui/import_and_parse_resume";
 import { apiFetch } from "@/lib/api";
 import {
@@ -813,6 +816,7 @@ function FiltersPanel({ filters, setFilters, onReset, onApply }) {
 // Main Page
 // =============================================================================
 export default function JobSearchPage() {
+  const { gateBlocked, checkGate, closeGate, usesLeft, GUEST_LIMIT } = useToolGate("job-search-and-insights");
   const router = useRouter();
 
   const [mode, setMode] = useState(MODE.SELECT);
@@ -925,6 +929,7 @@ export default function JobSearchPage() {
       const searchData = await searchRes.json();
       if (!searchData.success) throw new Error("Search failed.");
 
+      if (!checkGate()) return;
       const jobIds = searchData.jobs.map((j) => j.id);
       const matchRes = await apiFetch("/jobs/match", {
         method: "POST",
@@ -1061,6 +1066,11 @@ export default function JobSearchPage() {
   // ─── Render ───────────────────────────────────────────────────────────────
   return (
     <div className="min-h-screen bg-[#fafafa] pb-16">
+      <AnimatePresence>
+        {gateBlocked && (
+          <TrialGateModal toolName="Job Search & Insights" onClose={closeGate} />
+        )}
+      </AnimatePresence>
       <div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
         <AutoBreadcrumb />
 
@@ -1079,10 +1089,12 @@ export default function JobSearchPage() {
             </p>
           </div>
 
-          <Link
-            href="/tools/job-search-and-insights/bookmarks"
-            className="relative inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border-2 border-gray-200 bg-white text-sm font-bold text-gray-700 hover:border-violet-300 hover:text-violet-700 transition-all shrink-0"
-          >
+          <div className="flex items-center gap-3 shrink-0 flex-wrap">
+            <ToolUsageBadge usesLeft={usesLeft} GUEST_LIMIT={GUEST_LIMIT} />
+            <Link
+              href="/tools/job-search-and-insights/bookmarks"
+              className="relative inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border-2 border-gray-200 bg-white text-sm font-bold text-gray-700 hover:border-violet-300 hover:text-violet-700 transition-all shrink-0"
+            >
             <Bookmark className="w-4 h-4" />
             Saved Jobs
             {savedCount > 0 && (
@@ -1090,7 +1102,8 @@ export default function JobSearchPage() {
                 {savedCount > 99 ? "99+" : savedCount}
               </span>
             )}
-          </Link>
+            </Link>
+          </div>
         </div>
 
         {/* Mode select */}

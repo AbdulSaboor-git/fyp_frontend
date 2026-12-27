@@ -86,5 +86,38 @@ export async function apiFetch(path, options = {}) {
     return res;
   }
 
+  // 🔹 Sync real server-side remaining uses into useToolGate / ToolUsageBadge
+  if (typeof window !== "undefined") {
+    const bucket = res.headers.get("X-RateLimit-Bucket");
+    const limitHeader = res.headers.get("X-RateLimit-Limit");
+    const remainingHeader = res.headers.get("X-RateLimit-Remaining");
+    if (bucket && limitHeader !== null && remainingHeader !== null) {
+      const limit = Number(limitHeader);
+      const remaining = Number(remainingHeader);
+      if (!Number.isNaN(limit) && !Number.isNaN(remaining)) {
+        window.dispatchEvent(
+          new CustomEvent("resumeai:usage-updated", {
+            detail: { bucket, used: Math.max(0, limit - remaining), limit },
+          }),
+        );
+      }
+    }
+  }
+
+  // 🔹 If server-side guest limit reached (429) → notify useToolGate to show TrialGateModal
+  if (res.status === 429 && typeof window !== "undefined") {
+    try {
+      const cloned = res.clone();
+      const body = await cloned.json();
+      if (body?.code === "GUEST_LIMIT_REACHED") {
+        window.dispatchEvent(
+          new CustomEvent("resumeai:guest-limit-reached", { detail: body }),
+        );
+      }
+    } catch {
+      // ignore non-JSON 429
+    }
+  }
+
   return res;
 }

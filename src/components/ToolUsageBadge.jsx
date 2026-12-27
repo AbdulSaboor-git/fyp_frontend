@@ -1,18 +1,14 @@
 "use client";
 
-// =============================================================================
-// ToolUsageBadge.jsx — Shows guest remaining uses or logged-in status
-//
-// Props:
-//   usesLeft   (number | Infinity)
-//   GUEST_LIMIT (number)
-//   className  (string, optional)
-// =============================================================================
-
 import { useAuth } from "@/context/AuthProvider";
-import { Gauge, CheckCircle2 } from "lucide-react";
+import { Gauge, CheckCircle2, Lock } from "lucide-react";
 
-export default function ToolUsageBadge({ usesLeft, GUEST_LIMIT, className = "" }) {
+export default function ToolUsageBadge({
+  usesLeft,
+  GUEST_LIMIT,
+  requiresLogin = false,
+  className = "",
+}) {
   const { user } = useAuth();
 
   if (user) {
@@ -24,7 +20,15 @@ export default function ToolUsageBadge({ usesLeft, GUEST_LIMIT, className = "" }
     );
   }
 
-  const pct = usesLeft / GUEST_LIMIT;
+  if (requiresLogin) {
+    return (
+      <div className={`inline-flex items-center gap-1.5 text-xs font-medium text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-full ${className}`}>
+        <Lock className="w-3.5 h-3.5 text-amber-600" />
+        Sign in required
+      </div>
+    );
+  }
+
   const color =
     usesLeft === 0
       ? { bg: "bg-red-50", border: "border-red-200", text: "text-red-700", icon: "text-red-500" }
