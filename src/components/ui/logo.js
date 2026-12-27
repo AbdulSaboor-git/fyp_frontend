@@ -1,8 +1,14 @@
+"use client";
+
+import { useId } from "react";
+
 // ==========================================
 // BRAND LOGO — Vector SVG mark + wordmark
 // ==========================================
 
 export function BrandLogoMark({ className = "w-10 h-10" }) {
+  const gradId = useId();
+
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -12,13 +18,25 @@ export function BrandLogoMark({ className = "w-10 h-10" }) {
       className={`shrink-0 ${className}`}
     >
       <defs>
-        <linearGradient id="resumeai-logo-grad" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+        <linearGradient
+          id={gradId}
+          x1="0"
+          y1="0"
+          x2="512"
+          y2="512"
+          gradientUnits="userSpaceOnUse"
+        >
           <stop offset="0%" stopColor="#9333EA" />
           <stop offset="100%" stopColor="#DB2777" />
         </linearGradient>
       </defs>
-      <rect width="512" height="512" rx="112" fill="url(#resumeai-logo-grad)" />
-      <g stroke="#FFFFFF" strokeWidth="28" strokeLinecap="round" strokeLinejoin="round">
+      <rect width="512" height="512" rx="112" fill={`url(#${gradId})`} />
+      <g
+        stroke="#FFFFFF"
+        strokeWidth="28"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
         <path d="M196 116H284L356 188V364C356 381.673 341.673 396 324 396H196C178.327 396 164 381.673 164 364V148C164 130.327 178.327 116 196 116Z" />
         <path d="M284 116V188H356" />
         <line x1="212" y1="256" x2="308" y2="256" />

@@ -84,7 +84,7 @@ export default function Header() {
               <BrandLogo />
             </span>
             <span className="inline-flex md:hidden">
-              <BrandLogo size="sm" />
+              <BrandLogo  size="sm" />
             </span>
           </button>
 
